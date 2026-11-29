@@ -220,7 +220,8 @@
   <string name="errors_swap_no_quote_available">אין הצעת מחיר זמינה.</string>
   <string name="errors_swap_not_supported_asset">נכס לא נתמך.</string>
   <string name="errors_connections_no_supported_wallets">אין ארנקים נתמכים זמינים.</string>
-  <string name="errors_connections_unsupported_chain">השרשרת שסופקה אינה נתמכת.</string>
+  <string name="errors_connections_unsupported_chain">החיבור הזה דורש רשת שאינה נתמכת.</string>
+  <string name="errors_connections_unsupported_features">החיבור הזה דורש תכונות שאינן נתמכות.</string>
   <string name="errors_authentication_unavailable">אימות לא מוגדר במכשיר הזה. הפעל זיהוי ביומטרי או קוד גישה בהגדרות המכשיר.</string>
   <string name="errors_authentication_locked_out">יותר מדי ניסיונות כושלים. אנא נסה שוב מאוחר יותר.</string>
   <string name="errors_authentication_failed">האימות נכשל. אנא נסה שוב.</string>
@@ -600,7 +601,7 @@
   <string name="rewards_share_text">הצטרפו ל-Gem Wallet דרך קישור ההפניה שלי וצברו תגמולים: %1$s</string>
   <string name="rewards_my_referral_code">קוד ההפניה שלי</string>
   <string name="rewards_invite_friends_title">הזמן חברים</string>
-  <string name="rewards_invite_friends_description">צברו %1$s נקודות על כל חבר שמצטרף.</string>
+  <string name="rewards_invite_friends_description">צברו %1$s על כל חבר שמצטרף.</string>
   <string name="rewards_referral_code">קוד הפניה</string>
   <string name="rewards_invited_by">מוזמן על ידי</string>
   <string name="rewards_points">נקודות</string>

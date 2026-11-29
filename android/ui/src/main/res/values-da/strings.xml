@@ -220,7 +220,8 @@
   <string name="errors_swap_no_quote_available">Ingen pris er tilgængelig.</string>
   <string name="errors_swap_not_supported_asset">Ikke understøttet aktiv.</string>
   <string name="errors_connections_no_supported_wallets">Ingen understøttede tegnebøger er tilgængelige.</string>
-  <string name="errors_connections_unsupported_chain">Den angivne kæde understøttes ikke.</string>
+  <string name="errors_connections_unsupported_chain">Denne forbindelse kræver et netværk, der ikke understøttes.</string>
+  <string name="errors_connections_unsupported_features">Denne forbindelse kræver funktioner, der ikke understøttes.</string>
   <string name="errors_authentication_unavailable">Godkendelse er ikke konfigureret på denne enhed. Slå biometri eller en adgangskode til i enhedens indstillinger.</string>
   <string name="errors_authentication_locked_out">For mange mislykkede forsøg. Prøv igen senere.</string>
   <string name="errors_authentication_failed">Godkendelsen mislykkedes. Prøv igen.</string>
@@ -600,7 +601,7 @@
   <string name="rewards_share_text">Deltag Gem Wallet med mit henvisningslink og optjen belønninger: %1$s</string>
   <string name="rewards_my_referral_code">Min henvisningskode</string>
   <string name="rewards_invite_friends_title">Inviter venner</string>
-  <string name="rewards_invite_friends_description">Optjen %1$s point for hver ven, der tilmelder sig.</string>
+  <string name="rewards_invite_friends_description">Optjen %1$s for hver ven, der tilmelder sig.</string>
   <string name="rewards_referral_code">Henvisningskode</string>
   <string name="rewards_invited_by">Inviteret af</string>
   <string name="rewards_points">Point</string>

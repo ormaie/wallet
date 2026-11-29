@@ -1064,7 +1064,7 @@ mod tests {
     use signer::{Ed25519KeyPair, SignatureScheme, Signer, secp256k1_public_key};
     use serde_json::{Value, from_str};
     use swapper::testkit::MockSwapper;
-    use swapper::{FetchQuoteData, Quote, SwapperProvider};
+    use swapper::{Quote, QuoteDataInput, SwapperProvider};
 
     use super::*;
     use crate::services::confirm::testkit::{
@@ -1219,7 +1219,7 @@ mod tests {
             };
             assert_eq!(step2.step_index, 2);
             assert_eq!(step2.total_steps, 2);
-            assert!(matches!(builds.lock().unwrap().as_slice(), [FetchQuoteData::Permit2(_)]));
+            assert!(matches!(builds.lock().unwrap().as_slice(), [QuoteDataInput::Permit2(_)]));
 
             let sig2 = sign_eth_request_frames(&step2.ur_frames, &COLD_KEY, None);
             assert_eq!(

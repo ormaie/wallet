@@ -220,7 +220,8 @@
   <string name="errors_swap_no_quote_available">No hay cotización disponible.</string>
   <string name="errors_swap_not_supported_asset">Activo no admitido.</string>
   <string name="errors_connections_no_supported_wallets">No hay billeteras compatibles disponibles.</string>
-  <string name="errors_connections_unsupported_chain">La cadena proporcionada no es compatible.</string>
+  <string name="errors_connections_unsupported_chain">Esta conexión requiere una red que no es compatible.</string>
+  <string name="errors_connections_unsupported_features">Esta conexión requiere funciones que no son compatibles.</string>
   <string name="errors_authentication_unavailable">La autenticación no está configurada en este dispositivo. Activa la biometría o un código de acceso en los ajustes del dispositivo.</string>
   <string name="errors_authentication_locked_out">Demasiados intentos fallidos. Inténtalo de nuevo más tarde.</string>
   <string name="errors_authentication_failed">La autenticación falló. Inténtalo de nuevo.</string>
@@ -600,7 +601,7 @@
   <string name="rewards_share_text">Únete a Gem Wallet con mi enlace de referencia y gana recompensas: %1$s</string>
   <string name="rewards_my_referral_code">Mi código de referencia</string>
   <string name="rewards_invite_friends_title">Invitar amigos</string>
-  <string name="rewards_invite_friends_description">Gana %1$s puntos por cada amigo que se una.</string>
+  <string name="rewards_invite_friends_description">Gana %1$s por cada amigo que se una.</string>
   <string name="rewards_referral_code">Código de referencia</string>
   <string name="rewards_invited_by">Invitado por</string>
   <string name="rewards_points">Puntos</string>

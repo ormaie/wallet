@@ -34,7 +34,6 @@ pub mod transaction_state;
 pub mod transfer_amount;
 pub mod ur;
 pub mod url_action;
-pub mod wallet_connect;
 
 use alien::AlienError;
 

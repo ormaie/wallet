@@ -220,7 +220,8 @@
   <string name="errors_swap_no_quote_available">Không có báo giá khả dụng.</string>
   <string name="errors_swap_not_supported_asset">Tài sản không được hỗ trợ.</string>
   <string name="errors_connections_no_supported_wallets">Không có ví nào được hỗ trợ.</string>
-  <string name="errors_connections_unsupported_chain">Chuỗi được cung cấp không được hỗ trợ.</string>
+  <string name="errors_connections_unsupported_chain">Kết nối này yêu cầu một mạng không được hỗ trợ.</string>
+  <string name="errors_connections_unsupported_features">Kết nối này yêu cầu các tính năng không được hỗ trợ.</string>
   <string name="errors_authentication_unavailable">Thiết bị này chưa thiết lập xác thực. Hãy bật sinh trắc học hoặc mật mã trong cài đặt thiết bị.</string>
   <string name="errors_authentication_locked_out">Quá nhiều lần thử không thành công. Vui lòng thử lại sau.</string>
   <string name="errors_authentication_failed">Xác thực không thành công. Vui lòng thử lại.</string>
@@ -600,7 +601,7 @@
   <string name="rewards_share_text">Tham gia Gem Wallet bằng liên kết giới thiệu của tôi và nhận phần thưởng: %1$s</string>
   <string name="rewards_my_referral_code">Mã giới thiệu của tôi</string>
   <string name="rewards_invite_friends_title">Mời bạn bè</string>
-  <string name="rewards_invite_friends_description">Kiếm %1$s Điểm thưởng cho mỗi người bạn tham gia.</string>
+  <string name="rewards_invite_friends_description">Kiếm %1$s cho mỗi người bạn tham gia.</string>
   <string name="rewards_referral_code">Mã giới thiệu</string>
   <string name="rewards_invited_by">Được mời bởi</string>
   <string name="rewards_points">Điểm</string>

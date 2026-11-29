@@ -220,7 +220,8 @@
   <string name="errors_swap_no_quote_available">Tidak ada kuotasi yang tersedia.</string>
   <string name="errors_swap_not_supported_asset">Aset yang tidak didukung.</string>
   <string name="errors_connections_no_supported_wallets">Tidak ada dompet yang didukung tersedia.</string>
-  <string name="errors_connections_unsupported_chain">Rantai yang disediakan tidak didukung.</string>
+  <string name="errors_connections_unsupported_chain">Koneksi ini memerlukan jaringan yang tidak didukung.</string>
+  <string name="errors_connections_unsupported_features">Koneksi ini memerlukan fitur yang tidak didukung.</string>
   <string name="errors_authentication_unavailable">Otentikasi belum diatur di perangkat ini. Aktifkan biometrik atau kode sandi di pengaturan perangkat.</string>
   <string name="errors_authentication_locked_out">Terlalu banyak percobaan gagal. Silakan coba lagi nanti.</string>
   <string name="errors_authentication_failed">Otentikasi gagal. Silakan coba lagi.</string>
@@ -600,7 +601,7 @@
   <string name="rewards_share_text">Bergabunglah dengan Gem Wallet menggunakan tautan referensi saya dan dapatkan hadiah: %1$s</string>
   <string name="rewards_my_referral_code">Kode referensi saya</string>
   <string name="rewards_invite_friends_title">Undang Teman</string>
-  <string name="rewards_invite_friends_description">Menghasilkan %1$s poin untuk setiap teman yang bergabung.</string>
+  <string name="rewards_invite_friends_description">Dapatkan %1$s untuk setiap teman yang bergabung.</string>
   <string name="rewards_referral_code">Kode Referensi</string>
   <string name="rewards_invited_by">Diundang Oleh</string>
   <string name="rewards_points">Poin</string>

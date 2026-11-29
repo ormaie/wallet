@@ -33,7 +33,7 @@ class ClipboardTest {
     }
 
     @Test
-    fun copyPlaysSuccessAndOnlyAnEmptyPastePlaysError() {
+    fun aCopyPlaysSuccessAndOnlyAPasteThatFindsNothingPlaysError() {
         val haptics = mutableListOf<HapticFeedbackType>()
         val haptic = object : HapticFeedback {
             override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
@@ -44,6 +44,7 @@ class ClipboardTest {
 
         gemClipboard.copy("abandon")
         assertEquals(listOf(HapticFeedbackType.Confirm), haptics)
+
         assertEquals("abandon", gemClipboard.paste())
         assertEquals(listOf(HapticFeedbackType.Confirm), haptics)
 

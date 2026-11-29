@@ -76,7 +76,7 @@ impl<C: Client + Clone> EthereumClient<C> {
             .map(|header| header.timestamp))
     }
 
-    pub async fn get_block_receipts(&self, block_number: u64) -> Result<Vec<TransactionReceipt>, JsonRpcError> {
+    pub async fn get_block_receipts(&self, block_number: u64) -> Result<Option<Vec<TransactionReceipt>>, JsonRpcError> {
         self.client.request(EthereumRpc::GetBlockReceipts { number: block_number }).await
     }
 
@@ -135,6 +135,10 @@ impl<C: Client + Clone> EthereumClient<C> {
                 block: BlockParameter::Latest,
             })
             .await
+    }
+
+    pub async fn get_nonce(&self, address: &str) -> Result<u64, Box<dyn std::error::Error + Send + Sync>> {
+        u64_from_str(&self.get_transaction_count(address).await?)
     }
 
     pub async fn broadcast_transaction(&self, data: &str) -> Result<String, JsonRpcError> {
