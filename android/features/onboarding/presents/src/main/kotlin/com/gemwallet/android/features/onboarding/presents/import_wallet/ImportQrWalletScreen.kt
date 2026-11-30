@@ -13,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -45,11 +47,18 @@ fun ImportQrWalletScreen(onImported: () -> Unit, onCancel: () -> Unit) {
     val viewModel: ImportQrWalletViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isImported by viewModel.isImported.collectAsStateWithLifecycle()
+    val haptic = LocalHapticFeedback.current
 
     LaunchedEffect(isImported) {
         if (isImported) {
             viewModel.onImportedHandled()
             onImported()
+        }
+    }
+
+    LaunchedEffect(uiState.errorAlert) {
+        if (uiState.errorAlert != null) {
+            haptic.performHapticFeedback(HapticFeedbackType.Reject)
         }
     }
 

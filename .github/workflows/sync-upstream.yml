@@ -31,10 +31,40 @@ jobs:
           persist-credentials: true
 
       - name: Merge upstream and strip iOS
+        id: merge
         run: |
           git config user.name "${GITHUB_ACTOR}"
           git config user.email "${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com"
+          before_sha="$(git rev-parse HEAD)"
           bash ./scripts/sync-upstream.sh
+          after_sha="$(git rev-parse HEAD)"
+          if [[ "$before_sha" != "$after_sha" ]] && git diff --name-only "$before_sha" "$after_sha" -- ':(glob)android/**/*.gradle.kts' ':(glob)android/**/*.lockfile' 'android/gradle' | grep -q .; then
+            echo "android_deps_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "android_deps_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Java for Android lock refresh
+        if: steps.merge.outputs.android_deps_changed == 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle for Android lock refresh
+        if: steps.merge.outputs.android_deps_changed == 'true'
+        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+
+      - name: Refresh and verify Android dependency locks
+        if: steps.merge.outputs.android_deps_changed == 'true'
+        run: |
+          (cd android && rm -f app/gradle.lockfile buildscript-gradle.lockfile && ./gradlew :app:dependencies --write-locks --quiet > /dev/null)
+          if ! git diff --quiet -- android/app/gradle.lockfile android/buildscript-gradle.lockfile; then
+            git add android/app/gradle.lockfile android/buildscript-gradle.lockfile
+            git commit --amend --no-edit
+          fi
+          (cd android && rm -f app/gradle.lockfile buildscript-gradle.lockfile && ./gradlew :app:dependencies --write-locks --quiet > /dev/null)
+          git diff --exit-code -- android/app/gradle.lockfile android/buildscript-gradle.lockfile
 
       - name: Run repo checks
         run: |

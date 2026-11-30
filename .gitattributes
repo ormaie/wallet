@@ -1,4 +1,7 @@
 *.sh text eol=lf
+gradlew text eol=lf
+justfile text eol=lf
+**/testdata/*.txt text eol=lf
 
 # Generated mobile localization outputs.
 android/ui/src/main/res/values*/strings.xml linguist-generated
