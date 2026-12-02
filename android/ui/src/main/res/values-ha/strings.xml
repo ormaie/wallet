@@ -659,4 +659,11 @@
   <string name="avatar_presets">Zaɓaɓɓu</string>
   <string name="avatar_unique">Na musamman</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">Bauhaus</string>
+  <string name="avatar_style_ring">Zobe</string>
+  <string name="avatar_style_beam">Murmushi</string>
+  <string name="avatar_style_sunset">Faɗuwar rana</string>
+  <string name="avatar_style_marble">Marmara</string>
+  <string name="avatar_presets_geometric">Siffofi</string>
+  <string name="avatar_presets_landscape">Yanayi</string>
 </resources>

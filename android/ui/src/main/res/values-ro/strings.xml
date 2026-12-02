@@ -659,4 +659,11 @@
   <string name="avatar_presets">Presetări</string>
   <string name="avatar_unique">Unic</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">Bauhaus</string>
+  <string name="avatar_style_ring">Inele</string>
+  <string name="avatar_style_beam">Zâmbet</string>
+  <string name="avatar_style_sunset">Apus</string>
+  <string name="avatar_style_marble">Marmură</string>
+  <string name="avatar_presets_geometric">Geometric</string>
+  <string name="avatar_presets_landscape">Peisaj</string>
 </resources>

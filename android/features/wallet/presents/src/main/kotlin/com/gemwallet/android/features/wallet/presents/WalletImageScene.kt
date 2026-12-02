@@ -15,11 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import com.gemwallet.android.features.wallet.viewmodels.WalletAvatarDetails
 import com.gemwallet.android.ui.components.AvatarPickerScene
 import com.gemwallet.android.ui.components.empty.EmptyContentView
 import com.gemwallet.android.ui.components.image.NftImage
 import com.gemwallet.android.ui.components.image.toImageSource
+import com.gemwallet.android.ui.localization.string
 import com.gemwallet.android.ui.style.badgeImage
 import com.gemwallet.android.ui.style.listItemImage
 import com.gemwallet.android.ui.theme.paddingDefault
@@ -39,9 +42,12 @@ internal fun WalletImageScene(
 ) {
     details ?: return
     val row = details.wallet.row
+    val context = LocalContext.current
 
     AvatarPickerScene(
         heroImage = row.listItemImage(),
+        previewTitle = row.name,
+        previewSubtitle = row.subtitle.string(context),
         badgeImage = row.badgeImage(),
         addressSeed = details.avatarAddressSeed,
         storedAvatarInfo = details.storedAvatar,
@@ -54,18 +60,20 @@ internal fun WalletImageScene(
         },
         onSelectBoring = { onAction(WalletImageAction.SetBoring(it)) },
         onSelectPreset = { onAction(WalletImageAction.SetPreset(it)) },
-        nftContent = {
+        nftContent = { contentPadding ->
             Box(modifier = Modifier.fillMaxSize()) {
                 when (val phase = avatars?.phase) {
                     is GemListPhase.Empty -> EmptyContentView(
                         state = phase.state,
                         modifier = Modifier
                             .align(Alignment.Center)
+                            .padding(contentPadding)
                             .padding(paddingDefault),
                     )
 
                     GemListPhase.Rows -> NftGrid(
                         nftImages = avatars.items,
+                        bottomContentPadding = contentPadding.calculateBottomPadding(),
                         onNftImage = { onAction(WalletImageAction.SetNftImage(it)) },
                     )
 
@@ -77,11 +85,20 @@ internal fun WalletImageScene(
 }
 
 @Composable
-private fun NftGrid(nftImages: List<GemNftEntry>, onNftImage: (String) -> Unit) {
+private fun NftGrid(
+    nftImages: List<GemNftEntry>,
+    bottomContentPadding: Dp,
+    onNftImage: (String) -> Unit,
+) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(NFT_COLUMNS),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(paddingDefault),
+        contentPadding = PaddingValues(
+            start = paddingDefault,
+            top = paddingDefault,
+            end = paddingDefault,
+            bottom = paddingDefault + bottomContentPadding,
+        ),
     ) {
         items(nftImages) { item ->
             val source = item.row.toImageSource()

@@ -1492,3 +1492,17 @@ avatar_presets = Presets
 avatar_unique = Unique
 # Segmented tab label on the avatar screen for NFT collection avatars.
 avatar_nft = NFT
+# Section label on the avatar screen for the Bauhaus unique avatar style.
+avatar_style_bauhaus = Bauhaus
+# Section label on the avatar screen for the Ring unique avatar style.
+avatar_style_ring = Ring
+# Section label on the avatar screen for the Beam unique avatar style.
+avatar_style_beam = Beam
+# Section label on the avatar screen for the Sunset unique avatar style.
+avatar_style_sunset = Sunset
+# Section label on the avatar screen for the Marble unique avatar style.
+avatar_style_marble = Marble
+# Section label on the avatar screen for geometric preset avatars.
+avatar_presets_geometric = Geometric
+# Section label on the avatar screen for landscape preset avatars.
+avatar_presets_landscape = Landscape

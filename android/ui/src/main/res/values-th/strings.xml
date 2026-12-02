@@ -659,4 +659,11 @@
   <string name="avatar_presets">ที่ตั้งไว้</string>
   <string name="avatar_unique">เฉพาะตัว</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">เบาเฮาส์</string>
+  <string name="avatar_style_ring">วงแหวน</string>
+  <string name="avatar_style_beam">หน้ายิ้ม</string>
+  <string name="avatar_style_sunset">อาทิตย์ตก</string>
+  <string name="avatar_style_marble">หินอ่อน</string>
+  <string name="avatar_presets_geometric">เรขาคณิต</string>
+  <string name="avatar_presets_landscape">ทิวทัศน์</string>
 </resources>

@@ -659,4 +659,11 @@
   <string name="avatar_presets">预设</string>
   <string name="avatar_unique">专属</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">几何</string>
+  <string name="avatar_style_ring">同心</string>
+  <string name="avatar_style_beam">笑脸</string>
+  <string name="avatar_style_sunset">落日</string>
+  <string name="avatar_style_marble">流体</string>
+  <string name="avatar_presets_geometric">几何</string>
+  <string name="avatar_presets_landscape">风景</string>
 </resources>

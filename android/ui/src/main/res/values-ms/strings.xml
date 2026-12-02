@@ -659,4 +659,11 @@
   <string name="avatar_presets">Pratetap</string>
   <string name="avatar_unique">Unik</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">Bauhaus</string>
+  <string name="avatar_style_ring">Gelang</string>
+  <string name="avatar_style_beam">Senyum</string>
+  <string name="avatar_style_sunset">Senja</string>
+  <string name="avatar_style_marble">Marmar</string>
+  <string name="avatar_presets_geometric">Geometri</string>
+  <string name="avatar_presets_landscape">Pemandangan</string>
 </resources>

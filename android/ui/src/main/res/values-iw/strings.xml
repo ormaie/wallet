@@ -659,4 +659,11 @@
   <string name="avatar_presets">תבניות</string>
   <string name="avatar_unique">ייחודי</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">באוהאוס</string>
+  <string name="avatar_style_ring">טבעות</string>
+  <string name="avatar_style_beam">חיוך</string>
+  <string name="avatar_style_sunset">שקיעה</string>
+  <string name="avatar_style_marble">שיש</string>
+  <string name="avatar_presets_geometric">גאומטרי</string>
+  <string name="avatar_presets_landscape">נוף</string>
 </resources>

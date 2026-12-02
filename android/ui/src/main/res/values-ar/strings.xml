@@ -659,4 +659,11 @@
   <string name="avatar_presets">القوالب</string>
   <string name="avatar_unique">حصري</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">باوهاوس</string>
+  <string name="avatar_style_ring">حلقات</string>
+  <string name="avatar_style_beam">مبتسم</string>
+  <string name="avatar_style_sunset">غروب</string>
+  <string name="avatar_style_marble">رخامي</string>
+  <string name="avatar_presets_geometric">هندسي</string>
+  <string name="avatar_presets_landscape">مناظر</string>
 </resources>

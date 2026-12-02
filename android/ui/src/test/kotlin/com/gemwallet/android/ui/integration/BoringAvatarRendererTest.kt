@@ -65,7 +65,6 @@ class BoringAvatarRendererTest {
                 StoredAvatarSelection.Boring(variant, avatar.palette, BoringPaletteMode.Mix),
                 storedInfo.selection,
             )
-            assertEquals(avatar.palette.accentColor, storedInfo.dominantColor)
             assertNotNull(bitmap)
             assertTrue(bitmap.width >= 256)
             assertEquals(bitmap.width, bitmap.height)

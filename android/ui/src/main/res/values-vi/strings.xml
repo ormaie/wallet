@@ -659,4 +659,11 @@
   <string name="avatar_presets">Mẫu sẵn</string>
   <string name="avatar_unique">Riêng</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">Bauhaus</string>
+  <string name="avatar_style_ring">Vòng tròn</string>
+  <string name="avatar_style_beam">Mặt cười</string>
+  <string name="avatar_style_sunset">Hoàng hôn</string>
+  <string name="avatar_style_marble">Cẩm thạch</string>
+  <string name="avatar_presets_geometric">Hình học</string>
+  <string name="avatar_presets_landscape">Phong cảnh</string>
 </resources>

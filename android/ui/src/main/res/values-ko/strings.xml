@@ -659,4 +659,11 @@
   <string name="avatar_presets">프리셋</string>
   <string name="avatar_unique">고유</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">바우하우스</string>
+  <string name="avatar_style_ring">링</string>
+  <string name="avatar_style_beam">스마일</string>
+  <string name="avatar_style_sunset">선셋</string>
+  <string name="avatar_style_marble">마블</string>
+  <string name="avatar_presets_geometric">기하학</string>
+  <string name="avatar_presets_landscape">풍경</string>
 </resources>

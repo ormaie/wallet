@@ -659,4 +659,11 @@
   <string name="avatar_presets">Chaguo</string>
   <string name="avatar_unique">Kipekee</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">Bauhaus</string>
+  <string name="avatar_style_ring">Pete</string>
+  <string name="avatar_style_beam">Tabasamu</string>
+  <string name="avatar_style_sunset">Machweo</string>
+  <string name="avatar_style_marble">Marumaru</string>
+  <string name="avatar_presets_geometric">Jiometri</string>
+  <string name="avatar_presets_landscape">Mandhari</string>
 </resources>

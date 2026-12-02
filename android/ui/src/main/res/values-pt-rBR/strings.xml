@@ -659,4 +659,11 @@
   <string name="avatar_presets">Predefinições</string>
   <string name="avatar_unique">Exclusivo</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">Bauhaus</string>
+  <string name="avatar_style_ring">Anéis</string>
+  <string name="avatar_style_beam">Sorriso</string>
+  <string name="avatar_style_sunset">Pôr do sol</string>
+  <string name="avatar_style_marble">Mármore</string>
+  <string name="avatar_presets_geometric">Geométrico</string>
+  <string name="avatar_presets_landscape">Paisagem</string>
 </resources>

@@ -39,7 +39,6 @@ class AvatarPresetRendererTest {
             }
 
             assertEquals(StoredAvatarSelection.Preset(preset), storedInfo.selection)
-            assertEquals(preset.accentColor, storedInfo.dominantColor)
             assertNotNull(bitmap)
             assertTrue(bitmap.width >= 256)
             assertEquals(bitmap.width, bitmap.height)

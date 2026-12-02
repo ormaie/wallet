@@ -659,4 +659,11 @@
   <string name="avatar_presets">پری سیٹس</string>
   <string name="avatar_unique">منفرد</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">باؤہاؤس</string>
+  <string name="avatar_style_ring">حلقے</string>
+  <string name="avatar_style_beam">مسکراہٹ</string>
+  <string name="avatar_style_sunset">غروب آفتاب</string>
+  <string name="avatar_style_marble">سنگ مرمر</string>
+  <string name="avatar_presets_geometric">جیومیٹرک</string>
+  <string name="avatar_presets_landscape">مناظر</string>
 </resources>

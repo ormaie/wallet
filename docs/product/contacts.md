@@ -16,7 +16,7 @@ flowchart LR
 
 | When | Expected | Why |
 |---|---|---|
-| The avatar picker opens for a contact | when the contact has an address, Unique shows five deterministic address-derived avatars for its first EVM address, or its first address otherwise, with switchable color palettes alongside Presets; without an address only Presets appears | the same address produces the same Unique avatars whether saved as a contact or imported as a wallet |
+| The avatar picker opens for a contact | when the contact has an address, Unique shows five deterministic address-derived avatar styles as horizontally scrollable rows across all eight color palettes alongside Presets; without an address only Presets appears | the same address produces the same Unique avatars whether saved as a contact or imported as a wallet |
 | The sender of a received transfer is saved as a contact | the contact gets no memo; a sent transfer keeps its memo | a received memo identifies the user's own account, so sending with it would credit the wrong one |
 | The user picks another network for an address | the memo is cleared; picking the network already selected keeps it | a memo belongs to one network, and the form does not show it, so a lost one goes unnoticed |
 | An address is saved on a network without a memo | it is saved with no memo, even when the scanned code or the source transfer carried one | the form shows no memo there, so a hidden one could never be seen or removed |

@@ -659,4 +659,11 @@
   <string name="avatar_presets">Prasetel</string>
   <string name="avatar_unique">Unik</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">Bauhaus</string>
+  <string name="avatar_style_ring">Cincin</string>
+  <string name="avatar_style_beam">Senyum</string>
+  <string name="avatar_style_sunset">Senja</string>
+  <string name="avatar_style_marble">Marmer</string>
+  <string name="avatar_presets_geometric">Geometris</string>
+  <string name="avatar_presets_landscape">Pemandangan</string>
 </resources>

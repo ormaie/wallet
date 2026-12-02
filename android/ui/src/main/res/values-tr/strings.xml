@@ -659,4 +659,11 @@
   <string name="avatar_presets">Hazır</string>
   <string name="avatar_unique">Özel</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">Bauhaus</string>
+  <string name="avatar_style_ring">Halkalar</string>
+  <string name="avatar_style_beam">Gülümseme</string>
+  <string name="avatar_style_sunset">Gün Batımı</string>
+  <string name="avatar_style_marble">Mermer</string>
+  <string name="avatar_presets_geometric">Geometrik</string>
+  <string name="avatar_presets_landscape">Manzara</string>
 </resources>

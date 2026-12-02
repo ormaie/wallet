@@ -659,4 +659,11 @@
   <string name="avatar_presets">Předvolby</string>
   <string name="avatar_unique">Unikátní</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">Bauhaus</string>
+  <string name="avatar_style_ring">Kruhy</string>
+  <string name="avatar_style_beam">Úsměv</string>
+  <string name="avatar_style_sunset">Západ slunce</string>
+  <string name="avatar_style_marble">Mramor</string>
+  <string name="avatar_presets_geometric">Geometrické</string>
+  <string name="avatar_presets_landscape">Krajina</string>
 </resources>

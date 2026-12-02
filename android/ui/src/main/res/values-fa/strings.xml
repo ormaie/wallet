@@ -659,4 +659,11 @@
   <string name="avatar_presets">پیش‌فرض‌ها</string>
   <string name="avatar_unique">اختصاصی</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">باوهاوس</string>
+  <string name="avatar_style_ring">حلقه‌ها</string>
+  <string name="avatar_style_beam">لبخند</string>
+  <string name="avatar_style_sunset">غروب</string>
+  <string name="avatar_style_marble">مرمر</string>
+  <string name="avatar_presets_geometric">هندسی</string>
+  <string name="avatar_presets_landscape">منظره</string>
 </resources>

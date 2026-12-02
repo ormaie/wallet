@@ -3,7 +3,6 @@ package com.gemwallet.android.ui.components
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -16,10 +15,9 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -27,10 +25,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,18 +38,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -64,6 +63,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,23 +72,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.image.AvatarPreset
@@ -97,7 +98,6 @@ import com.gemwallet.android.ui.components.image.BoringAvatar
 import com.gemwallet.android.ui.components.image.BoringAvatarPalette
 import com.gemwallet.android.ui.components.image.BoringAvatarVariant
 import com.gemwallet.android.ui.components.image.BoringAvatarView
-import com.gemwallet.android.ui.components.image.BoringPaletteMode
 import com.gemwallet.android.ui.components.image.StoredAvatarInfo
 import com.gemwallet.android.ui.components.image.StoredAvatarSelection
 import com.gemwallet.android.ui.components.image.WalletAvatar
@@ -105,98 +105,58 @@ import com.gemwallet.android.ui.components.image.inspectStoredAvatar
 import com.gemwallet.android.ui.components.list_item.ListItemImage
 import com.gemwallet.android.ui.components.screen.SceneTitle
 import com.gemwallet.android.ui.icons.AppIcons
-import com.gemwallet.android.ui.theme.SheetSizing
 import com.gemwallet.android.ui.theme.WindowDimension
+import com.gemwallet.android.ui.theme.alpha60
 import com.gemwallet.android.ui.theme.hairlineThickness
 import com.gemwallet.android.ui.theme.isCompactDimension
-import com.gemwallet.android.ui.theme.isLightSurface
-import com.gemwallet.android.ui.theme.largeIconSize
-import com.gemwallet.android.ui.theme.paddingDefault
+import com.gemwallet.android.ui.theme.neutralFill
+import com.gemwallet.android.ui.theme.paddingLarge
 import com.gemwallet.android.ui.theme.paddingMiddle
 import com.gemwallet.android.ui.theme.paddingSmall
-import com.gemwallet.android.ui.theme.space4
+import com.gemwallet.android.ui.theme.plainContainer
+import com.gemwallet.android.ui.theme.space10
+import com.gemwallet.android.ui.theme.space2
 import com.gemwallet.android.ui.theme.space8
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import kotlin.math.roundToInt
+import kotlin.math.max
 
 private const val PRESET_COLUMNS = 4
 private const val GEOMETRIC_PRESET_COUNT = 12
 private const val LANDSCAPE_SCROLL_THRESHOLD = 16
 private const val LANDSCAPE_INITIAL_SCROLL_INDEX = 8
-private const val LIGHT_GLOW_ALPHA = 0.18f
-private const val DARK_GLOW_ALPHA = 0.28f
-private const val LIGHT_FLOAT_TINT_ALPHA = 0.16f
-private const val DARK_FLOAT_TINT_ALPHA = 0.22f
-private const val LIGHT_FLOAT_SHADOW_ALPHA = 0.09f
-private const val DARK_FLOAT_SHADOW_ALPHA = 0.42f
-private const val SEGMENT_THUMB_LAYOUT_ID = "segment_thumb"
-private const val PALETTE_RING_LAYOUT_ID = "palette_ring"
-private const val SEGMENT_PRESSED_SCALE = 0.95f
-private const val PALETTE_DOT_PRESSED_SCALE = 0.88f
-private const val PALETTE_DOT_UNSELECTED_SCALE = 0.94f
+private const val TAB_PRESSED_SCALE = 0.95f
 private const val ANIMATION_VISIBILITY_THRESHOLD = 0.001f
 private const val TAB_ENTER_DURATION_MS = 220
 private const val TAB_EXIT_DURATION_MS = 160
 private const val TAB_SLIDE_DIVISOR = 6
-private const val AVATAR_CROSSFADE_DURATION_MS = 200
 private const val RESET_ICON_HIDDEN_SCALE = 0.85f
 
-private val lightHeroBase = Color(0xFFECEEF5)
-private val darkHeroBase = Color(0xFF151619)
-private val lightTrayBackground = Color(0xFFF3F4F8)
-private val darkTrayBackground = Color(0xFF1A1B1F)
-private val lightSegmentTrack = Color(0xFFEFEFF5)
-private val darkSegmentTrack = Color(0xFF1A1B1F)
-private val darkSegmentSelected = Color(0xFF32343A)
-
-private val heroFloatTintOffsetY = 6.dp
-private val heroFloatShadowOffsetY = 3.dp
-private val heroTopSpacing = 12.dp
-private val heroBottomSpacing = 24.dp
-private val segmentTrackPadding = 3.dp
-private val segmentItemVerticalPadding = 8.dp
-private val segmentShadowElevation = 2.dp
-private val boringAvatarDefaultSize = 76.dp
-private val boringAvatarCompactSize = 64.dp
-private val boringRowSpacing = 24.dp
-private val boringBottomRowGap = 40.dp
-private val selectionRingGap = 3.dp
+private val contentHorizontalPadding = 20.dp
+private val previewVerticalPadding = 12.dp
+private val previewAvatarSize = 52.dp
+private val previewTextSpacing = 14.dp
+private val tabRowBottomPadding = 4.dp
+private val tabTouchTargetMinHeight = 48.dp
+private val tabPillHorizontalPadding = 16.dp
+private val tabPillVerticalPadding = 6.dp
+private val uniqueGroupSpacing = 16.dp
+private val uniqueAvatarOuterSize = 68.dp
+private val uniqueAvatarCompactOuterSize = 60.dp
+private val edgeFadeWidth = 24.dp
 private val selectionRingWidth = 2.dp
-private val paletteTrayHorizontalPadding = 10.dp
-private val paletteTrayVerticalPadding = 8.dp
-private val paletteDotTouchSize = 30.dp
-private val paletteDotRingWidth = 2.dp
-private val paletteDotInnerGap = 2.dp
+private val selectionRingGap = 2.5.dp
+private val presetSectionTopPadding = 4.dp
 
-private val segmentIndicatorAnimationSpec = spring<Float>(
-    dampingRatio = 0.86f,
-    stiffness = 420f,
-    visibilityThreshold = ANIMATION_VISIBILITY_THRESHOLD,
-)
-private val paletteRingAnimationSpec = spring<Float>(
-    dampingRatio = 0.78f,
-    stiffness = 460f,
-    visibilityThreshold = ANIMATION_VISIBILITY_THRESHOLD,
-)
 private val pressScaleAnimationSpec = spring<Float>(
     dampingRatio = Spring.DampingRatioNoBouncy,
     stiffness = Spring.StiffnessMedium,
     visibilityThreshold = ANIMATION_VISIBILITY_THRESHOLD,
 )
-private val labelColorAnimationSpec = spring<Color>(
+private val colorAnimationSpec = spring<Color>(
     dampingRatio = Spring.DampingRatioNoBouncy,
     stiffness = Spring.StiffnessMediumLow,
-)
-
-private val mixSweepColors = listOf(
-    Color(0xFF2D5BE6),
-    Color(0xFF2DD4BF),
-    Color(0xFFFACC15),
-    Color(0xFFF43F5E),
-    Color(0xFF7C3AED),
-    Color(0xFF2D5BE6),
 )
 
 private enum class AvatarPickerTab {
@@ -212,13 +172,15 @@ fun AvatarPickerScene(
     onClose: () -> Unit,
     onSelectPreset: (AvatarPreset) -> Unit,
     modifier: Modifier = Modifier,
+    previewTitle: String? = null,
+    previewSubtitle: String? = null,
     badgeImage: ListItemImage? = null,
     addressSeed: String? = null,
     storedAvatarInfo: StoredAvatarInfo? = null,
     snackbar: SnackbarHostState? = null,
     onRemove: (() -> Unit)? = null,
     onSelectBoring: ((BoringAvatar) -> Unit)? = null,
-    nftContent: (@Composable () -> Unit)? = null,
+    nftContent: (@Composable (PaddingValues) -> Unit)? = null,
 ) {
     val hasUnique = !addressSeed.isNullOrBlank() && onSelectBoring != null
     val hasNft = nftContent != null
@@ -230,15 +192,15 @@ fun AvatarPickerScene(
         }
     }
 
-    val initialSelection: StoredAvatarSelection? = when {
-        heroImage is ListItemImage.Boring -> StoredAvatarSelection.Boring(
+    val initialSelection: StoredAvatarSelection? = when (heroImage) {
+        is ListItemImage.Boring -> StoredAvatarSelection.Boring(
             variant = heroImage.avatar.variant,
             palette = heroImage.avatar.palette,
             paletteMode = heroImage.avatar.paletteMode,
         )
 
-        heroImage is ListItemImage.Preset -> StoredAvatarSelection.Preset(heroImage.preset)
-        heroImage is ListItemImage.Stored -> storedAvatarInfo?.selection
+        is ListItemImage.Preset -> StoredAvatarSelection.Preset(heroImage.preset)
+        is ListItemImage.Stored -> storedAvatarInfo?.selection
         else -> null
     }
     val initialTab = when {
@@ -247,24 +209,13 @@ fun AvatarPickerScene(
         else -> AvatarPickerTab.Presets
     }
     val initialBoring = initialSelection as? StoredAvatarSelection.Boring
-    val initialPaletteMode = initialBoring?.let { boring ->
-        resolvePaletteMode(boring.paletteMode, boring.variant, boring.palette, addressSeed)
-    } ?: BoringPaletteMode.Mix
-    val initialTintArgb = when {
-        heroImage is ListItemImage.Boring -> heroImage.avatar.palette.accentColor
-        heroImage is ListItemImage.Preset -> heroImage.preset.accentColor
-        heroImage is ListItemImage.Stored -> storedAvatarInfo?.dominantColor
-        else -> null
-    }
 
     var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
     val activeTab = if (selectedTab in tabs) selectedTab else tabs.first()
 
-    var paletteMode by rememberSaveable { mutableStateOf(initialPaletteMode) }
     var selectedBoringVariant by rememberSaveable { mutableStateOf(initialBoring?.variant) }
     var selectedBoringPalette by rememberSaveable { mutableStateOf(initialBoring?.palette) }
     var selectedPreset by rememberSaveable { mutableStateOf((initialSelection as? StoredAvatarSelection.Preset)?.preset) }
-    var heroTintArgb by rememberSaveable { mutableStateOf(initialTintArgb) }
     var hydratedStoredSelection by rememberSaveable {
         mutableStateOf(heroImage !is ListItemImage.Stored || storedAvatarInfo != null)
     }
@@ -281,9 +232,7 @@ fun AvatarPickerScene(
                         selectedBoringVariant = selection.variant
                         selectedBoringPalette = selection.palette
                         selectedPreset = null
-                        heroTintArgb = selection.palette.accentColor
                         if (!hydratedStoredSelection && hasUnique) {
-                            paletteMode = resolvePaletteMode(selection.paletteMode, selection.variant, selection.palette, addressSeed)
                             selectedTab = AvatarPickerTab.Unique
                             hydratedStoredSelection = true
                         }
@@ -293,7 +242,6 @@ fun AvatarPickerScene(
                         selectedPreset = selection.preset
                         selectedBoringVariant = null
                         selectedBoringPalette = null
-                        heroTintArgb = selection.preset.accentColor
                         if (!hydratedStoredSelection) {
                             selectedTab = AvatarPickerTab.Presets
                             hydratedStoredSelection = true
@@ -304,7 +252,6 @@ fun AvatarPickerScene(
                         selectedPreset = null
                         selectedBoringVariant = null
                         selectedBoringPalette = null
-                        heroTintArgb = info.dominantColor
                         hydratedStoredSelection = true
                     }
                 }
@@ -314,7 +261,6 @@ fun AvatarPickerScene(
                 selectedBoringVariant = heroImage.avatar.variant
                 selectedBoringPalette = heroImage.avatar.palette
                 selectedPreset = null
-                heroTintArgb = heroImage.avatar.palette.accentColor
                 hydratedStoredSelection = true
             }
 
@@ -322,7 +268,6 @@ fun AvatarPickerScene(
                 selectedPreset = heroImage.preset
                 selectedBoringVariant = null
                 selectedBoringPalette = null
-                heroTintArgb = heroImage.preset.accentColor
                 hydratedStoredSelection = true
             }
 
@@ -330,207 +275,163 @@ fun AvatarPickerScene(
                 selectedBoringVariant = null
                 selectedBoringPalette = null
                 selectedPreset = null
-                heroTintArgb = null
                 hydratedStoredSelection = true
             }
         }
     }
 
-    val defaultAccent = MaterialTheme.colorScheme.primary
-    val targetTint = remember(heroTintArgb, heroImage, defaultAccent) {
-        when {
-            heroTintArgb != null -> Color(heroTintArgb!!)
-            heroImage is ListItemImage.Boring -> Color(heroImage.avatar.palette.accentColor)
-            heroImage is ListItemImage.Preset -> Color(heroImage.preset.accentColor)
-            else -> defaultAccent
-        }
-    }
-    val animatedTint by animateColorAsState(targetValue = targetTint, label = "avatar_hero_tint")
-    val isLight = MaterialTheme.colorScheme.isLightSurface
-    val heroBaseColor = if (isLight) lightHeroBase else darkHeroBase
-    val glowAlpha = if (isLight) LIGHT_GLOW_ALPHA else DARK_GLOW_ALPHA
-    val sheetBackground = MaterialTheme.colorScheme.background
-    val sheetShape = RoundedCornerShape(topStart = SheetSizing.cornerSize, topEnd = SheetSizing.cornerSize)
+    val pageBackground = MaterialTheme.colorScheme.plainContainer
+    val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = alpha60)
     val handleRemove = onRemove?.let { remove ->
         {
             selectedBoringVariant = null
             selectedBoringPalette = null
             selectedPreset = null
-            heroTintArgb = null
             hydratedStoredSelection = true
             remove()
         }
     }
+    val bottomInsetsPadding = WindowInsets.systemBars
+        .union(WindowInsets.displayCutout)
+        .only(WindowInsetsSides.Bottom)
+        .asPaddingValues()
+        .calculateBottomPadding()
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(heroBaseColor)
-            .drawBehind {
-                val radius = size.width.coerceAtLeast(1f) * 0.9f
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(animatedTint.copy(alpha = glowAlpha), Color.Transparent),
-                        center = Offset(size.width / 2f, size.height * 0.16f),
-                        radius = radius,
-                    ),
-                )
-            },
-    ) {
-        Scaffold(
-            containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            topBar = {
-                CenterAlignedTopAppBar(
-                    title = { SceneTitle(stringResource(R.string.common_avatar)) },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                    navigationIcon = {
-                        IconButton(onClick = onClose) {
-                            Icon(
-                                imageVector = AppIcons.ArrowBack,
-                                contentDescription = stringResource(R.string.common_back),
-                            )
-                        }
-                    },
-                    actions = {
-                        AnimatedVisibility(
-                            visible = handleRemove != null,
-                            enter = fadeIn(tween(TAB_ENTER_DURATION_MS)) + scaleIn(
-                                initialScale = RESET_ICON_HIDDEN_SCALE,
-                                animationSpec = tween(TAB_ENTER_DURATION_MS),
-                            ),
-                            exit = fadeOut(tween(TAB_EXIT_DURATION_MS)) + scaleOut(
-                                targetScale = RESET_ICON_HIDDEN_SCALE,
-                                animationSpec = tween(TAB_EXIT_DURATION_MS),
-                            ),
-                        ) {
-                            IconButton(
-                                onClick = { handleRemove?.invoke() },
-                                modifier = Modifier.testTag("avatar_reset_action"),
-                            ) {
-                                Icon(
-                                    imageVector = AppIcons.Reset,
-                                    contentDescription = stringResource(R.string.common_delete),
-                                )
-                            }
-                        }
-                    },
-                )
-            },
-            snackbarHost = {
-                if (snackbar != null) {
-                    SnackbarHost(snackbar)
-                }
-            },
-        ) { innerPadding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = innerPadding.calculateTopPadding()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                ConnectionStatusBannerHost()
-
-                HeroStage(
-                    heroImage = heroImage,
-                    badgeImage = badgeImage,
-                    tint = animatedTint,
-                    isLight = isLight,
-                )
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .clip(sheetShape)
-                        .background(sheetBackground, sheetShape)
-                        .border(
-                            width = hairlineThickness,
-                            color = MaterialTheme.colorScheme.outlineVariant,
-                            shape = sheetShape,
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = pageBackground,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { SceneTitle(stringResource(R.string.common_avatar)) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                navigationIcon = {
+                    IconButton(onClick = onClose) {
+                        Icon(
+                            imageVector = AppIcons.ArrowBack,
+                            contentDescription = stringResource(R.string.common_back),
                         )
-                        .windowInsetsPadding(
-                            WindowInsets.systemBars
-                                .union(WindowInsets.displayCutout)
-                                .only(WindowInsetsSides.Bottom),
+                    }
+                },
+                actions = {
+                    AnimatedVisibility(
+                        visible = handleRemove != null,
+                        enter = fadeIn(tween(TAB_ENTER_DURATION_MS)) + scaleIn(
+                            initialScale = RESET_ICON_HIDDEN_SCALE,
+                            animationSpec = tween(TAB_ENTER_DURATION_MS),
                         ),
-                ) {
-                    if (tabs.size > 1) {
-                        AvatarSegmentedTabs(
-                            tabs = tabs,
-                            selectedTab = activeTab,
-                            isLight = isLight,
-                            onSelect = {
-                                selectedTab = it
+                        exit = fadeOut(tween(TAB_EXIT_DURATION_MS)) + scaleOut(
+                            targetScale = RESET_ICON_HIDDEN_SCALE,
+                            animationSpec = tween(TAB_EXIT_DURATION_MS),
+                        ),
+                    ) {
+                        IconButton(
+                            onClick = { handleRemove?.invoke() },
+                            modifier = Modifier.testTag("avatar_reset_action"),
+                        ) {
+                            Icon(
+                                imageVector = AppIcons.Reset,
+                                contentDescription = stringResource(R.string.common_delete),
+                            )
+                        }
+                    }
+                },
+            )
+        },
+        snackbarHost = {
+            if (snackbar != null) {
+                SnackbarHost(snackbar)
+            }
+        },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = innerPadding.calculateTopPadding()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            ConnectionStatusBannerHost()
+
+            if (tabs.size > 1) {
+                AvatarMicroPillTabs(
+                    tabs = tabs,
+                    selectedTab = activeTab,
+                    onSelect = {
+                        selectedTab = it
+                        hydratedStoredSelection = true
+                    },
+                    modifier = Modifier.padding(bottom = tabRowBottomPadding),
+                )
+            }
+
+            AvatarPreviewBar(
+                heroImage = heroImage,
+                badgeImage = badgeImage,
+                title = previewTitle,
+                subtitle = previewSubtitle,
+                dividerColor = dividerColor,
+            )
+
+            AnimatedContent(
+                targetState = activeTab,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                transitionSpec = {
+                    val forward = targetState.ordinal >= initialState.ordinal
+                    val slideIn = slideInHorizontally(animationSpec = tween(TAB_ENTER_DURATION_MS)) { width ->
+                        if (forward) width / TAB_SLIDE_DIVISOR else -width / TAB_SLIDE_DIVISOR
+                    }
+                    val slideOut = slideOutHorizontally(animationSpec = tween(TAB_EXIT_DURATION_MS)) { width ->
+                        if (forward) -width / TAB_SLIDE_DIVISOR else width / TAB_SLIDE_DIVISOR
+                    }
+                    (slideIn + fadeIn(tween(TAB_ENTER_DURATION_MS)))
+                        .togetherWith(slideOut + fadeOut(tween(TAB_EXIT_DURATION_MS)))
+                },
+                label = "avatar_picker_tab_content",
+            ) { tab ->
+                when (tab) {
+                    AvatarPickerTab.Unique -> if (hasUnique) {
+                        val handleSelectBoring: (BoringAvatar) -> Unit = remember(onSelectBoring) {
+                            { avatar ->
+                                selectedBoringVariant = avatar.variant
+                                selectedBoringPalette = avatar.palette
+                                selectedPreset = null
                                 hydratedStoredSelection = true
-                            },
-                            modifier = Modifier.padding(
-                                start = paddingDefault,
-                                end = paddingDefault,
-                                top = paddingDefault,
-                                bottom = paddingSmall,
-                            ),
+                                onSelectBoring(avatar)
+                            }
+                        }
+                        UniqueBoringTabContent(
+                            seed = addressSeed,
+                            selectedVariant = selectedBoringVariant,
+                            selectedPalette = selectedBoringPalette,
+                            dividerColor = dividerColor,
+                            bottomContentPadding = bottomInsetsPadding,
+                            onSelectBoring = handleSelectBoring,
                         )
                     }
 
-                    AnimatedContent(
-                        targetState = activeTab,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        transitionSpec = {
-                            val forward = targetState.ordinal >= initialState.ordinal
-                            val slideIn = slideInHorizontally(animationSpec = tween(TAB_ENTER_DURATION_MS)) { width ->
-                                if (forward) width / TAB_SLIDE_DIVISOR else -width / TAB_SLIDE_DIVISOR
+                    AvatarPickerTab.Presets -> {
+                        val handleSelectPreset: (AvatarPreset) -> Unit = remember(onSelectPreset) {
+                            { preset ->
+                                selectedPreset = preset
+                                selectedBoringVariant = null
+                                selectedBoringPalette = null
+                                hydratedStoredSelection = true
+                                onSelectPreset(preset)
                             }
-                            val slideOut = slideOutHorizontally(animationSpec = tween(TAB_EXIT_DURATION_MS)) { width ->
-                                if (forward) -width / TAB_SLIDE_DIVISOR else width / TAB_SLIDE_DIVISOR
-                            }
-                            (slideIn + fadeIn(tween(TAB_ENTER_DURATION_MS)))
-                                .togetherWith(slideOut + fadeOut(tween(TAB_EXIT_DURATION_MS)))
-                        },
-                        label = "avatar_picker_tab_content",
-                    ) { tab ->
-                        when (tab) {
-                            AvatarPickerTab.Unique -> if (hasUnique) {
-                                UniqueBoringTabContent(
-                                    seed = addressSeed,
-                                    paletteMode = paletteMode,
-                                    selectedVariant = selectedBoringVariant,
-                                    selectedPalette = selectedBoringPalette,
-                                    sheetBackground = sheetBackground,
-                                    isLight = isLight,
-                                    onSelectPalette = {
-                                        paletteMode = it
-                                        hydratedStoredSelection = true
-                                    },
-                                    onSelectBoring = { avatar ->
-                                        selectedBoringVariant = avatar.variant
-                                        selectedBoringPalette = avatar.palette
-                                        selectedPreset = null
-                                        heroTintArgb = avatar.palette.accentColor
-                                        hydratedStoredSelection = true
-                                        onSelectBoring(avatar)
-                                    },
-                                )
-                            }
-
-                            AvatarPickerTab.Presets -> GeometricPresetsTabContent(
-                                selectedPreset = selectedPreset,
-                                sheetBackground = sheetBackground,
-                                onSelectPreset = { preset ->
-                                    selectedPreset = preset
-                                    selectedBoringVariant = null
-                                    selectedBoringPalette = null
-                                    heroTintArgb = preset.accentColor
-                                    hydratedStoredSelection = true
-                                    onSelectPreset(preset)
-                                },
-                            )
-
-                            AvatarPickerTab.Nft -> nftContent?.invoke()
                         }
+                        GeometricPresetsTabContent(
+                            selectedPreset = selectedPreset,
+                            dividerColor = dividerColor,
+                            bottomContentPadding = bottomInsetsPadding,
+                            onSelectPreset = handleSelectPreset,
+                        )
                     }
+
+                    AvatarPickerTab.Nft -> nftContent?.invoke(
+                        PaddingValues(bottom = bottomInsetsPadding),
+                    )
                 }
             }
         }
@@ -538,147 +439,29 @@ fun AvatarPickerScene(
 }
 
 @Composable
-private fun HeroStage(
-    heroImage: ListItemImage,
-    badgeImage: ListItemImage?,
-    tint: Color,
-    isLight: Boolean,
+private fun AvatarMicroPillTabs(
+    tabs: List<AvatarPickerTab>,
+    selectedTab: AvatarPickerTab,
+    onSelect: (AvatarPickerTab) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val tintAlpha = if (isLight) LIGHT_FLOAT_TINT_ALPHA else DARK_FLOAT_TINT_ALPHA
-    val shadowAlpha = if (isLight) LIGHT_FLOAT_SHADOW_ALPHA else DARK_FLOAT_SHADOW_ALPHA
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = heroTopSpacing, bottom = heroBottomSpacing),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Row(
+        modifier = modifier.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(space8),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.drawBehind {
-                val avatarRadius = size.minDimension / 2f
-                val tintCenter = Offset(center.x, center.y + heroFloatTintOffsetY.toPx())
-                val tintRadius = avatarRadius * 1.28f
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        0.0f to tint.copy(alpha = tintAlpha),
-                        0.64f to tint.copy(alpha = tintAlpha * 0.42f),
-                        1.0f to Color.Transparent,
-                        center = tintCenter,
-                        radius = tintRadius,
-                    ),
-                    radius = tintRadius,
-                    center = tintCenter,
-                )
-                val shadowCenter = Offset(center.x, center.y + heroFloatShadowOffsetY.toPx())
-                val shadowRadius = avatarRadius * 1.12f
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        0.0f to Color.Black.copy(alpha = shadowAlpha),
-                        0.72f to Color.Black.copy(alpha = shadowAlpha * 0.4f),
-                        1.0f to Color.Transparent,
-                        center = shadowCenter,
-                        radius = shadowRadius,
-                    ),
-                    radius = shadowRadius,
-                    center = shadowCenter,
-                )
-            },
-        ) {
-            if (heroImage is ListItemImage.Initials) {
-                Box(
-                    modifier = Modifier
-                        .size(largeIconSize)
-                        .background(MaterialTheme.colorScheme.background, CircleShape),
-                )
-            }
-            WalletAvatar(
-                image = heroImage,
-                size = largeIconSize,
-                badgeImage = badgeImage,
+        tabs.forEach { tab ->
+            MicroPillTabButton(
+                tab = tab,
+                selected = tab == selectedTab,
+                onSelect = { onSelect(tab) },
             )
         }
     }
 }
 
 @Composable
-private fun AvatarSegmentedTabs(
-    tabs: List<AvatarPickerTab>,
-    selectedTab: AvatarPickerTab,
-    isLight: Boolean,
-    onSelect: (AvatarPickerTab) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val trackColor = if (isLight) lightSegmentTrack else darkSegmentTrack
-    val selectedColor = if (isLight) MaterialTheme.colorScheme.background else darkSegmentSelected
-    val selectedIndex = tabs.indexOf(selectedTab).coerceAtLeast(0)
-    val animatedIndexState = animateFloatAsState(
-        targetValue = selectedIndex.toFloat(),
-        animationSpec = segmentIndicatorAnimationSpec,
-        visibilityThreshold = ANIMATION_VISIBILITY_THRESHOLD,
-        label = "avatar_segment_index",
-    )
-    val progressProvider = remember(animatedIndexState) { { animatedIndexState.value } }
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(CircleShape)
-            .background(trackColor, CircleShape)
-            .padding(segmentTrackPadding)
-            .selectableGroup(),
-    ) {
-        Layout(
-            modifier = Modifier.fillMaxWidth(),
-            content = {
-                Box(
-                    modifier = Modifier
-                        .layoutId(SEGMENT_THUMB_LAYOUT_ID)
-                        .shadow(elevation = segmentShadowElevation, shape = CircleShape)
-                        .background(selectedColor, CircleShape),
-                )
-                tabs.forEach { tab ->
-                    SegmentTabButton(
-                        tab = tab,
-                        selected = tab == selectedTab,
-                        onSelect = { onSelect(tab) },
-                    )
-                }
-            },
-        ) { measurables, constraints ->
-            val thumbMeasurable = measurables.first { it.layoutId == SEGMENT_THUMB_LAYOUT_ID }
-            val itemMeasurables = measurables.filter { it.layoutId != SEGMENT_THUMB_LAYOUT_ID }
-            val count = itemMeasurables.size.coerceAtLeast(1)
-            val totalWidth = constraints.maxWidth
-            val itemWidth = totalWidth / count
-            val itemPlaceables = itemMeasurables.map { measurable ->
-                measurable.measure(
-                    Constraints(
-                        minWidth = itemWidth,
-                        maxWidth = itemWidth,
-                        minHeight = constraints.minHeight,
-                        maxHeight = constraints.maxHeight,
-                    ),
-                )
-            }
-            val rowHeight = itemPlaceables.maxOfOrNull { it.height } ?: 0
-            val thumbPlaceable = thumbMeasurable.measure(Constraints.fixed(itemWidth, rowHeight))
-
-            layout(totalWidth, rowHeight) {
-                val maxIndex = (count - 1).toFloat()
-                val progress = progressProvider().coerceIn(0f, maxIndex)
-                val thumbX = (progress * itemWidth).roundToInt()
-                thumbPlaceable.placeRelative(x = thumbX, y = 0)
-                itemPlaceables.forEachIndexed { index, placeable ->
-                    placeable.placeRelative(x = index * itemWidth, y = 0)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SegmentTabButton(
+private fun MicroPillTabButton(
     tab: AvatarPickerTab,
     selected: Boolean,
     onSelect: () -> Unit,
@@ -686,20 +469,26 @@ private fun SegmentTabButton(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScaleState = animateFloatAsState(
-        targetValue = if (isPressed) SEGMENT_PRESSED_SCALE else 1f,
+        targetValue = if (isPressed) TAB_PRESSED_SCALE else 1f,
         animationSpec = pressScaleAnimationSpec,
         visibilityThreshold = ANIMATION_VISIBILITY_THRESHOLD,
-        label = "avatar_segment_press",
+        label = "avatar_tab_press",
+    )
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.neutralFill else Color.Transparent,
+        animationSpec = colorAnimationSpec,
+        label = "avatar_tab_container",
     )
     val textColor by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.secondary,
-        animationSpec = labelColorAnimationSpec,
-        label = "avatar_segment_color",
+        animationSpec = colorAnimationSpec,
+        label = "avatar_tab_text",
     )
 
     Box(
         modifier = Modifier
             .testTag(tab.testTag())
+            .defaultMinSize(minHeight = tabTouchTargetMinHeight)
             .clip(CircleShape)
             .selectable(
                 selected = selected,
@@ -707,21 +496,127 @@ private fun SegmentTabButton(
                 indication = null,
                 role = Role.Tab,
                 onClick = onSelect,
-            )
-            .padding(vertical = segmentItemVerticalPadding),
+            ),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = stringResource(tab.labelRes()),
-            modifier = Modifier.graphicsLayer {
-                val scale = pressScaleState.value
-                scaleX = scale
-                scaleY = scale
+        Box(
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(containerColor, CircleShape)
+                .padding(
+                    horizontal = tabPillHorizontalPadding,
+                    vertical = tabPillVerticalPadding,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = stringResource(tab.labelRes()),
+                modifier = Modifier.graphicsLayer {
+                    val scale = pressScaleState.value
+                    scaleX = scale
+                    scaleY = scale
+                },
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                color = textColor,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AvatarPreviewBar(
+    heroImage: ListItemImage,
+    badgeImage: ListItemImage?,
+    title: String?,
+    subtitle: String?,
+    dividerColor: Color,
+) {
+    val resolvedTitle = title?.takeIf { it.isNotBlank() }
+    val resolvedSubtitle = subtitle?.takeIf { it.isNotBlank() }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        HorizontalDivider(thickness = hairlineThickness, color = dividerColor)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = contentHorizontalPadding,
+                    vertical = previewVerticalPadding,
+                ),
+            horizontalArrangement = if (resolvedTitle != null) {
+                Arrangement.spacedBy(previewTextSpacing)
+            } else {
+                Arrangement.Center
             },
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            color = textColor,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            WalletAvatar(
+                image = heroImage,
+                size = previewAvatarSize,
+                badgeImage = badgeImage,
+            )
+            if (resolvedTitle != null) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(space2),
+                ) {
+                    Text(
+                        text = resolvedTitle,
+                        modifier = Modifier.testTag("avatar_preview_title"),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (resolvedSubtitle != null) {
+                        Text(
+                            text = resolvedSubtitle,
+                            modifier = Modifier.testTag("avatar_preview_subtitle"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.secondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+        HorizontalDivider(thickness = hairlineThickness, color = dividerColor)
+    }
+}
+
+@Composable
+private fun AvatarSectionHeader(
+    title: String,
+    isActive: Boolean,
+    dividerColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    val labelColor by animateColorAsState(
+        targetValue = if (isActive) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.secondary,
+        animationSpec = colorAnimationSpec,
+        label = "avatar_section_label_color",
+    )
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(space10),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Medium,
+            color = labelColor,
             maxLines = 1,
+        )
+        HorizontalDivider(
+            modifier = Modifier.weight(1f),
+            thickness = hairlineThickness,
+            color = dividerColor,
         )
     }
 }
@@ -729,304 +624,175 @@ private fun SegmentTabButton(
 @Composable
 private fun UniqueBoringTabContent(
     seed: String,
-    paletteMode: BoringPaletteMode,
     selectedVariant: BoringAvatarVariant?,
     selectedPalette: BoringAvatarPalette?,
-    sheetBackground: Color,
-    isLight: Boolean,
-    onSelectPalette: (BoringPaletteMode) -> Unit,
+    dividerColor: Color,
+    bottomContentPadding: Dp,
     onSelectBoring: (BoringAvatar) -> Unit,
 ) {
     val isCompactWidth = isCompactDimension(WindowDimension.Width)
-    val avatarSize = if (isCompactWidth) boringAvatarCompactSize else boringAvatarDefaultSize
-    val avatars = remember(seed, paletteMode) {
-        BoringAvatarVariant.entries.mapIndexed { index, variant ->
-            BoringAvatar(
+    val itemSize = if (isCompactWidth) uniqueAvatarCompactOuterSize else uniqueAvatarOuterSize
+    val variants = BoringAvatarVariant.entries
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            top = paddingMiddle,
+            bottom = paddingLarge + bottomContentPadding,
+        ),
+        verticalArrangement = Arrangement.spacedBy(uniqueGroupSpacing),
+    ) {
+        items(variants, key = { it.name }) { variant ->
+            UniqueStyleRow(
                 seed = seed,
                 variant = variant,
-                palette = paletteMode.paletteFor(seed, index),
-                paletteMode = paletteMode,
+                selectedPalette = if (selectedVariant == variant) selectedPalette else null,
+                itemSize = itemSize,
+                dividerColor = dividerColor,
+                onSelectBoring = onSelectBoring,
             )
         }
     }
-    val topRow = avatars.take(3)
-    val bottomRow = avatars.drop(3)
+}
+
+@Composable
+private fun UniqueStyleRow(
+    seed: String,
+    variant: BoringAvatarVariant,
+    selectedPalette: BoringAvatarPalette?,
+    itemSize: Dp,
+    dividerColor: Color,
+    onSelectBoring: (BoringAvatar) -> Unit,
+) {
+    val palettes = BoringAvatarPalette.entries
+    val avatars = remember(seed, variant) {
+        palettes.map { palette ->
+            BoringAvatar(
+                seed = seed,
+                variant = variant,
+                palette = palette,
+            )
+        }
+    }
+    val initialIndex = remember(variant, selectedPalette) {
+        selectedPalette?.let(palettes::indexOf)?.takeIf { it >= 0 } ?: 0
+    }
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
+    val edgeFadePx = with(LocalDensity.current) { edgeFadeWidth.toPx() }
+
+    LaunchedEffect(selectedPalette, edgeFadePx) {
+        val index = selectedPalette?.let(palettes::indexOf) ?: return@LaunchedEffect
+        if (index < 0) return@LaunchedEffect
+        val layoutInfo = listState.layoutInfo
+        val itemInfo = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
+        if (itemInfo == null) {
+            listState.animateScrollToItem(index)
+            return@LaunchedEffect
+        }
+        val viewportWidth = layoutInfo.viewportSize.width.toFloat()
+        if (viewportWidth <= 0f) return@LaunchedEffect
+        val startPadding = layoutInfo.beforeContentPadding.toFloat()
+        val endPadding = layoutInfo.afterContentPadding.toFloat()
+        val visualStart = itemInfo.offset.toFloat() + startPadding
+        val visualEnd = visualStart + itemInfo.size.toFloat()
+        val clearStart = if (index == 0) startPadding else max(startPadding, edgeFadePx)
+        val clearEnd = if (index == palettes.lastIndex) {
+            viewportWidth - endPadding
+        } else {
+            viewportWidth - max(endPadding, edgeFadePx)
+        }
+        val delta = when {
+            visualEnd > clearEnd -> visualEnd - clearEnd
+            visualStart < clearStart -> visualStart - clearStart
+            else -> 0f
+        }
+        if (delta != 0f) {
+            listState.animateScrollBy(delta)
+        }
+    }
+
+    val canScrollBackward by remember(listState) { derivedStateOf { listState.canScrollBackward } }
+    val canScrollForward by remember(listState) { derivedStateOf { listState.canScrollForward } }
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val fadeLeft = if (isRtl) canScrollForward else canScrollBackward
+    val fadeRight = if (isRtl) canScrollBackward else canScrollForward
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = paddingDefault, vertical = paddingMiddle),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(paddingSmall),
     ) {
-        Column(
+        AvatarSectionHeader(
+            title = stringResource(variant.labelRes()),
+            isActive = selectedPalette != null,
+            dividerColor = dividerColor,
+            modifier = Modifier.padding(horizontal = contentHorizontalPadding),
+        )
+        LazyRow(
+            state = listState,
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .testTag("avatar_boring_row_${variant.name}")
+                .horizontalEdgeFade(
+                    fadeLeft = fadeLeft,
+                    fadeRight = fadeRight,
+                    edgeWidth = edgeFadeWidth,
+                ),
+            contentPadding = PaddingValues(horizontal = contentHorizontalPadding),
+            horizontalArrangement = Arrangement.spacedBy(space10),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                topRow.forEach { avatar ->
-                    BoringAvatarChoice(
-                        avatar = avatar,
-                        size = avatarSize,
-                        selected = selectedVariant == avatar.variant && selectedPalette == avatar.palette,
-                        sheetBackground = sheetBackground,
-                        onClick = { onSelectBoring(avatar) },
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.size(boringRowSpacing))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(boringBottomRowGap, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                bottomRow.forEach { avatar ->
-                    BoringAvatarChoice(
-                        avatar = avatar,
-                        size = avatarSize,
-                        selected = selectedVariant == avatar.variant && selectedPalette == avatar.palette,
-                        sheetBackground = sheetBackground,
-                        onClick = { onSelectBoring(avatar) },
-                    )
-                }
+            items(avatars, key = { it.palette.name }) { avatar ->
+                BoringAvatarTile(
+                    avatar = avatar,
+                    size = itemSize,
+                    selected = selectedPalette == avatar.palette,
+                    onSelect = onSelectBoring,
+                )
             }
         }
-
-        PaletteDotTray(
-            selectedMode = paletteMode,
-            isLight = isLight,
-            onSelect = onSelectPalette,
-            modifier = Modifier.padding(top = paddingSmall, bottom = paddingSmall),
-        )
     }
 }
 
 @Composable
-private fun BoringAvatarChoice(
+private fun BoringAvatarTile(
     avatar: BoringAvatar,
     size: Dp,
     selected: Boolean,
-    sheetBackground: Color,
-    onClick: () -> Unit,
+    onSelect: (BoringAvatar) -> Unit,
 ) {
     val ringColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-        animationSpec = labelColorAnimationSpec,
+        targetValue = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+        animationSpec = colorAnimationSpec,
         label = "avatar_boring_ring_color",
     )
-    val labelColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
-        animationSpec = labelColorAnimationSpec,
-        label = "avatar_boring_label_color",
-    )
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(space8),
-    ) {
-        Box(
-            modifier = Modifier
-                .border(width = selectionRingWidth, color = ringColor, shape = CircleShape)
-                .padding(selectionRingGap)
-                .background(sheetBackground, CircleShape),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(size)
-                    .testTag("avatar_boring_${avatar.variant.name}")
-                    .clip(CircleShape)
-                    .clickable(onClick = onClick),
-            ) {
-                Crossfade(
-                    targetState = avatar,
-                    animationSpec = tween(durationMillis = AVATAR_CROSSFADE_DURATION_MS),
-                    label = "avatar_boring_crossfade",
-                ) { targetAvatar ->
-                    BoringAvatarView(
-                        avatar = targetAvatar,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-            }
-        }
-        Text(
-            text = avatar.variant.label,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = labelColor,
-            maxLines = 1,
-        )
-    }
-}
-
-@Composable
-private fun PaletteDotTray(
-    selectedMode: BoringPaletteMode,
-    isLight: Boolean,
-    onSelect: (BoringPaletteMode) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val trayColor = if (isLight) lightTrayBackground else darkTrayBackground
-    val selectionColor = MaterialTheme.colorScheme.primary
-    val modes = BoringPaletteMode.entries
-    val selectedIndex = modes.indexOf(selectedMode).coerceAtLeast(0)
-    val animatedIndexState = animateFloatAsState(
-        targetValue = selectedIndex.toFloat(),
-        animationSpec = paletteRingAnimationSpec,
-        visibilityThreshold = ANIMATION_VISIBILITY_THRESHOLD,
-        label = "avatar_palette_index",
-    )
-    val progressProvider = remember(animatedIndexState) { { animatedIndexState.value } }
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(CircleShape)
-            .background(trayColor, CircleShape)
-            .padding(horizontal = paletteTrayHorizontalPadding, vertical = paletteTrayVerticalPadding)
-            .selectableGroup(),
-    ) {
-        Layout(
-            modifier = Modifier.fillMaxWidth(),
-            content = {
-                Canvas(
-                    modifier = Modifier
-                        .layoutId(PALETTE_RING_LAYOUT_ID)
-                        .size(paletteDotTouchSize),
-                ) {
-                    val ringPx = paletteDotRingWidth.toPx()
-                    val outerRadius = size.minDimension / 2f
-                    drawCircle(
-                        color = selectionColor,
-                        radius = (outerRadius - ringPx / 2f).coerceAtLeast(1f),
-                        style = Stroke(width = ringPx),
-                    )
-                }
-                modes.forEach { mode ->
-                    PaletteDot(
-                        mode = mode,
-                        selected = mode == selectedMode,
-                        onClick = { onSelect(mode) },
-                    )
-                }
-            },
-        ) { measurables, constraints ->
-            val ringMeasurable = measurables.first { it.layoutId == PALETTE_RING_LAYOUT_ID }
-            val dotMeasurables = measurables.filter { it.layoutId != PALETTE_RING_LAYOUT_ID }
-            val count = dotMeasurables.size.coerceAtLeast(1)
-            val totalWidth = constraints.maxWidth
-            val slotWidth = totalWidth.toFloat() / count
-            val touchSizePx = paletteDotTouchSize.roundToPx().coerceAtMost(slotWidth.roundToInt().coerceAtLeast(1))
-            val itemConstraints = Constraints.fixed(touchSizePx, touchSizePx)
-            val ringPlaceable = ringMeasurable.measure(itemConstraints)
-            val dotPlaceables = dotMeasurables.map { it.measure(itemConstraints) }
-
-            layout(totalWidth, touchSizePx) {
-                val maxIndex = (count - 1).toFloat()
-                val progress = progressProvider().coerceIn(0f, maxIndex)
-                val ringX = (progress * slotWidth + (slotWidth - ringPlaceable.width) / 2f).roundToInt()
-                ringPlaceable.placeRelative(x = ringX, y = 0)
-                dotPlaceables.forEachIndexed { index, placeable ->
-                    val dotX = (index * slotWidth + (slotWidth - placeable.width) / 2f).roundToInt()
-                    placeable.placeRelative(x = dotX, y = 0)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PaletteDot(
-    mode: BoringPaletteMode,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val palette: BoringAvatarPalette? = mode.fixedPaletteOrNull()
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val dotScaleState = animateFloatAsState(
-        targetValue = when {
-            isPressed -> PALETTE_DOT_PRESSED_SCALE
-            selected -> 1f
-            else -> PALETTE_DOT_UNSELECTED_SCALE
-        },
-        animationSpec = pressScaleAnimationSpec,
-        visibilityThreshold = ANIMATION_VISIBILITY_THRESHOLD,
-        label = "avatar_palette_dot_scale",
-    )
+    val handleClick = remember(avatar, onSelect) { { onSelect(avatar) } }
 
     Box(
         modifier = Modifier
-            .size(paletteDotTouchSize)
-            .testTag("avatar_palette_${mode.name}")
-            .clip(CircleShape)
-            .selectable(
-                selected = selected,
-                interactionSource = interactionSource,
-                indication = null,
-                role = Role.RadioButton,
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
+            .size(size)
+            .border(width = selectionRingWidth, color = ringColor, shape = CircleShape)
+            .padding(selectionRingGap),
     ) {
-        Canvas(
+        BoringAvatarView(
+            avatar = avatar,
             modifier = Modifier
                 .fillMaxSize()
-                .graphicsLayer {
-                    val scale = dotScaleState.value
-                    scaleX = scale
-                    scaleY = scale
-                },
-        ) {
-            val ringPx = paletteDotRingWidth.toPx()
-            val gapPx = paletteDotInnerGap.toPx()
-            val outerRadius = size.minDimension / 2f
-            val dotRadius = (outerRadius - ringPx - gapPx).coerceAtLeast(1f)
-
-            if (palette == null) {
-                drawCircle(
-                    brush = Brush.sweepGradient(mixSweepColors),
-                    radius = dotRadius,
-                )
-            } else {
-                val topLeft = Offset(center.x - dotRadius, center.y - dotRadius)
-                val arcSize = Size(dotRadius * 2f, dotRadius * 2f)
-                drawArc(
-                    color = Color(palette.primaryDot),
-                    startAngle = 135f,
-                    sweepAngle = 180f,
-                    useCenter = true,
-                    topLeft = topLeft,
-                    size = arcSize,
-                )
-                drawArc(
-                    color = Color(palette.secondaryDot),
-                    startAngle = -45f,
-                    sweepAngle = 180f,
-                    useCenter = true,
-                    topLeft = topLeft,
-                    size = arcSize,
-                )
-            }
-        }
+                .testTag("avatar_boring_${avatar.variant.name}_${avatar.palette.name}"),
+            onClick = handleClick,
+        )
     }
 }
 
 @Composable
 private fun GeometricPresetsTabContent(
     selectedPreset: AvatarPreset?,
-    sheetBackground: Color,
+    dividerColor: Color,
+    bottomContentPadding: Dp,
     onSelectPreset: (AvatarPreset) -> Unit,
 ) {
     val geometricPresets = remember { AvatarPreset.entries.take(GEOMETRIC_PRESET_COUNT) }
     val landscapePresets = remember { AvatarPreset.entries.drop(GEOMETRIC_PRESET_COUNT) }
+    val isGeometricActive = selectedPreset != null && selectedPreset.ordinal < GEOMETRIC_PRESET_COUNT
+    val isLandscapeActive = selectedPreset != null && selectedPreset.ordinal >= GEOMETRIC_PRESET_COUNT
     val initialScrollIndex = if (selectedPreset != null && selectedPreset.ordinal >= LANDSCAPE_SCROLL_THRESHOLD) {
         LANDSCAPE_INITIAL_SCROLL_INDEX
     } else {
@@ -1038,30 +804,43 @@ private fun GeometricPresetsTabContent(
         columns = GridCells.Fixed(PRESET_COLUMNS),
         state = gridState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(paddingDefault),
+        contentPadding = PaddingValues(
+            start = contentHorizontalPadding,
+            end = contentHorizontalPadding,
+            top = paddingMiddle,
+            bottom = paddingLarge + bottomContentPadding,
+        ),
+        horizontalArrangement = Arrangement.spacedBy(space10),
+        verticalArrangement = Arrangement.spacedBy(space10),
     ) {
+        item(key = "preset_group_geometric", span = { GridItemSpan(PRESET_COLUMNS) }) {
+            AvatarSectionHeader(
+                title = stringResource(R.string.avatar_presets_geometric),
+                isActive = isGeometricActive,
+                dividerColor = dividerColor,
+            )
+        }
         items(geometricPresets, key = { it.name }) { preset ->
             PresetGridItem(
                 preset = preset,
                 selected = preset == selectedPreset,
-                sheetBackground = sheetBackground,
-                onSelect = { onSelectPreset(preset) },
+                onSelect = onSelectPreset,
             )
         }
         if (landscapePresets.isNotEmpty()) {
-            item(key = "preset_group_divider", span = { GridItemSpan(PRESET_COLUMNS) }) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = space8, vertical = paddingSmall),
-                    thickness = hairlineThickness,
-                    color = MaterialTheme.colorScheme.outlineVariant,
+            item(key = "preset_group_landscape", span = { GridItemSpan(PRESET_COLUMNS) }) {
+                AvatarSectionHeader(
+                    title = stringResource(R.string.avatar_presets_landscape),
+                    isActive = isLandscapeActive,
+                    dividerColor = dividerColor,
+                    modifier = Modifier.padding(top = presetSectionTopPadding),
                 )
             }
             items(landscapePresets, key = { it.name }) { preset ->
                 PresetGridItem(
                     preset = preset,
                     selected = preset == selectedPreset,
-                    sheetBackground = sheetBackground,
-                    onSelect = { onSelectPreset(preset) },
+                    onSelect = onSelectPreset,
                 )
             }
         }
@@ -1072,30 +851,66 @@ private fun GeometricPresetsTabContent(
 private fun PresetGridItem(
     preset: AvatarPreset,
     selected: Boolean,
-    sheetBackground: Color,
-    onSelect: () -> Unit,
+    onSelect: (AvatarPreset) -> Unit,
 ) {
     val ringColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-        animationSpec = labelColorAnimationSpec,
+        targetValue = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+        animationSpec = colorAnimationSpec,
         label = "avatar_preset_ring_color",
     )
+    val handleClick = remember(preset, onSelect) { { onSelect(preset) } }
+
     Box(
         modifier = Modifier
             .aspectRatio(1f)
-            .padding(space4)
             .border(width = selectionRingWidth, color = ringColor, shape = CircleShape)
-            .padding(selectionRingGap)
-            .background(sheetBackground, CircleShape),
+            .padding(selectionRingGap),
     ) {
         AvatarPresetView(
             preset = preset,
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("avatar_preset_${preset.name}"),
-            onClick = onSelect,
+            onClick = handleClick,
         )
     }
+}
+
+private fun Modifier.horizontalEdgeFade(
+    fadeLeft: Boolean,
+    fadeRight: Boolean,
+    edgeWidth: Dp,
+): Modifier {
+    if (!fadeLeft && !fadeRight) return this
+    return graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+        .drawWithContent {
+            drawContent()
+            val fadePx = edgeWidth.toPx().coerceAtMost(size.width / 2f)
+            if (fadePx <= 0f) return@drawWithContent
+            if (fadeLeft) {
+                drawRect(
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(Color.Transparent, Color.Black),
+                        startX = 0f,
+                        endX = fadePx,
+                    ),
+                    size = Size(fadePx, size.height),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+            if (fadeRight) {
+                drawRect(
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(Color.Black, Color.Transparent),
+                        startX = size.width - fadePx,
+                        endX = size.width,
+                    ),
+                    topLeft = Offset(size.width - fadePx, 0f),
+                    size = Size(fadePx, size.height),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+        }
 }
 
 @StringRes
@@ -1111,14 +926,11 @@ private fun AvatarPickerTab.testTag(): String = when (this) {
     AvatarPickerTab.Nft -> "avatar_tab_nft"
 }
 
-private fun resolvePaletteMode(
-    mode: BoringPaletteMode,
-    variant: BoringAvatarVariant,
-    palette: BoringAvatarPalette,
-    addressSeed: String?,
-): BoringPaletteMode = when {
-    mode == BoringPaletteMode.Mix &&
-        addressSeed != null &&
-        BoringPaletteMode.Mix.paletteFor(addressSeed, variant.ordinal) == palette -> BoringPaletteMode.Mix
-    else -> BoringPaletteMode.fromPalette(palette)
+@StringRes
+private fun BoringAvatarVariant.labelRes(): Int = when (this) {
+    BoringAvatarVariant.Bauhaus -> R.string.avatar_style_bauhaus
+    BoringAvatarVariant.Ring -> R.string.avatar_style_ring
+    BoringAvatarVariant.Beam -> R.string.avatar_style_beam
+    BoringAvatarVariant.Sunset -> R.string.avatar_style_sunset
+    BoringAvatarVariant.Marble -> R.string.avatar_style_marble
 }

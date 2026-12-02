@@ -659,4 +659,11 @@
   <string name="avatar_presets">Готові</string>
   <string name="avatar_unique">Унікальні</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">Баугаус</string>
+  <string name="avatar_style_ring">Кільця</string>
+  <string name="avatar_style_beam">Усмішка</string>
+  <string name="avatar_style_sunset">Захід</string>
+  <string name="avatar_style_marble">Мармур</string>
+  <string name="avatar_presets_geometric">Геометрія</string>
+  <string name="avatar_presets_landscape">Пейзаж</string>
 </resources>

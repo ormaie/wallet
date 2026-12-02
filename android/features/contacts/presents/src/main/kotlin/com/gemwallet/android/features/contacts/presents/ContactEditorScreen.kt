@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gemwallet.android.features.contacts.viewmodels.ContactEditorViewModel
@@ -70,6 +71,8 @@ fun ContactEditorScreen(onSaved: () -> Unit, onCancel: () -> Unit, viewModel: Co
 
             ContactEditorPage.Avatar -> ContactAvatarScene(
                 heroImage = uiState.avatar,
+                previewTitle = uiState.name.ifBlank { stringResource(R.string.contacts_contact) },
+                previewSubtitle = uiState.addressRows.firstOrNull()?.shortAddress ?: uiState.description.takeIf { it.isNotBlank() },
                 hasAvatar = uiState.hasAvatar,
                 addressSeed = uiState.avatarAddressSeed,
                 storedAvatarInfo = uiState.storedAvatarInfo,

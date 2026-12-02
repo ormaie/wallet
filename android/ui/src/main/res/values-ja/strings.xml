@@ -659,4 +659,11 @@
   <string name="avatar_presets">プリセット</string>
   <string name="avatar_unique">専用</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">バウハウス</string>
+  <string name="avatar_style_ring">リング</string>
+  <string name="avatar_style_beam">スマイル</string>
+  <string name="avatar_style_sunset">サンセット</string>
+  <string name="avatar_style_marble">マーブル</string>
+  <string name="avatar_presets_geometric">幾何学</string>
+  <string name="avatar_presets_landscape">風景</string>
 </resources>

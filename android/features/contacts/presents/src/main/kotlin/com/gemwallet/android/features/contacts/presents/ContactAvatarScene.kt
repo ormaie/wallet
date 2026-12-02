@@ -10,6 +10,8 @@ import com.gemwallet.android.ui.components.list_item.ListItemImage
 @Composable
 internal fun ContactAvatarScene(
     heroImage: ListItemImage,
+    previewTitle: String,
+    previewSubtitle: String?,
     hasAvatar: Boolean,
     addressSeed: String?,
     storedAvatarInfo: StoredAvatarInfo?,
@@ -20,6 +22,8 @@ internal fun ContactAvatarScene(
 ) {
     AvatarPickerScene(
         heroImage = heroImage,
+        previewTitle = previewTitle,
+        previewSubtitle = previewSubtitle,
         addressSeed = addressSeed,
         storedAvatarInfo = storedAvatarInfo,
         onClose = onCancel,

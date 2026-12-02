@@ -659,4 +659,11 @@
   <string name="avatar_presets">Preset</string>
   <string name="avatar_unique">Natatangi</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">Bauhaus</string>
+  <string name="avatar_style_ring">Singsing</string>
+  <string name="avatar_style_beam">Ngiti</string>
+  <string name="avatar_style_sunset">Takipsilim</string>
+  <string name="avatar_style_marble">Marmol</string>
+  <string name="avatar_presets_geometric">Heometriko</string>
+  <string name="avatar_presets_landscape">Tanawin</string>
 </resources>

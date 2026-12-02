@@ -659,4 +659,11 @@
   <string name="avatar_presets">প্রিসেট</string>
   <string name="avatar_unique">অনন্য</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">বাউহাউস</string>
+  <string name="avatar_style_ring">রিং</string>
+  <string name="avatar_style_beam">স্মাইল</string>
+  <string name="avatar_style_sunset">সূর্যাস্ত</string>
+  <string name="avatar_style_marble">মার্বেল</string>
+  <string name="avatar_presets_geometric">জ্যামিতিক</string>
+  <string name="avatar_presets_landscape">প্রাকৃতিক দৃশ্য</string>
 </resources>

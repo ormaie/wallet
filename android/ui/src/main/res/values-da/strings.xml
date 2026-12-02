@@ -659,4 +659,11 @@
   <string name="avatar_presets">Forudindstillede</string>
   <string name="avatar_unique">Unik</string>
   <string name="avatar_nft">NFT</string>
+  <string name="avatar_style_bauhaus">Bauhaus</string>
+  <string name="avatar_style_ring">Ringe</string>
+  <string name="avatar_style_beam">Smil</string>
+  <string name="avatar_style_sunset">Solnedgang</string>
+  <string name="avatar_style_marble">Marmor</string>
+  <string name="avatar_presets_geometric">Geometrisk</string>
+  <string name="avatar_presets_landscape">Landskab</string>
 </resources>
