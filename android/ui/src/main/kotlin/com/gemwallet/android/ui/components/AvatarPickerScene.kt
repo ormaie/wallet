@@ -1,9 +1,9 @@
 package com.gemwallet.android.ui.components
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -12,10 +12,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -47,6 +43,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -71,8 +69,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -80,17 +81,21 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.image.AvatarPreset
 import com.gemwallet.android.ui.components.image.AvatarPresetView
@@ -120,6 +125,8 @@ import com.gemwallet.android.ui.theme.space8
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.max
 
 private const val PRESET_COLUMNS = 4
@@ -127,10 +134,12 @@ private const val GEOMETRIC_PRESET_COUNT = 12
 private const val LANDSCAPE_SCROLL_THRESHOLD = 16
 private const val LANDSCAPE_INITIAL_SCROLL_INDEX = 8
 private const val TAB_PRESSED_SCALE = 0.95f
+private const val TAB_BOLD_THRESHOLD = 0.5f
+private const val ELASTIC_OVERSHOOT_LIMIT = 0.14f
+private const val ELASTIC_SQUASH_FACTOR = 0.06f
 private const val ANIMATION_VISIBILITY_THRESHOLD = 0.001f
-private const val TAB_ENTER_DURATION_MS = 220
-private const val TAB_EXIT_DURATION_MS = 160
-private const val TAB_SLIDE_DIVISOR = 6
+private const val RESET_ENTER_DURATION_MS = 220
+private const val RESET_EXIT_DURATION_MS = 160
 private const val RESET_ICON_HIDDEN_SCALE = 0.85f
 
 private val contentHorizontalPadding = 20.dp
@@ -141,6 +150,8 @@ private val tabRowBottomPadding = 4.dp
 private val tabTouchTargetMinHeight = 48.dp
 private val tabPillHorizontalPadding = 16.dp
 private val tabPillVerticalPadding = 6.dp
+private val elasticStretchPerVelocity = 1.15.dp
+private val maxElasticStretch = 16.dp
 private val uniqueGroupSpacing = 16.dp
 private val uniqueAvatarOuterSize = 68.dp
 private val uniqueAvatarCompactOuterSize = 60.dp
@@ -149,6 +160,16 @@ private val selectionRingWidth = 2.dp
 private val selectionRingGap = 2.5.dp
 private val presetSectionTopPadding = 4.dp
 
+private val tabPillAnimationSpec = spring<Float>(
+    dampingRatio = 0.78f,
+    stiffness = 420f,
+    visibilityThreshold = ANIMATION_VISIBILITY_THRESHOLD,
+)
+private val tabPagerAnimationSpec = spring<Float>(
+    dampingRatio = Spring.DampingRatioNoBouncy,
+    stiffness = 420f,
+    visibilityThreshold = ANIMATION_VISIBILITY_THRESHOLD,
+)
 private val pressScaleAnimationSpec = spring<Float>(
     dampingRatio = Spring.DampingRatioNoBouncy,
     stiffness = Spring.StiffnessMedium,
@@ -163,6 +184,14 @@ private enum class AvatarPickerTab {
     Unique,
     Presets,
     Nft,
+}
+
+private class TabSlot(
+    var left: Float = 0f,
+    var width: Float = 0f,
+) {
+    val center: Float
+        get() = left + width / 2f
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -211,7 +240,9 @@ fun AvatarPickerScene(
     val initialBoring = initialSelection as? StoredAvatarSelection.Boring
 
     var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
+    var animateTabTransition by remember { mutableStateOf(false) }
     val activeTab = if (selectedTab in tabs) selectedTab else tabs.first()
+    val activeTabIndex = tabs.indexOf(activeTab).coerceAtLeast(0)
 
     var selectedBoringVariant by rememberSaveable { mutableStateOf(initialBoring?.variant) }
     var selectedBoringPalette by rememberSaveable { mutableStateOf(initialBoring?.palette) }
@@ -233,6 +264,7 @@ fun AvatarPickerScene(
                         selectedBoringPalette = selection.palette
                         selectedPreset = null
                         if (!hydratedStoredSelection && hasUnique) {
+                            animateTabTransition = false
                             selectedTab = AvatarPickerTab.Unique
                             hydratedStoredSelection = true
                         }
@@ -243,6 +275,7 @@ fun AvatarPickerScene(
                         selectedBoringVariant = null
                         selectedBoringPalette = null
                         if (!hydratedStoredSelection) {
+                            animateTabTransition = false
                             selectedTab = AvatarPickerTab.Presets
                             hydratedStoredSelection = true
                         }
@@ -276,6 +309,23 @@ fun AvatarPickerScene(
                 selectedBoringPalette = null
                 selectedPreset = null
                 hydratedStoredSelection = true
+            }
+        }
+    }
+
+    val pagerState = rememberPagerState(
+        initialPage = activeTabIndex,
+        pageCount = { tabs.size },
+    )
+    LaunchedEffect(activeTabIndex, animateTabTransition) {
+        if (pagerState.currentPage != activeTabIndex) {
+            if (animateTabTransition) {
+                pagerState.animateScrollToPage(
+                    page = activeTabIndex,
+                    animationSpec = tabPagerAnimationSpec,
+                )
+            } else {
+                pagerState.scrollToPage(activeTabIndex)
             }
         }
     }
@@ -316,13 +366,13 @@ fun AvatarPickerScene(
                 actions = {
                     AnimatedVisibility(
                         visible = handleRemove != null,
-                        enter = fadeIn(tween(TAB_ENTER_DURATION_MS)) + scaleIn(
+                        enter = fadeIn(tween(RESET_ENTER_DURATION_MS)) + scaleIn(
                             initialScale = RESET_ICON_HIDDEN_SCALE,
-                            animationSpec = tween(TAB_ENTER_DURATION_MS),
+                            animationSpec = tween(RESET_ENTER_DURATION_MS),
                         ),
-                        exit = fadeOut(tween(TAB_EXIT_DURATION_MS)) + scaleOut(
+                        exit = fadeOut(tween(RESET_EXIT_DURATION_MS)) + scaleOut(
                             targetScale = RESET_ICON_HIDDEN_SCALE,
-                            animationSpec = tween(TAB_EXIT_DURATION_MS),
+                            animationSpec = tween(RESET_EXIT_DURATION_MS),
                         ),
                     ) {
                         IconButton(
@@ -356,7 +406,9 @@ fun AvatarPickerScene(
                 AvatarMicroPillTabs(
                     tabs = tabs,
                     selectedTab = activeTab,
+                    animateSelection = animateTabTransition,
                     onSelect = {
+                        animateTabTransition = true
                         selectedTab = it
                         hydratedStoredSelection = true
                     },
@@ -372,35 +424,37 @@ fun AvatarPickerScene(
                 dividerColor = dividerColor,
             )
 
-            AnimatedContent(
-                targetState = activeTab,
+            val handleSelectBoring: ((BoringAvatar) -> Unit)? = remember(onSelectBoring) {
+                onSelectBoring?.let { select ->
+                    { avatar ->
+                        selectedBoringVariant = avatar.variant
+                        selectedBoringPalette = avatar.palette
+                        selectedPreset = null
+                        hydratedStoredSelection = true
+                        select(avatar)
+                    }
+                }
+            }
+            val handleSelectPreset: (AvatarPreset) -> Unit = remember(onSelectPreset) {
+                { preset ->
+                    selectedPreset = preset
+                    selectedBoringVariant = null
+                    selectedBoringPalette = null
+                    hydratedStoredSelection = true
+                    onSelectPreset(preset)
+                }
+            }
+
+            HorizontalPager(
+                state = pagerState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                transitionSpec = {
-                    val forward = targetState.ordinal >= initialState.ordinal
-                    val slideIn = slideInHorizontally(animationSpec = tween(TAB_ENTER_DURATION_MS)) { width ->
-                        if (forward) width / TAB_SLIDE_DIVISOR else -width / TAB_SLIDE_DIVISOR
-                    }
-                    val slideOut = slideOutHorizontally(animationSpec = tween(TAB_EXIT_DURATION_MS)) { width ->
-                        if (forward) -width / TAB_SLIDE_DIVISOR else width / TAB_SLIDE_DIVISOR
-                    }
-                    (slideIn + fadeIn(tween(TAB_ENTER_DURATION_MS)))
-                        .togetherWith(slideOut + fadeOut(tween(TAB_EXIT_DURATION_MS)))
-                },
-                label = "avatar_picker_tab_content",
-            ) { tab ->
-                when (tab) {
-                    AvatarPickerTab.Unique -> if (hasUnique) {
-                        val handleSelectBoring: (BoringAvatar) -> Unit = remember(onSelectBoring) {
-                            { avatar ->
-                                selectedBoringVariant = avatar.variant
-                                selectedBoringPalette = avatar.palette
-                                selectedPreset = null
-                                hydratedStoredSelection = true
-                                onSelectBoring(avatar)
-                            }
-                        }
+                beyondViewportPageCount = (tabs.size - 1).coerceAtLeast(0),
+                userScrollEnabled = false,
+            ) { page ->
+                when (tabs[page]) {
+                    AvatarPickerTab.Unique -> if (!addressSeed.isNullOrBlank() && handleSelectBoring != null) {
                         UniqueBoringTabContent(
                             seed = addressSeed,
                             selectedVariant = selectedBoringVariant,
@@ -411,23 +465,12 @@ fun AvatarPickerScene(
                         )
                     }
 
-                    AvatarPickerTab.Presets -> {
-                        val handleSelectPreset: (AvatarPreset) -> Unit = remember(onSelectPreset) {
-                            { preset ->
-                                selectedPreset = preset
-                                selectedBoringVariant = null
-                                selectedBoringPalette = null
-                                hydratedStoredSelection = true
-                                onSelectPreset(preset)
-                            }
-                        }
-                        GeometricPresetsTabContent(
-                            selectedPreset = selectedPreset,
-                            dividerColor = dividerColor,
-                            bottomContentPadding = bottomInsetsPadding,
-                            onSelectPreset = handleSelectPreset,
-                        )
-                    }
+                    AvatarPickerTab.Presets -> GeometricPresetsTabContent(
+                        selectedPreset = selectedPreset,
+                        dividerColor = dividerColor,
+                        bottomContentPadding = bottomInsetsPadding,
+                        onSelectPreset = handleSelectPreset,
+                    )
 
                     AvatarPickerTab.Nft -> nftContent?.invoke(
                         PaddingValues(bottom = bottomInsetsPadding),
@@ -442,20 +485,100 @@ fun AvatarPickerScene(
 private fun AvatarMicroPillTabs(
     tabs: List<AvatarPickerTab>,
     selectedTab: AvatarPickerTab,
+    animateSelection: Boolean,
     onSelect: (AvatarPickerTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier.selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(space8),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        tabs.forEach { tab ->
-            MicroPillTabButton(
-                tab = tab,
-                selected = tab == selectedTab,
-                onSelect = { onSelect(tab) },
+    val selectedIndex = tabs.indexOf(selectedTab).coerceAtLeast(0)
+    val slots = remember(tabs.size) { Array(tabs.size) { TabSlot() } }
+    val progress = remember { Animatable(selectedIndex.toFloat()) }
+    val progressProvider = remember(progress) { { progress.value } }
+
+    LaunchedEffect(selectedIndex, animateSelection) {
+        val target = selectedIndex.toFloat()
+        if (animateSelection) {
+            progress.animateTo(
+                targetValue = target,
+                animationSpec = tabPillAnimationSpec,
             )
+        } else {
+            progress.snapTo(target)
+        }
+    }
+
+    val pillColor = MaterialTheme.colorScheme.neutralFill
+    val pillBaseHeight = with(LocalDensity.current) {
+        MaterialTheme.typography.labelLarge.lineHeight.toDp() + tabPillVerticalPadding * 2
+    }
+
+    Layout(
+        modifier = modifier
+            .selectableGroup()
+            .drawBehind {
+                if (slots.isEmpty() || size.height <= 0f) return@drawBehind
+                val lastIndex = slots.lastIndex
+                val rawProgress = progress.value.coerceIn(-ELASTIC_OVERSHOOT_LIMIT, lastIndex + ELASTIC_OVERSHOOT_LIMIT)
+                val clamped = rawProgress.coerceIn(0f, lastIndex.toFloat())
+                val startIdx = floor(clamped).toInt().coerceIn(0, lastIndex)
+                val endIdx = (startIdx + 1).coerceAtMost(lastIndex)
+                val fraction = clamped - startIdx
+
+                val overshootOffset = when {
+                    rawProgress < 0f && lastIndex > 0 -> rawProgress * (slots[1].center - slots[0].center)
+                    rawProgress > lastIndex && lastIndex > 0 -> (rawProgress - lastIndex) * (slots[lastIndex].center - slots[lastIndex - 1].center)
+                    else -> 0f
+                }
+                val center = lerp(slots[startIdx].center, slots[endIdx].center, fraction) + overshootOffset
+                val baseWidth = lerp(slots[startIdx].width, slots[endIdx].width, fraction)
+                val baseHeight = pillBaseHeight.toPx().coerceAtMost(size.height)
+
+                val maxStretchPx = maxElasticStretch.toPx()
+                val stretchPx = (abs(progress.velocity) * elasticStretchPerVelocity.toPx()).coerceAtMost(maxStretchPx)
+                val stretchRatio = if (maxStretchPx > 0f) stretchPx / maxStretchPx else 0f
+                val pillWidth = baseWidth + stretchPx
+                val pillHeight = baseHeight * (1f - stretchRatio * ELASTIC_SQUASH_FACTOR)
+                val pillLeft = center - pillWidth / 2f
+                val pillTop = (size.height - pillHeight) / 2f
+
+                drawRoundRect(
+                    color = pillColor,
+                    topLeft = Offset(pillLeft, pillTop),
+                    size = Size(pillWidth, pillHeight),
+                    cornerRadius = CornerRadius(pillHeight / 2f, pillHeight / 2f),
+                )
+            },
+        content = {
+            tabs.forEachIndexed { index, tab ->
+                MicroPillTabButton(
+                    tab = tab,
+                    index = index,
+                    selected = tab == selectedTab,
+                    progressProvider = progressProvider,
+                    onSelect = { onSelect(tab) },
+                )
+            }
+        },
+    ) { measurables, constraints ->
+        val gapPx = space8.roundToPx()
+        val childConstraints = constraints.copy(minWidth = 0, minHeight = 0)
+        val placeables = measurables.map { it.measure(childConstraints) }
+        val totalWidth = placeables.sumOf { it.width } + gapPx * (placeables.size - 1).coerceAtLeast(0)
+        val maxHeight = placeables.maxOfOrNull { it.height } ?: 0
+
+        layout(totalWidth, maxHeight) {
+            var x = 0
+            placeables.forEachIndexed { index, placeable ->
+                val drawnLeft = if (layoutDirection == LayoutDirection.Rtl) {
+                    (totalWidth - x - placeable.width).toFloat()
+                } else {
+                    x.toFloat()
+                }
+                slots[index].left = drawnLeft
+                slots[index].width = placeable.width.toFloat()
+                val y = (maxHeight - placeable.height) / 2
+                placeable.placeRelative(x = x, y = y)
+                x += placeable.width + gapPx
+            }
         }
     }
 }
@@ -463,7 +586,9 @@ private fun AvatarMicroPillTabs(
 @Composable
 private fun MicroPillTabButton(
     tab: AvatarPickerTab,
+    index: Int,
     selected: Boolean,
+    progressProvider: () -> Float,
     onSelect: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -474,16 +599,15 @@ private fun MicroPillTabButton(
         visibilityThreshold = ANIMATION_VISIBILITY_THRESHOLD,
         label = "avatar_tab_press",
     )
-    val containerColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.neutralFill else Color.Transparent,
-        animationSpec = colorAnimationSpec,
-        label = "avatar_tab_container",
-    )
-    val textColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.secondary,
-        animationSpec = colorAnimationSpec,
-        label = "avatar_tab_text",
-    )
+    val selectedColor = MaterialTheme.colorScheme.onSurface
+    val unselectedColor = MaterialTheme.colorScheme.secondary
+    val proximity by remember(index, progressProvider) {
+        derivedStateOf {
+            (1f - abs(progressProvider() - index)).coerceIn(0f, 1f)
+        }
+    }
+    val textColor = lerp(unselectedColor, selectedColor, proximity)
+    val label = stringResource(tab.labelRes())
 
     Box(
         modifier = Modifier
@@ -496,28 +620,31 @@ private fun MicroPillTabButton(
                 indication = null,
                 role = Role.Tab,
                 onClick = onSelect,
-            ),
+            )
+            .padding(horizontal = tabPillHorizontalPadding),
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            modifier = Modifier
-                .clip(CircleShape)
-                .background(containerColor, CircleShape)
-                .padding(
-                    horizontal = tabPillHorizontalPadding,
-                    vertical = tabPillVerticalPadding,
-                ),
+            modifier = Modifier.graphicsLayer {
+                val scale = pressScaleState.value
+                scaleX = scale
+                scaleY = scale
+            },
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = stringResource(tab.labelRes()),
-                modifier = Modifier.graphicsLayer {
-                    val scale = pressScaleState.value
-                    scaleX = scale
-                    scaleY = scale
-                },
+                text = label,
+                modifier = Modifier
+                    .alpha(0f)
+                    .clearAndSetSemantics {},
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (proximity > TAB_BOLD_THRESHOLD) FontWeight.SemiBold else FontWeight.Normal,
                 color = textColor,
                 maxLines = 1,
             )

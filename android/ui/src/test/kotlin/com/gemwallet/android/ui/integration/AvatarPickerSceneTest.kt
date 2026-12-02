@@ -77,11 +77,20 @@ class AvatarPickerSceneTest {
         composeRule.onNodeWithTag(obsidianTag).assertIsDisplayed().performClick()
         assertEquals(BoringAvatar(seed, BoringAvatarVariant.Bauhaus, BoringAvatarPalette.Obsidian), selectedBoring)
 
+        val beforeUniqueBounds = composeRule.onNodeWithTag("avatar_tab_unique").getUnclippedBoundsInRoot()
+        val beforeNftBounds = composeRule.onNodeWithTag("avatar_tab_nft").getUnclippedBoundsInRoot()
+
         composeRule.onNodeWithTag("avatar_tab_presets").performClick()
+        composeRule.waitForIdle()
+        assertEquals(beforeUniqueBounds, composeRule.onNodeWithTag("avatar_tab_unique").getUnclippedBoundsInRoot())
+        assertEquals(beforeNftBounds, composeRule.onNodeWithTag("avatar_tab_nft").getUnclippedBoundsInRoot())
         composeRule.onNodeWithTag("avatar_preset_${AvatarPreset.GeoCobaltSplit.name}").assertIsDisplayed().performClick()
         assertEquals(AvatarPreset.GeoCobaltSplit, selectedPreset)
 
         composeRule.onNodeWithTag("avatar_tab_nft").performClick()
+        composeRule.waitForIdle()
+        assertEquals(beforeUniqueBounds, composeRule.onNodeWithTag("avatar_tab_unique").getUnclippedBoundsInRoot())
+        assertEquals(beforeNftBounds, composeRule.onNodeWithTag("avatar_tab_nft").getUnclippedBoundsInRoot())
         composeRule.onNodeWithTag("nft_body").assertIsDisplayed()
     }
 
