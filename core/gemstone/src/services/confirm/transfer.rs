@@ -1,10 +1,9 @@
+use crate::services::collections::missing;
+use crate::services::simulation::{asset_status_rows, warning_rows};
 use std::sync::Arc;
 
-use gem_hypercore::signer::{HyperCoreSignStep, build_hypercore_sign_steps};
-use payment::PaymentError;
 use primitives::currency::Currency;
-use primitives::{AddressName, BlockExplorerLink, Chain, SignerError, SimulationResult, TransactionInputType, Wallet, WalletId};
-use zeroize::Zeroizing;
+use primitives::{AssetBasic, Chain, SimulationResult, Wallet, WalletId};
 
 use crate::keystore::{GemKeystore, decode_password, keystore_id_for_wallet};
 use crate::models::custom_types::GemBigInt;
@@ -12,16 +11,23 @@ use crate::models::transaction::GemSignedTransaction;
 use crate::payment::GemPaymentService;
 use crate::services::confirm::rules::{ConfirmInput, confirm_row_contents, insufficient_funds, is_broadcast, submit_message};
 use crate::services::confirm::{GemConfirmError, GemConfirmInput, GemConfirmLoad, GemConfirmRowContent, GemConfirmService, GemConfirmSimulation, GemConfirmSimulationState, GemConfirmation, GemSubmitResult, SendInput};
+use payment::PaymentError;
+
 use crate::services::error_text::{GemErrorText, payment_error_text};
 use crate::services::explorer::GemExplorerService;
 use crate::services::name::GemNameService;
 use crate::services::preferences::GemPreferencesService;
-use crate::services::simulation::{asset_status_rows, warning_rows};
 use crate::services::swap::GemSwapService;
 use crate::services::transfer::rules::TransferInput;
 use crate::services::transfer::{GemRecentActivityService, GemTransferData};
 use crate::services::wallet::{GemKeystoreAuthentication, GemKeystorePassword};
 use crate::signer::expected_transaction_types;
+use gem_hypercore::signer::{HyperCoreSignStep, build_hypercore_sign_steps};
+use primitives::AddressName;
+use primitives::BlockExplorerLink;
+use primitives::SignerError;
+use primitives::TransactionInputType;
+use zeroize::Zeroizing;
 
 #[derive(uniffi::Object)]
 pub struct GemConfirmTransferService {
@@ -68,11 +74,11 @@ impl GemConfirmTransferService {
     }
 }
 
-fn simulation_seed(chain: Chain, simulation: Option<SimulationResult>) -> GemConfirmSimulationState {
+fn simulation_with_details(chain: Chain, simulation: &SimulationResult, assets: &[AssetBasic], details: GemConfirmSimulation) -> GemConfirmSimulationState {
     GemConfirmSimulationState {
         chain,
-        warnings: simulation.as_ref().map(|result| warning_rows(&result.warnings)).unwrap_or_default(),
-        simulation: None,
+        warnings: [warning_rows(&simulation.warnings), asset_status_rows(&simulation.balance_changes, assets)].concat(),
+        simulation: Some(details),
     }
 }
 
@@ -205,10 +211,11 @@ impl GemConfirmTransferService {
     pub(super) async fn state(&self, wallet_id: WalletId, input: &GemConfirmInput, simulation: Option<SimulationResult>) -> Result<GemConfirmLoad, GemConfirmError> {
         let input_type = input.transfer.input_type.clone();
         let chain = input_type.transaction_asset().chain();
-        let (metadata, fee_assets, address_name) = futures::join!(
+        let (metadata, fee_assets, address_name, simulation) = futures::join!(
             self.confirm.input_metadata(wallet_id.clone(), &input_type, input_type.fee_asset().id),
             self.confirm.fee_assets(wallet_id, chain, self.get_currency()),
             self.names.address_name(chain, input.transfer.recipient.address.clone()),
+            self.simulation_seed(&input_type, simulation),
         );
         Ok(GemConfirmLoad {
             transfer: input.transfer.clone(),
@@ -216,7 +223,7 @@ impl GemConfirmTransferService {
             fee_asset: input_type.fee_asset(),
             metadata: metadata?,
             fee_assets: fee_assets?,
-            simulation: simulation_seed(chain, simulation),
+            simulation: simulation?,
             address_name: address_name.unwrap_or_default(),
             fee: None,
         })
@@ -225,15 +232,31 @@ impl GemConfirmTransferService {
     pub(super) async fn simulation_state(&self, input_type: TransactionInputType, simulation: SimulationResult) -> Result<GemConfirmSimulationState, GemConfirmError> {
         let chain = input_type.transaction_asset().chain();
         let assets = self.confirm.ensure_simulation_assets(simulation.asset_ids()).await?;
-        let simulation_assets: Vec<_> = assets.iter().map(|basic| basic.asset.clone()).collect();
-        let details = GemConfirmSimulation::new(&input_type, &simulation, &simulation_assets, |chain, address| self.address_url(chain, address));
-        let requests = details.address_requests(chain);
-        let address_names = self.names.get_address_names(requests).await.unwrap_or_default();
+        let details = self.simulation_details(&input_type, &simulation, &assets);
+        let address_names = self.names.get_address_names(details.address_requests(chain)).await.unwrap_or_default();
+        Ok(simulation_with_details(chain, &simulation, &assets, details.with_address_names(&address_names)))
+    }
+
+    async fn simulation_seed(&self, input_type: &TransactionInputType, simulation: Option<SimulationResult>) -> Result<GemConfirmSimulationState, GemConfirmError> {
+        let chain = input_type.transaction_asset().chain();
+        let Some(simulation) = simulation else {
+            return Ok(GemConfirmSimulationState { chain, warnings: vec![], simulation: None });
+        };
+        let asset_ids = simulation.asset_ids();
+        let assets = self.confirm.asset_basics(asset_ids.clone()).await?;
+        if missing(asset_ids, assets.iter().map(|basic| basic.asset.id.clone())).is_empty() {
+            return Ok(simulation_with_details(chain, &simulation, &assets, self.simulation_details(input_type, &simulation, &assets)));
+        }
         Ok(GemConfirmSimulationState {
             chain,
-            warnings: [warning_rows(&simulation.warnings), asset_status_rows(&simulation.balance_changes, &assets)].concat(),
-            simulation: Some(details.with_address_names(&address_names)),
+            warnings: warning_rows(&simulation.warnings),
+            simulation: None,
         })
+    }
+
+    fn simulation_details(&self, input_type: &TransactionInputType, simulation: &SimulationResult, assets: &[AssetBasic]) -> GemConfirmSimulation {
+        let simulation_assets: Vec<_> = assets.iter().map(|basic| basic.asset.clone()).collect();
+        GemConfirmSimulation::new(input_type, simulation, &simulation_assets, |chain, address| self.address_url(chain, address))
     }
 
     pub(super) async fn insufficient_funds(&self, wallet_id: WalletId, transfer: &GemTransferData) -> Option<GemConfirmError> {

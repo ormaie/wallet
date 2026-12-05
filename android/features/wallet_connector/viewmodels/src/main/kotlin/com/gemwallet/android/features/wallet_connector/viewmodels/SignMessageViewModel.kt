@@ -33,9 +33,7 @@ import kotlinx.coroutines.launch
 import uniffi.gemstone.GemQrMessageSignOutcome
 import uniffi.gemstone.GemQrMessageSignSession
 import uniffi.gemstone.GemSignMessageServiceInterface
-import uniffi.gemstone.GemSignerFailure
 import uniffi.gemstone.applicationConnectionRow
-import uniffi.gemstone.signerFailure
 
 @HiltViewModel(assistedFactory = SignMessageViewModel.Factory::class)
 class SignMessageViewModel @AssistedInject constructor(
@@ -83,10 +81,7 @@ class SignMessageViewModel @AssistedInject constructor(
             } catch (err: Exception) {
                 Log.e(TAG, "Sign message failed topic=${request.sessionId}", err)
                 isSigning.value = false
-                when (val failure = signerFailure(err.errorText())) {
-                    is GemSignerFailure.Retry -> onError(failure.error.text(context))
-                    GemSignerFailure.Reject -> request.reject()
-                }
+                onError(err.errorText().text(context))
             }
         }
     }

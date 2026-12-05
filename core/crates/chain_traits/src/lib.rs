@@ -4,7 +4,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use crate::node_check::{NodeCheckReport, NodeCheckRequest};
+use crate::node_check::{NodeCheckRecorder, NodeCheckReport, NodeCheckRequest};
 use async_trait::async_trait;
 pub use primitives::TransactionIdRequest;
 use primitives::chart::ChartCandleStick;
@@ -230,6 +230,9 @@ pub trait ChainState: Send + Sync {
         Ok(NodeSyncStatus::in_sync())
     }
     async fn get_block_latest_number(&self) -> Result<u64, Box<dyn Error + Sync + Send>>;
+    async fn record_chain_checks(&self, _address: &str, recorder: NodeCheckRecorder) -> NodeCheckRecorder {
+        recorder
+    }
 }
 
 #[async_trait]
@@ -247,6 +250,10 @@ pub trait ChainPerpetual: Send + Sync {
 
     async fn get_positions_for_classification(&self, address: String) -> Result<Vec<PerpetualPosition>, Box<dyn Error + Sync + Send>> {
         Ok(self.get_positions(address).await?.summary.positions)
+    }
+
+    async fn has_perpetual_open_orders(&self, _address: String) -> Result<bool, Box<dyn Error + Sync + Send>> {
+        Err("Chain does not support perpetual trading".into())
     }
 
     async fn get_perpetual_account_mode(&self, _address: String) -> Result<PerpetualAccountMode, Box<dyn Error + Sync + Send>> {

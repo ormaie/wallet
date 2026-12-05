@@ -3,7 +3,7 @@ use std::{collections::HashMap, iter, sync::Arc};
 use bytes::Bytes;
 use chain_providers::BroadcastProviders;
 use futures::future::join_all;
-use gem_tracing::{DurationMs, info_with_fields};
+use gem_tracing::{DurationMs, info_with_fields, log_with_fields};
 use http_server::method_label;
 use primitives::{Chain, ResponseError, ResponseResult, response::ErrorDetail};
 use reqwest::StatusCode;
@@ -23,6 +23,7 @@ use crate::monitoring::NodeMonitor;
 use crate::proxy::constants::JSON_CONTENT_TYPE;
 use crate::proxy::proxy_request::ProxyRequest;
 use crate::proxy::request_url::BroadcastUpstream;
+use crate::proxy::response_log;
 use crate::proxy::{CacheStatus, ProxyRequestService, ProxyResponse};
 use crate::webhook::DynodeBroadcastWebhookClient;
 
@@ -128,7 +129,7 @@ impl NodeService {
         };
         let upstreams = Upstream::plan(request, chain_config, &urls, &self.retry_config);
         if let ([upstream], [_]) = (upstreams.as_slice(), urls.as_slice()) {
-            let url = upstream.request_url(request)?;
+            let url = upstream.request_url(request, chain_config)?;
             return self.proxy.forward_request(request, &url, route, broadcast_upstream).await;
         }
 
@@ -140,7 +141,7 @@ impl NodeService {
         let max_attempts = upstreams.len();
 
         for (index, upstream) in upstreams.into_iter().enumerate() {
-            let upstream_url = upstream.request_url(request);
+            let upstream_url = upstream.request_url(request, chain_config);
             let remote_host = upstream_url.as_ref().ok().and_then(|url| url.url.host_str()).unwrap_or("unknown").to_string();
             if index == 0 {
                 original_host.clone_from(&remote_host);
@@ -337,7 +338,8 @@ impl NodeService {
         let remote_host = host.unwrap_or("none");
         let latency = DurationMs(request.elapsed());
         let status = error.status().as_u16();
-        info_with_fields!(
+        log_with_fields!(
+            response_log(status),
             "Proxy response",
             id = request_id,
             chain = chain,
@@ -422,6 +424,7 @@ mod tests {
                         headers: None,
                         fallback: true,
                         relay: false,
+                        request: Default::default(),
                     }]
                 }),
                 ..ChainConfig::mock(Chain::Ethereum)
@@ -488,6 +491,7 @@ mod tests {
                 headers: None,
                 fallback,
                 relay: false,
+                request: Default::default(),
             }]),
             ..ChainConfig::mock(Chain::Solana)
         };
@@ -517,6 +521,7 @@ mod tests {
                 headers: None,
                 fallback: false,
                 relay: false,
+                request: Default::default(),
             }]),
             ..ChainConfig::mock(Chain::Solana)
         };
