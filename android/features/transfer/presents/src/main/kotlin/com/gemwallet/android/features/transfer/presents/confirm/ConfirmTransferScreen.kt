@@ -251,7 +251,7 @@ fun ConfirmTransferScreen(
                     is GemConfirmSection.Payload -> simulationPayloadFieldsContent(
                         fields = section.primary,
                         onAddressClick = openPayloadAddress,
-                        onDetailsClick = section.secondary
+                        onActionClick = section.secondary
                             .takeIf { it.isNotEmpty() }
                             ?.let { { showSimulationDetails = true } },
                     )
@@ -284,6 +284,7 @@ fun ConfirmTransferScreen(
             item {
                 ConfirmErrorInfo(
                     error = loadError,
+                    onSelectError = viewModel::showErrorSheet,
                     acquireRequest = acquireRequest,
                     presentedSheet = presentedErrorSheet,
                     onDismissBottomSheetInfo = viewModel::dismissErrorSheet,

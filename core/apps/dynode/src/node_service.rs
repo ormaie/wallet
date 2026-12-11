@@ -15,7 +15,7 @@ use self::error::NodeServiceError;
 use self::upstream::Upstream;
 use crate::BoxError;
 use crate::cache::RequestCache;
-use crate::config::{ChainConfig, ChainTypesConfig, HeadersConfig, MonitoringConfig, REJECTED_ROUTE, RetryConfig, Url};
+use crate::config::{ChainConfig, ChainTypesConfig, ErrorBody, HeadersConfig, MonitoringConfig, REJECTED_ROUTE, RetryConfig, Url};
 use crate::failure_reason::FailureReason;
 use crate::jsonrpc_types::{JsonRpcErrorResponse, RequestType};
 use crate::metrics::Metrics;
@@ -23,8 +23,7 @@ use crate::monitoring::NodeMonitor;
 use crate::proxy::constants::JSON_CONTENT_TYPE;
 use crate::proxy::proxy_request::ProxyRequest;
 use crate::proxy::request_url::BroadcastUpstream;
-use crate::proxy::response_log;
-use crate::proxy::{CacheStatus, ProxyRequestService, ProxyResponse};
+use crate::proxy::{CacheStatus, ProxyRequestService, ProxyResponse, response_log};
 use crate::webhook::DynodeBroadcastWebhookClient;
 
 mod batch;
@@ -58,7 +57,7 @@ impl NodeService {
 
         metrics.initialize_transaction_broadcasts(chains.keys().copied());
         let broadcast_providers = Arc::new(BroadcastProviders::from_chains(chains.keys().copied()));
-        let proxy = ProxyRequestService::new(metrics.clone(), cache, client, headers_config, broadcast_webhook, Arc::clone(&broadcast_providers));
+        let proxy = ProxyRequestService::new(metrics.clone(), cache, client, headers_config, broadcast_webhook, Arc::clone(&broadcast_providers), retry_config.ignore.clone());
         let nodes = Arc::new(RwLock::new(nodes));
         let metrics = Arc::new(metrics);
         let node_monitor = NodeMonitor::new(chains.values().cloned(), Arc::clone(&nodes), Arc::clone(&metrics), monitoring_config);
@@ -138,7 +137,7 @@ impl NodeService {
         let mut last_error_data: Option<Value> = None;
         let mut original_host = String::new();
         let mut failed_host = String::new();
-        let max_attempts = upstreams.len();
+        let attempts = upstreams.len();
 
         for (index, upstream) in upstreams.into_iter().enumerate() {
             let upstream_url = upstream.request_url(request, chain_config);
@@ -177,7 +176,7 @@ impl NodeService {
                         return self.log_and_create_error_response(request, Some(remote_host.as_str()), NodeServiceError::UpstreamStatus(response.status), upstream_data);
                     }
                     let retry_reason = FailureReason::Status(response.status).to_string();
-                    if index + 1 < max_attempts {
+                    if index + 1 < attempts {
                         self.metrics.add_proxy_retry(request.chain.as_ref(), remote_host.as_str(), &retry_reason);
                         self.metrics.record_node_failover(request.chain, remote_host.as_str(), route, &retry_reason);
                     }
@@ -192,7 +191,7 @@ impl NodeService {
 
                     let request_id = request.id.as_str();
                     let chain = request.chain.as_ref();
-                    let latency = DurationMs(request.elapsed());
+                    let duration = DurationMs(request.elapsed());
                     let retry_reason = FailureReason::from_error(error.as_ref()).to_string();
                     let rpc_methods = request.request_type().get_methods_list();
                     let error_detail = FailureReason::error_detail(error.as_ref());
@@ -205,9 +204,9 @@ impl NodeService {
                         rpc_method = rpc_methods.as_str(),
                         error = retry_reason.as_str(),
                         error_detail = error_detail.as_str(),
-                        latency = latency,
+                        duration = duration,
                     );
-                    if index + 1 < max_attempts {
+                    if index + 1 < attempts {
                         self.metrics.add_proxy_retry(request.chain.as_ref(), remote_host.as_str(), &retry_reason);
                         self.metrics.record_node_failover(request.chain, remote_host.as_str(), route, &retry_reason);
                     }
@@ -225,7 +224,7 @@ impl NodeService {
                 method = request.method.as_str(),
                 uri = request.path.as_str(),
                 error = error,
-                latency = DurationMs(request.elapsed()),
+                duration = DurationMs(request.elapsed()),
             );
         }
         self.log_and_create_error_response(request, None, NodeServiceError::UpstreamsFailed, last_error_data)
@@ -308,25 +307,19 @@ impl NodeService {
         iter::once(current.clone()).chain(urls.iter().filter(|url| *url != current).cloned()).collect()
     }
 
-    fn error_message(body: &Value) -> Option<&str> {
-        body.get("error")
-            .and_then(|error| error.as_str().or_else(|| error.get("message").and_then(Value::as_str)))
-            .or_else(|| body.get("message").and_then(Value::as_str))
-    }
-
     fn matches_response_error_signal(&self, response: &ProxyResponse) -> bool {
-        if self.retry_config.errors.iter().any(|rule| rule.matches(response.status, None)) {
+        if self.retry_config.errors.iter().any(|rule| rule.matches(response.status, &ErrorBody::default())) {
             return true;
         }
 
         let Ok(body) = serde_json::from_slice::<Value>(&response.body) else {
             return false;
         };
-        let message = Self::error_message(&body);
-        if self.retry_config.ignore.iter().any(|rule| rule.matches(response.status, message)) {
+        let error = ErrorBody::from(&body);
+        if self.retry_config.ignore.iter().any(|rule| rule.matches(response.status, &error)) {
             return false;
         }
-        self.retry_config.errors.iter().any(|rule| rule.matches(response.status, message))
+        self.retry_config.errors.iter().any(|rule| rule.matches(response.status, &error))
     }
 
     fn log_and_create_error_response(&self, request: &ProxyRequest, host: Option<&str>, error: NodeServiceError, upstream_data: Option<Value>) -> Result<ProxyResponse, BoxError> {
@@ -336,7 +329,7 @@ impl NodeService {
         let uri = request.path.as_str();
         let method = request.method.as_str();
         let remote_host = host.unwrap_or("none");
-        let latency = DurationMs(request.elapsed());
+        let duration = DurationMs(request.elapsed());
         let status = error.status().as_u16();
         log_with_fields!(
             response_log(status),
@@ -348,7 +341,7 @@ impl NodeService {
             uri = uri,
             status = status,
             error = error_message.as_str(),
-            latency = latency,
+            duration = duration,
         );
 
         let response_latency = request.elapsed();
@@ -418,7 +411,7 @@ mod tests {
                 urls: urls.into_iter().map(Url::mock).collect(),
                 overrides: override_url.map(|url| {
                     vec![Override {
-                        rpc_method: Some("eth_sendRawTransaction".to_string()),
+                        call: Some("eth_sendRawTransaction".to_string()),
                         path: None,
                         url: url.to_string(),
                         headers: None,
@@ -485,7 +478,7 @@ mod tests {
         let config = |fallback| ChainConfig {
             urls: vec![Url::mock(&node)],
             overrides: Some(vec![Override {
-                rpc_method: Some("getTransaction".to_string()),
+                call: Some("getTransaction".to_string()),
                 path: None,
                 url: "http://127.0.0.1:9".to_string(),
                 headers: None,
@@ -515,7 +508,7 @@ mod tests {
         let config = |node: &str, url: &str| ChainConfig {
             urls: vec![Url::mock(node)],
             overrides: Some(vec![Override {
-                rpc_method: Some("getProgramAccounts".to_string()),
+                call: Some("getProgramAccounts".to_string()),
                 path: None,
                 url: url.to_string(),
                 headers: None,
@@ -718,6 +711,7 @@ mod tests {
                 ErrorMatcherConfig {
                     status: Some(400),
                     message: Some("502 Bad Gateway".to_string()),
+                    ..ErrorMatcherConfig::default()
                 },
             ]),
             ..NodeService::mock(ChainConfig::mock(Chain::Ethereum))

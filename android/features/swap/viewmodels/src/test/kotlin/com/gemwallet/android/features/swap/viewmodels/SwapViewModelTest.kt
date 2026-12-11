@@ -67,7 +67,6 @@ import org.junit.Test
 import uniffi.gemstone.GemInfoTopic
 import uniffi.gemstone.GemSwapButtonAction
 import uniffi.gemstone.GemSwapErrorDisplay
-import uniffi.gemstone.GemSwapPairSelection
 import uniffi.gemstone.GemSwapPairSuggestion
 import uniffi.gemstone.GemSwapProviderAnswer
 import uniffi.gemstone.GemSwapQuoteInput
@@ -128,10 +127,7 @@ class SwapViewModelTest {
         coEvery { suggestPair(any()) } returns null
         every { newSession() } answers { mockGemSwapSession() }
         every { getCurrency() } returns Currency.USD.toGem()
-        every { selectPairAsset(any(), any(), any()) } answers { pairSelection }
     }
-
-    private var pairSelection = GemSwapPairSelection(payAssetId = null, receiveAssetId = null)
 
     private val createdViewModels = mutableListOf<SwapViewModel>()
 
@@ -300,7 +296,6 @@ class SwapViewModelTest {
         val viewModel = createViewModel(savedState)
         advanceUntilIdle()
 
-        pairSelection = GemSwapPairSelection(solAsset.id.toIdentifier(), null)
         viewModel.onSelect(SwapItemType.Pay, solAsset.id)
         advanceUntilIdle()
 
@@ -316,7 +311,6 @@ class SwapViewModelTest {
         val viewModel = createViewModel(savedState)
         advanceUntilIdle()
 
-        pairSelection = GemSwapPairSelection(solAsset.id.toIdentifier(), usdcAsset.id.toIdentifier())
         viewModel.onSelect(SwapItemType.Receive, usdcAsset.id)
         advanceUntilIdle()
 
@@ -333,7 +327,6 @@ class SwapViewModelTest {
 
         viewModel.payValue.setTextAndPlaceCursorAtEnd("1.5")
         Snapshot.sendApplyNotifications()
-        pairSelection = GemSwapPairSelection(solAsset.id.toIdentifier(), usdcAsset.id.toIdentifier())
         viewModel.onSelect(SwapItemType.Receive, usdcAsset.id)
         advanceUntilIdle()
 
@@ -351,7 +344,6 @@ class SwapViewModelTest {
 
         viewModel.payValue.setTextAndPlaceCursorAtEnd("1")
         Snapshot.sendApplyNotifications()
-        pairSelection = GemSwapPairSelection(usdcAsset.id.toIdentifier(), solAsset.id.toIdentifier())
         viewModel.onSelect(SwapItemType.Receive, solAsset.id)
         advanceUntilIdle()
 
@@ -370,7 +362,6 @@ class SwapViewModelTest {
         val viewModel = createViewModel(savedState)
         advanceUntilIdle()
 
-        pairSelection = GemSwapPairSelection(solAsset.id.toIdentifier(), usdcAsset.id.toIdentifier())
         viewModel.onSelect(SwapItemType.Pay, solAsset.id)
         advanceUntilIdle()
 
@@ -461,7 +452,6 @@ class SwapViewModelTest {
 
     @Test
     fun `a percentage button requests quotes at once while typing waits for the debounce`() = runTest(testDispatcher) {
-        every { swapQuoteService.amountForPercent(any(), any()) } returns BigInteger("500000000")
         val viewModel = createViewModel(swapSavedState())
         advanceUntilIdle()
         viewModel.setRefreshEnabled(true)
@@ -484,7 +474,6 @@ class SwapViewModelTest {
         viewModel.setRefreshEnabled(true)
         requestQuote(viewModel, "0.5")
 
-        pairSelection = GemSwapPairSelection(solAsset.id.toIdentifier(), usdcAsset.id.toIdentifier())
         viewModel.onSelect(SwapItemType.Receive, usdcAsset.id)
         runCurrent()
 

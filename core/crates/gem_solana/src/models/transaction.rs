@@ -31,6 +31,7 @@ impl SolanaTransactionMeta {
 #[derive(Debug, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Meta {
+    pub inner_instructions: Option<Vec<InnerInstructions>>,
     pub err: Option<serde_json::Value>,
     pub fee: u64,
     pub pre_balances: Vec<u64>,
@@ -38,6 +39,12 @@ pub struct Meta {
     pub pre_token_balances: Vec<TokenBalance>,
     pub post_token_balances: Vec<TokenBalance>,
     pub loaded_addresses: Option<LoadedAddresses>,
+}
+
+#[derive(Debug, Deserialize, Clone)]
+pub struct InnerInstructions {
+    pub index: usize,
+    pub instructions: Vec<Instruction>,
 }
 
 #[derive(Debug, Deserialize, Clone)]
@@ -49,10 +56,6 @@ pub struct LoadedAddresses {
 impl Meta {
     pub fn has_error(&self) -> bool {
         self.err.is_some()
-    }
-
-    pub fn get_pre_token_balance(&self, account_index: i64) -> Option<TokenBalance> {
-        self.pre_token_balances.iter().find(|b| b.account_index == account_index).cloned()
     }
 
     pub fn get_post_token_balance(&self, account_index: i64) -> Option<TokenBalance> {
@@ -137,6 +140,10 @@ impl BlockTransaction {
             return None;
         }
         self.account_key(index)
+    }
+
+    pub fn is_signer(&self, address: &str) -> bool {
+        self.transaction.message.account_keys.iter().take(self.transaction.signatures.len()).any(|key| key == address)
     }
 
     pub fn fee(&self) -> BigUint {

@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::error::Error;
+use std::time::Duration;
 
 use redis::{AsyncCommands, Client, aio::ConnectionManager};
 use serde::Serialize;
@@ -21,7 +22,6 @@ pub struct CacherClient {
 #[derive(Clone, Copy)]
 enum WriteMode {
     Set,
-    SetIfAbsent,
     SetAndPublish,
 }
 
@@ -38,15 +38,11 @@ impl CacherClient {
     }
 
     pub(crate) async fn get_many<T: DeserializeOwned>(&self, keys: &[CacheKey<'_>]) -> Result<Vec<T>, Box<dyn Error + Send + Sync>> {
-        Ok(self.get_many_optional(keys).await?.into_iter().flatten().collect())
-    }
-
-    pub(crate) async fn get_many_optional<T: DeserializeOwned>(&self, keys: &[CacheKey<'_>]) -> Result<Vec<Option<T>>, Box<dyn Error + Send + Sync>> {
         if keys.is_empty() {
             return Ok(vec![]);
         }
         let values: Vec<Option<String>> = self.connection.clone().mget(keys.iter().map(CacheKey::key).collect::<Vec<_>>()).await?;
-        Ok(values.into_iter().map(|value| value.map(|value| serde_json::from_str(&value)).transpose()).collect::<Result<_, _>>()?)
+        Ok(values.into_iter().flatten().map(|value| serde_json::from_str(&value)).collect::<Result<_, _>>()?)
     }
 
     pub(crate) async fn take<T: DeserializeOwned>(&self, key: CacheKey<'_>) -> Result<T, Box<dyn Error + Send + Sync>> {
@@ -68,19 +64,13 @@ impl CacherClient {
         self.write_values(values, WriteMode::Set).await
     }
 
-    pub(crate) async fn set_many_if_absent<T: Serialize>(&self, entries: &[(CacheKey<'_>, &T)]) -> Result<(), Box<dyn Error + Send + Sync>> {
-        let values = entries.iter().map(|(key, value)| Ok((key.key(), serde_json::to_string(value)?, key.ttl()))).collect::<Result<Vec<_>, serde_json::Error>>()?;
-        self.write_values(values, WriteMode::SetIfAbsent).await?;
-        Ok(())
-    }
-
-    pub(crate) async fn set_many_and_publish<T: Serialize>(&self, entries: &[(CacheKey<'_>, &T)], ttl_seconds: u64) -> Result<usize, Box<dyn Error + Send + Sync>> {
-        let values = entries.iter().map(|(key, value)| Ok((key.key(), serde_json::to_string(value)?, ttl_seconds))).collect::<Result<Vec<_>, serde_json::Error>>()?;
+    pub(crate) async fn set_many_and_publish<T: Serialize>(&self, entries: &[(CacheKey<'_>, &T)], ttl: Duration) -> Result<usize, Box<dyn Error + Send + Sync>> {
+        let values = entries.iter().map(|(key, value)| Ok((key.key(), serde_json::to_string(value)?, ttl))).collect::<Result<Vec<_>, serde_json::Error>>()?;
         self.write_values(values, WriteMode::SetAndPublish).await
     }
 
     pub(crate) async fn set_if_absent(&self, key: CacheKey<'_>) -> Result<bool, Box<dyn Error + Send + Sync>> {
-        let result: Option<String> = redis::cmd("SET").arg(key.key()).arg(1).arg("NX").arg("EX").arg(key.ttl()).query_async(&mut self.connection.clone()).await?;
+        let result: Option<String> = redis::cmd("SET").arg(key.key()).arg(1).arg("NX").arg("EX").arg(key.ttl().as_secs()).query_async(&mut self.connection.clone()).await?;
         Ok(result.is_some())
     }
 
@@ -96,7 +86,7 @@ impl CacherClient {
         let mut pipe = redis::pipe();
         pipe.atomic();
         pipe.cmd("INCR").arg(&name);
-        pipe.cmd("EXPIRE").arg(&name).arg(key.ttl()).arg("NX");
+        pipe.cmd("EXPIRE").arg(&name).arg(key.ttl().as_secs()).arg("NX");
         let (count, _): (i64, i64) = pipe.query_async(&mut self.connection.clone()).await?;
         Ok(count)
     }
@@ -109,7 +99,7 @@ impl CacherClient {
         let mut pipe = redis::pipe();
         pipe.atomic();
         pipe.cmd("SADD").arg(&name).arg(members);
-        pipe.cmd("EXPIRE").arg(&name).arg(key.ttl());
+        pipe.cmd("EXPIRE").arg(&name).arg(key.ttl().as_secs());
         pipe.cmd("SCARD").arg(&name);
         let (_, _, count): (usize, bool, usize) = pipe.query_async(&mut self.connection.clone()).await?;
         Ok(count)
@@ -126,8 +116,8 @@ impl CacherClient {
         for member in members {
             pipe.cmd("ZADD").arg(&name).arg(now).arg(member).ignore();
         }
-        pipe.cmd("ZREMRANGEBYSCORE").arg(&name).arg("-inf").arg(now - ttl as f64).ignore();
-        pipe.cmd("EXPIRE").arg(&name).arg(ttl).ignore();
+        pipe.cmd("ZREMRANGEBYSCORE").arg(&name).arg("-inf").arg(now - ttl.as_secs_f64()).ignore();
+        pipe.cmd("EXPIRE").arg(&name).arg(ttl.as_secs()).ignore();
         pipe.cmd("ZCARD").arg(&name);
         let (count,): (usize,) = pipe.query_async(&mut self.connection.clone()).await?;
         Ok(count)
@@ -173,7 +163,7 @@ impl CacherClient {
         for (member, score) in members {
             pipe.cmd("ZADD").arg(&name).arg(score).arg(member).ignore();
         }
-        pipe.cmd("EXPIRE").arg(&name).arg(key.ttl()).ignore();
+        pipe.cmd("EXPIRE").arg(&name).arg(key.ttl().as_secs()).ignore();
         pipe.cmd("ZCARD").arg(&name);
         let (count,): (usize,) = pipe.query_async(&mut self.connection.clone()).await?;
         Ok(count)
@@ -226,20 +216,17 @@ impl CacherClient {
         Ok(self.connection.clone().publish(channel, serde_json::to_string(value)?).await?)
     }
 
-    async fn write_values(&self, values: Vec<(String, String, u64)>, mode: WriteMode) -> Result<usize, Box<dyn Error + Send + Sync>> {
+    async fn write_values(&self, values: Vec<(String, String, Duration)>, mode: WriteMode) -> Result<usize, Box<dyn Error + Send + Sync>> {
         if values.is_empty() {
             return Ok(0);
         }
         let mut pipe = redis::pipe();
-        for (key, value, ttl_seconds) in &values {
+        for (key, value, ttl) in &values {
             let command = pipe.cmd("SET");
-            command.arg(key).arg(value).arg("EX").arg(ttl_seconds);
+            command.arg(key).arg(value).arg("EX").arg(ttl.as_secs());
             match mode {
                 WriteMode::Set => {
                     command.ignore();
-                }
-                WriteMode::SetIfAbsent => {
-                    command.arg("NX").ignore();
                 }
                 WriteMode::SetAndPublish => {
                     command.ignore();

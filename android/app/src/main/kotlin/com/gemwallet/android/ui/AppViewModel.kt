@@ -86,8 +86,8 @@ class AppViewModel @Inject constructor(
         viewModelScope.launch(ioDispatcher) {
             startDestination.value = getStartDestination()
         }
+        viewModelScope.launch(ioDispatcher) { offerStoreUpdate() }
         viewModelScope.launch(ioDispatcher) {
-            offerStoreUpdate()
             getSession().collectLatest {
                 onSession(it ?: return@collectLatest)
             }

@@ -210,10 +210,7 @@ class ConfirmTransferViewModel @Inject constructor(
 
     val loadError = combine(sections, confirmation) { sections, confirmation ->
         val error = sections.filterIsInstance<GemConfirmSection.Error>().firstOrNull()?.error ?: return@combine null
-        ConfirmErrorUIModel(
-            text = error.display().text(context),
-            info = confirmation?.errorInfo(error)?.let(::errorSheet),
-        )
+        ConfirmErrorUIModel(text = error.display().text(context), sheet = confirmation?.errorInfo(error))
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val presentedErrorSheet = presentedSheet.map { it?.let(::errorSheet) }
@@ -238,6 +235,10 @@ class ConfirmTransferViewModel @Inject constructor(
             screen.update { it.onLoadStarted() }
             savedStateHandle[RouteArgument.Params.key] = pack
         }
+    }
+
+    fun showErrorSheet(info: GemConfirmErrorInfo) {
+        presentedSheet.value = info
     }
 
     fun dismissErrorSheet() {
