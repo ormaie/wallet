@@ -513,8 +513,6 @@ fee_rate_base = עמלת בסיס
 
 banner_account_activation_title = עמלת הפעלת חשבון
 banner_account_activation_description = הרשת %@ דורשת תשלום חד פעמי של %@.
-banner_stake_title = התחל להמר %@
-banner_stake_description = קבל תגמולי %@ על הסטייקינג שלך בזמן שאתה ישן.
 banner_activate_asset_description = כדי להשתמש בנכס %@, תחילה עליך להפעיל אותו ברשת %@ על ידי מילוי הדרישות הספציפיות של הרשת.
 banner_asset_status_title = נכס חשוד
 banner_asset_status_description = האסימון עשוי להיות לא בטוח או מטעה. המשך רק אם אתה סומך עליו לחלוטין.

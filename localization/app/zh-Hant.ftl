@@ -513,8 +513,6 @@ fee_rate_base = 基本手續費
 
 banner_account_activation_title = 帳戶啟動費用
 banner_account_activation_description = %@ 網路需支付一次性費用：%@。
-banner_stake_title = 開始質押 %@
-banner_stake_description = 質押 %@ 賺取獎勵，躺著也賺
 banner_activate_asset_description = 若要使用 %@ 資產，必須先符合 %@ 網路的特定要求，才能啟用該資產。
 banner_asset_status_title = 可疑資產
 banner_asset_status_description = 代幣可能不安全或具有誤導性。請僅在完全信任的情況下繼續操作。

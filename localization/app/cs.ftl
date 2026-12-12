@@ -513,8 +513,6 @@ fee_rate_base = Základní poplatek
 
 banner_account_activation_title = Poplatek za aktivaci účtu
 banner_account_activation_description = Síť %@ vyžaduje jednorázový poplatek %@.
-banner_stake_title = Začněte stakovat %@
-banner_stake_description = Získejte %@ odměn na svůj vklad, když budete spát.
 banner_activate_asset_description = Chcete-li použít aktivum %@, musíte jej nejprve povolit v síti %@ splněním specifických požadavků sítě.
 banner_asset_status_title = Podezřelé aktivum
 banner_asset_status_description = Token může být nebezpečný nebo zavádějící. Pokračujte, pouze pokud tomu plně důvěřujete.

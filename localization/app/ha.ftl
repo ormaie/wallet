@@ -513,8 +513,6 @@ fee_rate_base = Kudin tushe
 
 banner_account_activation_title = Kudin Kunna Asusu
 banner_account_activation_description = Cibiyar sadarwar %@ tana buƙatar kuɗin lokaci ɗaya na %@.
-banner_stake_title = Fara saka hannun jari da %@
-banner_stake_description = Sami ladan %@ akan hannun jarinku yayin da kuke barci.
 banner_activate_asset_description = Don amfani da kadarar %@, dole ne ka fara kunna ta akan hanyar sadarwar %@ ta hanyar cika takamaiman buƙatun cibiyar sadarwa.
 banner_asset_status_title = Dukiyar da ake tuhuma
 banner_asset_status_description = Alamar na iya zama mara lafiya ko yaudara. Ci gaba kawai idan kun amince da shi sosai.

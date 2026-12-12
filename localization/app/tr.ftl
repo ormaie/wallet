@@ -513,8 +513,6 @@ fee_rate_base = Temel Ücret
 
 banner_account_activation_title = Hesap Aktivasyon Ücreti
 banner_account_activation_description = %@ ağı, %@ tutarında tek seferlik bir ücret gerektirir.
-banner_stake_title = %@ stake etmeye başlayın
-banner_stake_description = Uyurken %@ ödül kazanın.
 banner_activate_asset_description = %@ varlığını kullanmak için, öncelikle ağın özel gereksinimlerini karşılayarak %@ ağında etkinleştirmeniz gerekir.
 banner_asset_status_title = Şüpheli Varlık
 banner_asset_status_description = Token güvenli olmayabilir veya yanıltıcı olabilir. Yalnızca tamamen güveniyorsanız devam edin.

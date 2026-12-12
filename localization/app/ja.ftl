@@ -513,8 +513,6 @@ fee_rate_base = 基本手数料
 
 banner_account_activation_title = アカウントの有効化手数料
 banner_account_activation_description = %@ ネットワークでは、1回限りの有効化手数料 %@ が必要です。
-banner_stake_title = %@ のステーキングを開始
-banner_stake_description = %@ をステーキングして、寝ている間も報酬を獲得できます。
 banner_activate_asset_description = %@ を利用するには、%@ ネットワーク固有の要件を満たして有効化する必要があります。
 banner_asset_status_title = 不審な資産
 banner_asset_status_description = トークンは安全でないか、誤解を招く可能性があります。完全に信頼できる場合のみ続行してください。

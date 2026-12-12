@@ -426,8 +426,6 @@
   <string name="fee_rate_base">Basisgebyr</string>
   <string name="banner_account_activation_title">Kontoaktiveringsgebyr</string>
   <string name="banner_account_activation_description">%1$s netværket kræver et engangsgebyr på %2$s.</string>
-  <string name="banner_stake_title">Begynd at satse %1$s</string>
-  <string name="banner_stake_description">Optjen %1$s belønninger på din indsats, mens du sover.</string>
   <string name="banner_activate_asset_description">For at bruge %1$s-aktivet skal du først aktivere det på %2$s-netværket ved at opfylde netværkets specifikke krav.</string>
   <string name="banner_asset_status_title">Mistænkeligt aktiv</string>
   <string name="banner_asset_status_description">Token kan være usikker eller vildledende. Fortsæt kun, hvis du har fuld tillid til det.</string>

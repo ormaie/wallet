@@ -3,7 +3,6 @@ use crate::services::failures::StepFailure;
 pub enum GemAppStartStep {
     UpdateConfig,
     SetupAssets,
-    SetupBanners,
     SyncAssets,
     SyncDevice,
     SetupNodes,

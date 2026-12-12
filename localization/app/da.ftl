@@ -513,8 +513,6 @@ fee_rate_base = Basisgebyr
 
 banner_account_activation_title = Kontoaktiveringsgebyr
 banner_account_activation_description = %@ netværket kræver et engangsgebyr på %@.
-banner_stake_title = Begynd at satse %@
-banner_stake_description = Optjen %@ belønninger på din indsats, mens du sover.
 banner_activate_asset_description = For at bruge %@-aktivet skal du først aktivere det på %@-netværket ved at opfylde netværkets specifikke krav.
 banner_asset_status_title = Mistænkeligt aktiv
 banner_asset_status_description = Token kan være usikker eller vildledende. Fortsæt kun, hvis du har fuld tillid til det.

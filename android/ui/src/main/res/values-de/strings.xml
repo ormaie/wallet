@@ -426,8 +426,6 @@
   <string name="fee_rate_base">Grundgebühr</string>
   <string name="banner_account_activation_title">Kontoaktivierungsgebühr</string>
   <string name="banner_account_activation_description">Das %1$s-Netzwerk erfordert eine einmalige Gebühr von %2$s.</string>
-  <string name="banner_stake_title">Starten Sie mit %1$s Staking</string>
-  <string name="banner_stake_description">Verdienen Sie %1$s-Belohnungen mit Ihrem Stake, während Sie schlafen.</string>
   <string name="banner_activate_asset_description">Um das %1$s-Asset zu verwenden, müssen Sie es zuerst im %2$s-Netzwerk aktivieren, indem Sie die spezifischen Anforderungen des Netzwerks erfüllen.</string>
   <string name="banner_asset_status_title">Verdächtiger Vermögenswert</string>
   <string name="banner_asset_status_description">Token kann unsicher oder irreführend sein. Fahren Sie nur fort, wenn Sie ihm voll und ganz vertrauen.</string>

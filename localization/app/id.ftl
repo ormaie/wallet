@@ -513,8 +513,6 @@ fee_rate_base = Biaya Dasar
 
 banner_account_activation_title = Biaya aktivasi akun
 banner_account_activation_description = Jaringan %@ memerlukan biaya satu kali sebesar %@
-banner_stake_title = Mulai Staking %@
-banner_stake_description = Dapatkan hadiah %@ dari staking ketika anda istirahat
 banner_activate_asset_description = Untuk menggunakan aset %@, Anda harus terlebih dahulu mengaktifkannya di jaringan %@ dengan memenuhi persyaratan khusus jaringan.
 banner_asset_status_title = Aset Mencurigakan
 banner_asset_status_description = Token mungkin tidak aman atau menyesatkan. Lanjutkan hanya jika Anda sepenuhnya memercayainya.

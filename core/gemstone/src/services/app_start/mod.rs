@@ -76,12 +76,8 @@ impl GemAppStartService {
             recorded(GemAppStartStep::SetupAssets, self.assets.ensure_default_assets()),
             recorded(GemAppStartStep::SetupNodes, self.nodes.ensure_selected_nodes()),
         );
-        let (banners, config_and_assets, device) = futures::join!(
-            recorded(GemAppStartStep::SetupBanners, self.banners.setup()),
-            self.sync_config_and_assets(),
-            recorded(GemAppStartStep::SyncDevice, async { self.device.synchronize().await.map(|_| ()) }),
-        );
-        [default_assets, nodes, banners, config_and_assets, device].concat()
+        let (config_and_assets, device) = futures::join!(self.sync_config_and_assets(), recorded(GemAppStartStep::SyncDevice, async { self.device.synchronize().await.map(|_| ()) }),);
+        [default_assets, nodes, config_and_assets, device].concat()
     }
 
     pub async fn setup_wallet(&self, wallet: Wallet) -> Vec<GemAppStartFailure> {
@@ -120,8 +116,6 @@ where
 mod tests {
     use futures::executor::block_on;
 
-    use primitives::AssetId;
-
     use super::testkit::AppStartTestkit;
     use super::*;
     use crate::services::node::rules::fallback_node;
@@ -142,19 +136,14 @@ mod tests {
     }
 
     #[test]
-    fn test_the_native_assets_a_banner_names_are_stored_before_the_app_start_writes_it() {
+    fn test_app_start_does_not_seed_promotional_banners() {
         block_on(async {
             let testkit = AppStartTestkit::new().await;
 
-            let failures = testkit.service.run().await;
+            testkit.service.run().await;
 
-            let stored: Vec<AssetId> = testkit.assets.assets.lock().unwrap().iter().map(|basic| basic.asset.id.clone()).collect();
-            let named: Vec<AssetId> = testkit.banners.writes.lock().unwrap().iter().flatten().filter_map(|key| key.asset_id.clone()).collect();
-
-            assert!(!named.is_empty(), "the app start writes stake banners");
-            for asset_id in named {
-                assert!(stored.contains(&asset_id), "banner names {asset_id}, which no asset row backs: {failures:?}");
-            }
+            assert!(!testkit.assets.assets.lock().unwrap().is_empty());
+            assert!(testkit.banners.writes.lock().unwrap().is_empty());
         })
     }
 

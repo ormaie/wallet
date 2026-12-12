@@ -1703,11 +1703,11 @@ mod tests {
             ..AssetMetaData::mock()
         };
         for event in [BannerEvent::ActivateAsset, BannerEvent::AccountBlockedMultiSignature] {
-            let actions = actions(WalletType::Multicoin, &tradable, &[BannerEvent::Stake, event]);
+            let actions = actions(WalletType::Multicoin, &tradable, &[BannerEvent::AccountActivation, event]);
             assert!(buttons(&actions).iter().all(|button| !button.is_enabled), "{event:?}");
         }
-        let stake_only = actions(WalletType::Multicoin, &tradable, &[BannerEvent::Stake]);
-        assert!(buttons(&stake_only).iter().all(|button| button.is_enabled));
+        let activation_fee_only = actions(WalletType::Multicoin, &tradable, &[BannerEvent::AccountActivation]);
+        assert!(buttons(&activation_fee_only).iter().all(|button| button.is_enabled));
     }
 
     #[test]
@@ -1722,7 +1722,7 @@ mod tests {
                 assert_eq!(state(WalletType::Multicoin, metadata, &[event]).empty_state.actions, vec![], "{event:?} locks the empty state like the header");
             }
         }
-        assert_eq!(state(WalletType::Multicoin, &tradable, &[BannerEvent::Stake]).empty_state.actions, vec![GemEmptyStateAction::Buy]);
+        assert_eq!(state(WalletType::Multicoin, &tradable, &[BannerEvent::AccountActivation]).empty_state.actions, vec![GemEmptyStateAction::Buy]);
     }
 
     #[test]
@@ -1941,9 +1941,9 @@ mod tests {
         };
 
         for event in [BannerEvent::ActivateAsset, BannerEvent::AccountBlockedMultiSignature] {
-            assert_eq!(stake_action(&[BannerEvent::Stake, event]), None, "{event:?} locks the stake row like the header");
+            assert_eq!(stake_action(&[BannerEvent::AccountActivation, event]), None, "{event:?} locks the stake row like the header");
         }
-        assert_eq!(stake_action(&[BannerEvent::Stake]), Some(GemRowAction::Stake));
+        assert_eq!(stake_action(&[BannerEvent::AccountActivation]), Some(GemRowAction::Stake));
         assert_eq!(
             balance_action(
                 &GemBalanceRow::Reserved {

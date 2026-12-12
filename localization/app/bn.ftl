@@ -513,8 +513,6 @@ fee_rate_base = বেস ফি
 
 banner_account_activation_title = অ্যাকাউন্ট অ্যাক্টিভেশন ফি
 banner_account_activation_description = %@ নেটওয়ার্কের জন্য %@ এর এককালীন ফি প্রয়োজন।
-banner_stake_title = %@ স্টেক করা শুরু করুন
-banner_stake_description = আপনি যখন ঘুমান তখনও আপনার স্টেকে %@ পুরস্কার অর্জন করুন।
 banner_activate_asset_description = %@ সম্পদ ব্যবহার করতে, আপনাকে প্রথমে নেটওয়ার্কের নির্দিষ্ট প্রয়োজনীয়তা পূরণ করে %@ নেটওয়ার্কে এটি সক্রিয় করতে হবে।
 banner_asset_status_title = সন্দেহজনক সম্পদ
 banner_asset_status_description = টোকেন অনিরাপদ বা বিভ্রান্তিকর হতে পারে। আপনি সম্পূর্ণরূপে বিশ্বাস করলেই এগিয়ে যান।

@@ -513,8 +513,6 @@ fee_rate_base = Tarifa base
 
 banner_account_activation_title = Tarifa de activación de cuenta
 banner_account_activation_description = La red %@ requiere una tarifa única de %@.
-banner_stake_title = Empezar a hacer stake de %@
-banner_stake_description = Gana recompensas de %@ por tu stake mientras duermes.
 banner_activate_asset_description = Para utilizar el activo %@, primero debes habilitarlo en la red %@ cumpliendo con los requisitos específicos de la red.
 banner_asset_status_title = Activo sospechoso
 banner_asset_status_description = El token puede ser inseguro o engañoso. Continúa solo si confías plenamente en él.

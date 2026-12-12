@@ -10,7 +10,7 @@ flowchart LR
     E --> H[Unstake] --> C --> I[Deactivating] --> J[Awaiting Withdrawal] --> K[Withdraw] --> C
 ```
 
-1. The user opens a stakeable coin and taps its Staked row or the "Start staking" banner; the Stake screen shows the APR, the Lock Time and the Minimum amount.
+1. The user taps the Staked row on a stakeable coin to see the APR, lock time and minimum amount.
 2. Stake opens the Amount screen with the available balance, a Max that keeps a little back for future fees, and a recommended validator already picked; the Validators list shows Recommended first, then Active validators by APR.
 3. Continue opens the confirmation screen with the amount, the validator, the network and the fee.
 4. Each delegation shows its validator, its state (Active, Pending, Activating, Deactivating, Inactive, Awaiting Withdrawal), and its amount and value; delegations are listed largest first.

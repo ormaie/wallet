@@ -1192,17 +1192,14 @@ fun GemCustomFeeCheck.errorText(context: Context): String? = when (this) {
 private fun prefixed(context: Context, @StringRes prefix: Int?, value: String): String? = prefix?.let { res -> value.takeIf { it.isNotEmpty() }?.let { "${context.getString(res)} $it" } }
 
 fun bannerTitle(context: Context, title: GemBannerTitle): String = when (title) {
-    is GemBannerTitle.Stake -> context.getString(R.string.banner_stake_title, title.assetName)
-    GemBannerTitle.AccountActivation -> context.getString(R.string.banner_account_activation_title)
-    GemBannerTitle.Warning -> context.getString(R.string.common_warning)
-    GemBannerTitle.ActivateAsset -> context.getString(R.string.transfer_activate_asset_title)
-    GemBannerTitle.SuspiciousAsset -> context.getString(R.string.banner_asset_status_title)
-    GemBannerTitle.Onboarding -> context.getString(R.string.banner_onboarding_title)
+    GemBannerTitle.ACCOUNT_ACTIVATION -> context.getString(R.string.banner_account_activation_title)
+    GemBannerTitle.WARNING -> context.getString(R.string.common_warning)
+    GemBannerTitle.ACTIVATE_ASSET -> context.getString(R.string.transfer_activate_asset_title)
+    GemBannerTitle.SUSPICIOUS_ASSET -> context.getString(R.string.banner_asset_status_title)
+    GemBannerTitle.ONBOARDING -> context.getString(R.string.banner_onboarding_title)
 }
 
 fun bannerDescription(context: Context, description: GemBannerDescription): String = when (description) {
-    is GemBannerDescription.Stake -> context.getString(R.string.banner_stake_description, description.assetSymbol)
-
     is GemBannerDescription.AccountActivation -> context.getString(
         R.string.banner_account_activation_description,
         description.networkName,

@@ -513,8 +513,6 @@ fee_rate_base = Taxa de bază
 
 banner_account_activation_title = Taxa de activare a contului
 banner_account_activation_description = Rețeaua %@ necesită o taxă unică de %@.
-banner_stake_title = Începe staking cu %@
-banner_stake_description = Câștigă recompense în %@ din staking în timp ce dormi.
 banner_activate_asset_description = Pentru a utiliza activul %@, trebuie mai întâi să îl activați în rețeaua %@ îndeplinind cerințele specifice ale rețelei.
 banner_asset_status_title = Activ suspect
 banner_asset_status_description = Tokenul poate fi nesigur sau înșelător. Continuați doar dacă aveți deplină încredere în el.

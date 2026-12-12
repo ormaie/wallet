@@ -8,7 +8,6 @@ use primitives::{Asset, AssetId, AssetMetaData, Banner, BannerEvent, BannerState
 pub struct GemBannerContext {
     pub wallet: Option<Wallet>,
     pub asset: Option<Asset>,
-    pub has_stake_balance: bool,
     pub has_available_balance: bool,
     pub is_asset_activated: bool,
     pub asset_rank_score: Option<i32>,
@@ -40,7 +39,6 @@ impl GemBannerContext {
     pub fn asset(wallet: Option<Wallet>, asset: Asset, metadata: &AssetMetaData, balance: &GemAssetBalance) -> Self {
         Self {
             wallet,
-            has_stake_balance: balance.staked_value(asset.chain()) > GemBigUint::ZERO,
             has_available_balance: balance.available > GemBigUint::ZERO,
             is_asset_activated: balance.is_active,
             asset_rank_score: Some(metadata.rank_score),
@@ -53,7 +51,6 @@ impl GemBannerContext {
         Self {
             wallet: Some(wallet),
             asset: None,
-            has_stake_balance: false,
             has_available_balance: false,
             is_asset_activated: true,
             asset_rank_score: None,
@@ -141,7 +138,6 @@ impl GemBannerKey {
 
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]
 pub enum GemBannerIcon {
-    MoneyBag,
     Network { chain: Chain },
     Warning,
     Suspicious,
@@ -150,7 +146,6 @@ pub enum GemBannerIcon {
 
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]
 pub enum GemBannerTitle {
-    Stake { asset_name: String },
     AccountActivation,
     Warning,
     ActivateAsset,
@@ -160,7 +155,6 @@ pub enum GemBannerTitle {
 
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]
 pub enum GemBannerDescription {
-    Stake { asset_symbol: String },
     AccountActivation { network_name: String, fee: GemFormattedNumber },
     ExternallyControlledAccount { network_name: String },
     ActivateAsset { asset_symbol: String, network_name: String },
@@ -176,7 +170,6 @@ pub enum GemWalletBannerDestination {
 #[derive(Debug, Clone, uniffi::Enum)]
 #[allow(clippy::large_enum_variant)]
 pub enum GemAssetBannerDestination {
-    Stake,
     ActivateAsset { transfer: GemTransferData },
     Url { url: String },
 }
@@ -226,20 +219,17 @@ mod tests {
         let metadata = AssetMetaData { rank_score: 42, ..AssetMetaData::mock() };
         let empty = GemAssetBalance { is_active: false, ..GemAssetBalance::mock() };
         let funded = GemAssetBalance {
-            staked: GemBigUint::from(5u32),
             is_active: true,
             ..GemAssetBalance::mock_with_available(10)
         };
 
         let context = GemBannerContext::asset(None, asset.clone(), &metadata, &empty);
-        assert!(!context.has_stake_balance);
         assert!(!context.has_available_balance);
         assert!(!context.is_asset_activated);
         assert_eq!(context.asset_rank_score, Some(42));
         assert!(!context.is_wallet_empty);
 
         let context = GemBannerContext::asset(None, asset, &metadata, &funded);
-        assert!(context.has_stake_balance);
         assert!(context.has_available_balance);
         assert!(context.is_asset_activated);
     }
@@ -250,7 +240,7 @@ mod tests {
         let banner = Banner {
             wallet_id: Some(wallet_id.clone()),
             asset: Some(Asset::from_chain(Chain::Bitcoin)),
-            event: BannerEvent::Stake,
+            event: BannerEvent::AccountActivation,
             state: BannerState::Active,
         };
 
@@ -261,7 +251,7 @@ mod tests {
             GemBannerKey {
                 wallet_id: Some(wallet_id),
                 asset_id: Some(AssetId::from_chain(Chain::Bitcoin)),
-                event: BannerEvent::Stake,
+                event: BannerEvent::AccountActivation,
             }
         );
     }

@@ -513,8 +513,6 @@ fee_rate_base = Commissione base
 
 banner_account_activation_title = Commissione di attivazione del conto
 banner_account_activation_description = La rete %@ richiede una tariffa una tantum di %@.
-banner_stake_title = Inizia a puntare %@
-banner_stake_description = Guadagna %@ premi sulla tua puntata mentre dormi.
 banner_activate_asset_description = Per utilizzare la risorsa %@, è necessario prima abilitarla sulla rete %@ soddisfacendo i requisiti specifici della rete.
 banner_asset_status_title = Risorsa sospetta
 banner_asset_status_description = Il token potrebbe essere pericoloso o fuorviante. Procedi solo se ti fidi completamente.

@@ -933,10 +933,6 @@ fee_rate_base = Base Fee
 banner_account_activation_title = Account Activation Fee
 # Used in promotional banners for the account activation description. Contains 2 string placeholders.
 banner_account_activation_description = The %@ network requires a one time fee of %@.
-# Used in promotional banners for the stake title. Contains 1 string placeholder.
-banner_stake_title = Start staking %@
-# Used in promotional banners for the stake description. Contains 1 string placeholder.
-banner_stake_description = Earn %@ rewards on your stake while you sleep.
 # Used in promotional banners for the activate asset description. Contains 2 string placeholders.
 banner_activate_asset_description = To use the %@ asset, you must first enable it on the %@ network by fulfilling the network's specific requirements.
 # Used in promotional banners for the asset status title.

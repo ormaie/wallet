@@ -513,8 +513,6 @@ fee_rate_base = 基础费用
 
 banner_account_activation_title = 账户激活费用
 banner_account_activation_description = %@ 网络需要一次性费用 %@。
-banner_stake_title = 开始质押 %@
-banner_stake_description = 质押 %@ 赚取奖励，躺着也赚
 banner_activate_asset_description = 要使用 %@ 资产，必须先在 %@ 网络上启用它，并满足该网络的特定要求。
 banner_asset_status_title = 可疑资产
 banner_asset_status_description = 代币可能不安全或具有误导性。请仅在完全信任的情况下继续操作。

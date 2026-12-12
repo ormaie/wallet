@@ -513,8 +513,6 @@ fee_rate_base = Ada ya Msingi
 
 banner_account_activation_title = Ada ya Kuanzisha Akaunti
 banner_account_activation_description = Mtandao wa %@ unahitaji ada ya mara moja ya %@.
-banner_stake_title = Anza kuweka hisa %@
-banner_stake_description = Pata zawadi %@ kwenye hisa yako unapolala.
 banner_activate_asset_description = Ili kutumia kipengee %@, lazima kwanza uiwashe kwenye mtandao wa %@ kwa kutimiza mahitaji mahususi ya mtandao.
 banner_asset_status_title = Mali Inayotiliwa Shaka
 banner_asset_status_description = Ishara inaweza kuwa si salama au inapotosha. Endelea tu ikiwa unaiamini kikamilifu.

@@ -513,8 +513,6 @@ fee_rate_base = Basiskosten
 
 banner_account_activation_title = Accountactivatiekosten
 banner_account_activation_description = Voor het %@-netwerk is een eenmalige vergoeding van %@ vereist.
-banner_stake_title = Begin met uitzetten %@
-banner_stake_description = Verdien %@ beloningen op uw inzet terwijl u slaapt.
 banner_activate_asset_description = Als u de asset %@ wilt gebruiken, moet u deze eerst inschakelen op het netwerk %@ door te voldoen aan de specifieke vereisten van het netwerk.
 banner_asset_status_title = Verdachte activa
 banner_asset_status_description = Token kan onveilig of misleidend zijn. Ga alleen verder als u er volledig op vertrouwt.

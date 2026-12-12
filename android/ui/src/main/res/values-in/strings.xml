@@ -426,8 +426,6 @@
   <string name="fee_rate_base">Biaya Dasar</string>
   <string name="banner_account_activation_title">Biaya aktivasi akun</string>
   <string name="banner_account_activation_description">Jaringan %1$s memerlukan biaya satu kali sebesar %2$s</string>
-  <string name="banner_stake_title">Mulai Staking %1$s</string>
-  <string name="banner_stake_description">Dapatkan hadiah %1$s dari staking ketika anda istirahat</string>
   <string name="banner_activate_asset_description">Untuk menggunakan aset %1$s, Anda harus terlebih dahulu mengaktifkannya di jaringan %2$s dengan memenuhi persyaratan khusus jaringan.</string>
   <string name="banner_asset_status_title">Aset Mencurigakan</string>
   <string name="banner_asset_status_description">Token mungkin tidak aman atau menyesatkan. Lanjutkan hanya jika Anda sepenuhnya memercayainya.</string>

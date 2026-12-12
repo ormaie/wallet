@@ -513,8 +513,6 @@ fee_rate_base = بنیادی فیس
 
 banner_account_activation_title = اکاؤنٹ ایکٹیویشن فیس
 banner_account_activation_description = %@ نیٹ ورک کو %@ کی ایک بار کی فیس درکار ہے۔
-banner_stake_title = %@ اسٹیکنگ شروع کریں
-banner_stake_description = سوتے وقت اپنے اسٹیک پر %@ انعامات حاصل کریں۔
 banner_activate_asset_description = %@ اثاثہ استعمال کرنے کے لیے، آپ کو پہلے نیٹ ورک کی مخصوص ضروریات کو پورا کرتے ہوئے اسے %@ نیٹ ورک پر فعال کرنا ہوگا۔
 banner_asset_status_title = مشکوک اثاثہ
 banner_asset_status_description = ٹوکن غیر محفوظ یا گمراہ کن ہو سکتا ہے۔ صرف اس صورت میں آگے بڑھیں جب آپ کو اس پر مکمل اعتماد ہو۔

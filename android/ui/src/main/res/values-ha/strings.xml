@@ -426,8 +426,6 @@
   <string name="fee_rate_base">Kudin tushe</string>
   <string name="banner_account_activation_title">Kudin Kunna Asusu</string>
   <string name="banner_account_activation_description">Cibiyar sadarwar %1$s tana buƙatar kuɗin lokaci ɗaya na %2$s.</string>
-  <string name="banner_stake_title">Fara saka hannun jari da %1$s</string>
-  <string name="banner_stake_description">Sami ladan %1$s akan hannun jarinku yayin da kuke barci.</string>
   <string name="banner_activate_asset_description">Don amfani da kadarar %1$s, dole ne ka fara kunna ta akan hanyar sadarwar %2$s ta hanyar cika takamaiman buƙatun cibiyar sadarwa.</string>
   <string name="banner_asset_status_title">Dukiyar da ake tuhuma</string>
   <string name="banner_asset_status_description">Alamar na iya zama mara lafiya ko yaudara. Ci gaba kawai idan kun amince da shi sosai.</string>

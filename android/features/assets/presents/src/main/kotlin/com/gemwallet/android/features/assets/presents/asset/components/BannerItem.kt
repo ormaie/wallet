@@ -11,7 +11,7 @@ import uniffi.gemstone.GemBannerKey
 import uniffi.gemstone.GemTransferData
 
 @Composable
-internal fun BannerItem(banner: GemAssetBanner, onStake: () -> Unit, onActivate: (GemTransferData) -> Unit, onClose: (GemBannerKey) -> Unit) {
+internal fun BannerItem(banner: GemAssetBanner, onActivate: (GemTransferData) -> Unit, onClose: (GemBannerKey) -> Unit) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
 
@@ -20,7 +20,6 @@ internal fun BannerItem(banner: GemAssetBanner, onStake: () -> Unit, onActivate:
         destination = banner.destination,
         onSelect = { destination ->
             when (destination) {
-                GemAssetBannerDestination.Stake -> onStake()
                 is GemAssetBannerDestination.ActivateAsset -> onActivate(destination.transfer)
                 is GemAssetBannerDestination.Url -> uriHandler.open(context, destination.url)
             }

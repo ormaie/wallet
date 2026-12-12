@@ -513,8 +513,6 @@ fee_rate_base = ค่าธรรมเนียมพื้นฐาน
 
 banner_account_activation_title = ค่าธรรมเนียมการเปิดใช้งานบัญชี
 banner_account_activation_description = เครือข่าย %@ ต้องเสียค่าธรรมเนียมครั้งเดียวจำนวน %@
-banner_stake_title = เริ่มสเตค %@
-banner_stake_description = รับรางวัล %@ จากการสเตคของคุณในขณะที่คุณนอนหลับ
 banner_activate_asset_description = ในการใช้สินทรัพย์ %@ ก่อนอื่นคุณต้องเปิดใช้งานบนเครือข่าย %@ โดยปฏิบัติตามข้อกำหนดเฉพาะของเครือข่าย
 banner_asset_status_title = ทรัพย์สินที่น่าสงสัย
 banner_asset_status_description = โทเค็นอาจไม่ปลอดภัยหรือทำให้เข้าใจผิด ดำเนินการต่อเมื่อคุณเชื่อถืออย่างเต็มที่เท่านั้น

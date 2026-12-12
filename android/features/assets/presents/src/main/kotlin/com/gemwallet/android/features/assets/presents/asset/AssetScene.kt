@@ -114,7 +114,6 @@ internal fun AssetScene(
                     item {
                         BannerItem(
                             banner = banner,
-                            onStake = { onAction(AssetAction.Stake(asset.id)) },
                             onActivate = { onAction(AssetAction.Confirm(ConfirmTransferInput(it))) },
                             onClose = { onAction(AssetAction.CloseBanner(it)) },
                         )

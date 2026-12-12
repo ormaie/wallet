@@ -513,8 +513,6 @@ fee_rate_base = Frais de base
 
 banner_account_activation_title = Frais d'activation de compte
 banner_account_activation_description = Le réseau %@ nécessite des frais uniques de %@.
-banner_stake_title = Commencez le staking de %@
-banner_stake_description = Gagnez des récompenses %@ sur votre staking pendant que vous dormez.
 banner_activate_asset_description = Pour utiliser l'actif %@, vous devez d'abord l'activer sur le réseau %@ en remplissant les exigences spécifiques du réseau.
 banner_asset_status_title = Actif suspect
 banner_asset_status_description = Le jeton peut être dangereux ou trompeur. Ne procédez que si vous lui faites pleinement confiance.

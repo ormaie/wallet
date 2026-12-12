@@ -513,8 +513,6 @@ fee_rate_base = کارمزد پایه
 
 banner_account_activation_title = کارمزد فعال سازی حساب
 banner_account_activation_description = شبکه %@ نیاز به کارمزد اولیه %@ ای دارد.
-banner_stake_title = شروع به استیک کردن %@
-banner_stake_description = هنگامی که خواب هستید پاداش %@ کسب کنید.
 banner_activate_asset_description = برای استفاده از دارایی %@ ، ابتدا باید آن را در شبکه %@ با انجام الزامات خاص شبکه فعال کنید.
 banner_asset_status_title = دارایی مشکوک
 banner_asset_status_description = رمز ممکن است ناامن یا گمراه کننده باشد. فقط در صورت اعتماد کامل به آن ادامه دهید.

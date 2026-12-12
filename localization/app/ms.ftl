@@ -513,8 +513,6 @@ fee_rate_base = Yuran Asas
 
 banner_account_activation_title = Yuran Pengaktifan Akaun
 banner_account_activation_description = Rangkaian %@ memerlukan bayaran sekali sebanyak %@.
-banner_stake_title = Mula staking %@
-banner_stake_description = Peroleh %@ ganjaran daripada staking anda semasa anda tidur.
 banner_activate_asset_description = Untuk menggunakan aset %@, anda mesti mendayakannya pada rangkaian %@ terlebih dahulu dengan memenuhi keperluan khusus rangkaian.
 banner_asset_status_title = Aset Meragukan
 banner_asset_status_description = Token mungkin tidak selamat atau mengelirukan. Teruskan hanya jika anda mempercayainya sepenuhnya.

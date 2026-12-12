@@ -513,8 +513,6 @@ fee_rate_base = Grundgebühr
 
 banner_account_activation_title = Kontoaktivierungsgebühr
 banner_account_activation_description = Das %@-Netzwerk erfordert eine einmalige Gebühr von %@.
-banner_stake_title = Starten Sie mit %@ Staking
-banner_stake_description = Verdienen Sie %@-Belohnungen mit Ihrem Stake, während Sie schlafen.
 banner_activate_asset_description = Um das %@-Asset zu verwenden, müssen Sie es zuerst im %@-Netzwerk aktivieren, indem Sie die spezifischen Anforderungen des Netzwerks erfüllen.
 banner_asset_status_title = Verdächtiger Vermögenswert
 banner_asset_status_description = Token kann unsicher oder irreführend sein. Fahren Sie nur fort, wenn Sie ihm voll und ganz vertrauen.

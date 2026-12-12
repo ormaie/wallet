@@ -513,8 +513,6 @@ fee_rate_base = Базовая комиссия
 
 banner_account_activation_title = Плата за активацию аккаунта
 banner_account_activation_description = Сеть %@ требует единовременную плату в размере %@.
-banner_stake_title = Начните стейкинг %@
-banner_stake_description = Зарабатывайте награды в %@ за свой стейк, пока спите.
 banner_activate_asset_description = Чтобы использовать актив %@, необходимо сначала включить его в сети %@ выполнив особые требования сети.
 banner_asset_status_title = Подозрительный актив
 banner_asset_status_description = Токен может быть небезопасным или вводить в заблуждение. Продолжайте, только если вы полностью ему доверяете.

@@ -513,8 +513,6 @@ fee_rate_base = الرسوم الأساسية
 
 banner_account_activation_title = رسوم تفعيل الحساب
 banner_account_activation_description = تتطلب شبكة %@ رسومًا لمرة واحدة قدرها %@.
-banner_stake_title = ابدأ تخزين %@
-banner_stake_description = احصل على مكافآت %@ على حصتك أثناء نومك.
 banner_activate_asset_description = لاستخدام الأصل %@ ، يجب عليك أولاً تمكينه على شبكة %@ من خلال استيفاء المتطلبات المحددة للشبكة.
 banner_asset_status_title = الأصول المشبوهة
 banner_asset_status_description = قد يكون الرمز غير آمن أو مضللاً. تابع فقط إذا كنت تثق به تمامًا.

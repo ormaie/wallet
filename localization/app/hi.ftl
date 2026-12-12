@@ -513,8 +513,6 @@ fee_rate_base = बेस शुल्क
 
 banner_account_activation_title = खाता सक्रियण शुल्क
 banner_account_activation_description = %@ नेटवर्क को %@ का एक बार शुल्क देना पड़ता है।
-banner_stake_title = %@ स्टेक करना शुरू करें
-banner_stake_description = सोते समय अपने स्टेक पर %@ पुरस्कार अर्जित करें।
 banner_activate_asset_description = %@ एसेट का उपयोग करने के लिए, आपको पहले नेटवर्क की विशिष्ट आवश्यकताओं को पूरा करके इसे %@ नेटवर्क पर सक्षम करना होगा।
 banner_asset_status_title = संदिग्ध संपत्ति
 banner_asset_status_description = टोकन असुरक्षित या भ्रामक हो सकता है. अगर आपको इस पर पूरा भरोसा है तो ही आगे बढ़ें।

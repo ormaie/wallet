@@ -513,8 +513,6 @@ fee_rate_base = Batayang Bayad
 
 banner_account_activation_title = Bayarin sa Pag-activate ng Account
 banner_account_activation_description = Ang %@ network ay nangangailangan ng isang beses na bayad na %@.
-banner_stake_title = Simulan ang staking %@
-banner_stake_description = Makakuha ng %@ reward sa iyong stake habang natutulog ka.
 banner_activate_asset_description = Upang magamit ang asset na %@, dapat mo muna itong paganahin sa %@ network sa pamamagitan ng pagtupad sa mga partikular na kinakailangan ng network.
 banner_asset_status_title = Kahina-hinalang Asset
 banner_asset_status_description = Maaaring hindi ligtas o mapanlinlang ang token. Magpatuloy lamang kung lubos mong pinagkakatiwalaan ito.

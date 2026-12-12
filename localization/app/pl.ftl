@@ -513,8 +513,6 @@ fee_rate_base = Opłata bazowa
 
 banner_account_activation_title = Opłata za aktywację konta
 banner_account_activation_description = Sieć %@ wymaga jednorazowej opłaty w wysokości %@.
-banner_stake_title = Zacznij stakować %@
-banner_stake_description = Zdobywaj nagrody w %@ ze stakingu, nawet gdy śpisz.
 banner_activate_asset_description = Aby użyć zasobu %@, należy najpierw włączyć go w sieci %@ spełniając określone wymagania sieciowe.
 banner_asset_status_title = Podejrzany zasób
 banner_asset_status_description = Token może być niebezpieczny lub wprowadzać w błąd. Kontynuuj tylko wtedy, gdy w pełni mu ufasz.

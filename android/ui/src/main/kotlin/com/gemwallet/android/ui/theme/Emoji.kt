@@ -5,5 +5,4 @@ object Emoji {
     const val warning = "⚠\uFE0F"
     const val gem = "\uD83D\uDC8E"
     const val reject = "❌"
-    const val moneyBag = "\uD83D\uDCB0"
 }

@@ -23,7 +23,6 @@ import com.gemwallet.android.ui.components.list_item.ListItemSymbol
 import com.gemwallet.android.ui.components.list_item.ListItemTextStyle
 import com.gemwallet.android.ui.components.list_item.SwapProgressMarkerUIModel
 import com.gemwallet.android.ui.icons.AppIcons
-import com.gemwallet.android.ui.theme.Emoji
 import com.gemwallet.android.ui.theme.pendingColor
 import com.wallet.core.primitives.Chain
 import com.wallet.core.primitives.Currency
@@ -271,7 +270,6 @@ fun GemBannerButton.colors(): ButtonColors = when (this) {
 }
 
 fun GemBannerIcon.image(): ListItemImage = when (this) {
-    GemBannerIcon.MoneyBag -> ListItemImage.Emoji(Emoji.moneyBag)
     is GemBannerIcon.Network -> ListItemImage.Asset(chain)
     GemBannerIcon.Warning -> ListItemImage.Symbol(ListItemSymbol.Warning, tint = ListItemTextStyle.Secondary, style = ListItemImageStyle.Banner)
     GemBannerIcon.Suspicious -> ListItemImage.Drawable(R.drawable.suspicious, style = ListItemImageStyle.Banner)

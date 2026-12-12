@@ -513,8 +513,6 @@ fee_rate_base = Phí cơ bản
 
 banner_account_activation_title = Phí kích hoạt tài khoản
 banner_account_activation_description = Mạng %@ yêu cầu một khoản phí một lần là %@.
-banner_stake_title = Bắt đầu đặt cọc %@
-banner_stake_description = Kiếm %@ phần thưởng cho số tiền đặt cọc của bạn khi bạn ngủ.
 banner_activate_asset_description = Để sử dụng tài sản %@, trước tiên bạn phải bật nó trên mạng %@ bằng cách đáp ứng các yêu cầu cụ thể của mạng.
 banner_asset_status_title = Tài sản đáng ngờ
 banner_asset_status_description = Mã thông báo có thể không an toàn hoặc gây hiểu lầm. Chỉ tiếp tục nếu bạn hoàn toàn tin tưởng nó.
