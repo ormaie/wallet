@@ -229,7 +229,6 @@ class SwapViewModelTest {
         val viewModel = createViewModel(savedState)
         runCurrent()
 
-        pairSelection = GemSwapPairSelection(usdcAsset.id.toIdentifier(), solAsset.id.toIdentifier())
         viewModel.onSelect(SwapItemType.Pay, usdcAsset.id)
         suggestionGate.complete(
             GemSwapPairSuggestion(
@@ -240,7 +239,7 @@ class SwapViewModelTest {
         advanceUntilIdle()
 
         assertEquals(usdcAsset.id.toIdentifier(), savedState.get<String?>(RouteArgument.FromAssetId.key))
-        assertEquals(solAsset.id.toIdentifier(), savedState.get<String?>(RouteArgument.ToAssetId.key))
+        assertNull(savedState.get<String?>(RouteArgument.ToAssetId.key))
     }
 
     @Test
