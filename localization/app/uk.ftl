@@ -694,36 +694,7 @@ perpetual_modify_position = Змінити позицію
 perpetual_value = Вартість
 perpetual_volume = Обсяг
 
-# Rewards
 
-rewards_title = Винагороди
-rewards_share_text = Приєднуйтеся до Gem Wallet за моїм реферальним посиланням та отримуйте винагороди: %@
-rewards_my_referral_code = Мій реферальний код
-rewards_invite_friends_title = Запросити друзів
-rewards_invite_friends_description = Отримуйте %@ за кожного друга, який долучиться.
-rewards_referral_code = Реферальний код
-rewards_invited_by = Запрошено
-rewards_points = Бали
-rewards_referrals = Реферали
-rewards_earn_points_title = Заробляйте бали
-rewards_get_rewards_title = Отримайте винагороди
-rewards_activate_referral_code_description = Маєте реферальний код від друга?
-rewards_activate_referral_code_title = Активувати код
-rewards_create_referral_code_title = Створити ім'я користувача
-rewards_create_referral_code_info = Це буде ваш особистий псевдонім для поточного гаманця.
-rewards_username = Ім'я користувача
-rewards_ways_spend_title = Способи витрат
-rewards_ways_spend_asset_title = Отримати %@
-rewards_insufficient_points = Недостатньо балів
-rewards_confirm_redeem = Отримати %@ за %@!
-rewards_pending_title = Бонус в очікуванні
-rewards_pending_description = Доступно через %@
-rewards_pending_description_ready = Ваш бонус готовий!
-rewards_nickname = Псевдонім
-rewards_unverified_title = Винагороди ще не активні.
-rewards_unverified_description = Винагороди активуються автоматично, коли ви більше користуєтеся додатком.
-rewards_state_empty_title = Для винагород потрібен мультимонетний гаманець
-rewards_state_empty_description = Створіть або імпортуйте мультимонетний гаманець, щоб запрошувати друзів і отримувати бали.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = Нещодавні
 recent_activity_state_empty_title = Тут з'являться ваші нещодавні активи
 recent_activity_state_empty_description = Тут відображатимуться активи, які ви нещодавно використовували
 
-# Notifications
-
-notifications_inapp_state_empty_title = Поки що немає сповіщень
-notifications_inapp_state_empty_description = Тут ви побачите оновлення щодо своїх сповіщень
 
 # Earn
 

@@ -375,10 +375,8 @@ A haptic is the short vibration that confirms what the user's finger just did, o
 - [NFT](product/nft.md) — collections, an NFT's details and actions, unverified collections
 - [WalletConnect](product/wallet_connector.md) — connecting dapps, requests, signing, WalletConnect Pay
 - [Price Alerts](product/price_alerts.md) — alerts on an asset's price
-- [In-app Notifications](product/in_app_notifications.md) — the notifications list in Settings
 - [Settings](product/settings.md) — preferences, security and lock, push notifications, networks, about, app update
 - [Contacts](product/contacts.md) — saved addresses and the recipient picker
-- [Rewards](product/rewards.md) — referral codes, points, redeeming
 - [Support](product/support.md) — support chat and help
 
 ## Writing a page

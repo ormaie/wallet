@@ -694,36 +694,7 @@ perpetual_modify_position = Modificar posição
 perpetual_value = Valor
 perpetual_volume = Volume
 
-# Rewards
 
-rewards_title = Recompensas
-rewards_share_text = Entre na Gem Wallet com meu link de indicação e ganhe recompensas: %@
-rewards_my_referral_code = Meu código de indicação
-rewards_invite_friends_title = Convide amigos
-rewards_invite_friends_description = Ganhe %@ por cada amigo que se inscrever.
-rewards_referral_code = Código de indicação
-rewards_invited_by = Convidado por
-rewards_points = Pontos
-rewards_referrals = Indicações
-rewards_earn_points_title = Ganhe pontos
-rewards_get_rewards_title = Receba recompensas
-rewards_activate_referral_code_description = Tem um código de indicação de um amigo?
-rewards_activate_referral_code_title = Resgatar código
-rewards_create_referral_code_title = Criar nome de usuário
-rewards_create_referral_code_info = Este será o seu apelido pessoal para a carteira atual.
-rewards_username = Nome de usuário
-rewards_ways_spend_title = Formas de gastar
-rewards_ways_spend_asset_title = Obter %@
-rewards_insufficient_points = Pontos insuficientes
-rewards_confirm_redeem = Obter %@ por %@!
-rewards_pending_title = Bônus pendente
-rewards_pending_description = Disponível em %@
-rewards_pending_description_ready = Seu bônus está pronto!
-rewards_nickname = Apelido
-rewards_unverified_title = As recompensas ainda não estão ativas.
-rewards_unverified_description = As recompensas são ativadas automaticamente conforme você usa o aplicativo com mais frequência.
-rewards_state_empty_title = As recompensas exigem uma carteira multimoeda
-rewards_state_empty_description = Crie ou importe uma carteira multimoeda para convidar amigos e ganhar pontos.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = Recentes
 recent_activity_state_empty_title = Seus recentes aparecerão aqui
 recent_activity_state_empty_description = Os ativos que você usou recentemente aparecerão aqui
 
-# Notifications
-
-notifications_inapp_state_empty_title = Ainda não há notificações
-notifications_inapp_state_empty_description = Você verá atualizações sobre suas notificações aqui.
 
 # Earn
 

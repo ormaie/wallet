@@ -694,36 +694,7 @@ perpetual_modify_position = Sửa đổi vị thế
 perpetual_value = Giá trị
 perpetual_volume = Khối lượng
 
-# Rewards
 
-rewards_title = Phần thưởng
-rewards_share_text = Tham gia Gem Wallet bằng liên kết giới thiệu của tôi và nhận phần thưởng: %@
-rewards_my_referral_code = Mã giới thiệu của tôi
-rewards_invite_friends_title = Mời bạn bè
-rewards_invite_friends_description = Kiếm %@ cho mỗi người bạn tham gia.
-rewards_referral_code = Mã giới thiệu
-rewards_invited_by = Được mời bởi
-rewards_points = Điểm
-rewards_referrals = Giới thiệu
-rewards_earn_points_title = Tích điểm
-rewards_get_rewards_title = Nhận phần thưởng
-rewards_activate_referral_code_description = Bạn có mã giới thiệu từ bạn bè không?
-rewards_activate_referral_code_title = Mã đổi thưởng
-rewards_create_referral_code_title = Tạo tên người dùng
-rewards_create_referral_code_info = Đây sẽ là biệt danh cá nhân của bạn cho ví hiện tại.
-rewards_username = Tên người dùng
-rewards_ways_spend_title = Các cách chi tiêu
-rewards_ways_spend_asset_title = Lấy %@
-rewards_insufficient_points = Không đủ điểm
-rewards_confirm_redeem = Đổi %2$@ lấy %1$@!
-rewards_pending_title = Tiền thưởng đang chờ xử lý
-rewards_pending_description = Có sẵn trong %@
-rewards_pending_description_ready = Phần thưởng của bạn đã sẵn sàng!
-rewards_nickname = Biệt danh
-rewards_unverified_title = Phần thưởng chưa được kích hoạt.
-rewards_unverified_description = Phần thưởng sẽ tự động được kích hoạt khi bạn sử dụng ứng dụng nhiều hơn.
-rewards_state_empty_title = Phần thưởng cần ví đa coin
-rewards_state_empty_description = Tạo hoặc nhập ví đa coin để mời bạn bè và nhận điểm.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = Gần đây
 recent_activity_state_empty_title = Thông tin gần đây của bạn sẽ xuất hiện ở đây
 recent_activity_state_empty_description = Nội dung bạn sử dụng gần đây sẽ xuất hiện ở đây
 
-# Notifications
-
-notifications_inapp_state_empty_title = Chưa có thông báo nào
-notifications_inapp_state_empty_description = Bạn sẽ thấy các cập nhật về thông báo của mình ở đây.
 
 # Earn
 

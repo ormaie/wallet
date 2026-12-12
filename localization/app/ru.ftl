@@ -694,36 +694,7 @@ perpetual_modify_position = Изменить позицию
 perpetual_value = Стоимость
 perpetual_volume = Объем
 
-# Rewards
 
-rewards_title = Награды
-rewards_share_text = Присоединяйтесь к Gem Wallet по моей реферальной ссылке и получайте награды: %@
-rewards_my_referral_code = Мой реферальный код
-rewards_invite_friends_title = Пригласите друзей
-rewards_invite_friends_description = Зарабатывайте %@ за каждого друга, который присоединится.
-rewards_referral_code = Реферальный код
-rewards_invited_by = Пригласил
-rewards_points = Баллы
-rewards_referrals = Рефералы
-rewards_earn_points_title = Зарабатывайте баллы
-rewards_get_rewards_title = Получайте награды
-rewards_activate_referral_code_description = У вас есть реферальный код от друга?
-rewards_activate_referral_code_title = Активируйте код
-rewards_create_referral_code_title = Создать имя пользователя
-rewards_create_referral_code_info = Это будет ваш никнейм для текущего кошелька.
-rewards_username = Имя пользователя
-rewards_ways_spend_title = Способы потратить
-rewards_ways_spend_asset_title = Получить %@
-rewards_insufficient_points = Недостаточно баллов
-rewards_confirm_redeem = Получить %@ за %@!
-rewards_pending_title = Ожидается выплата бонуса
-rewards_pending_description = Доступно через %@
-rewards_pending_description_ready = Ваш бонус готов!
-rewards_nickname = Никнейм
-rewards_unverified_title = Награды пока неактивны.
-rewards_unverified_description = Награды активируются автоматически по мере более частого использования приложения.
-rewards_state_empty_title = Для наград нужен мультимонетный кошелек
-rewards_state_empty_description = Создайте или импортируйте мультимонетный кошелек, чтобы приглашать друзей и получать баллы.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = Последние
 recent_activity_state_empty_title = Здесь появятся ваши недавние активы
 recent_activity_state_empty_description = Здесь будут отображаться активы, которые вы недавно использовали
 
-# Notifications
-
-notifications_inapp_state_empty_title = Уведомлений пока нет.
-notifications_inapp_state_empty_description = Здесь вы будете видеть обновления, касающиеся ваших уведомлений.
 
 # Earn
 

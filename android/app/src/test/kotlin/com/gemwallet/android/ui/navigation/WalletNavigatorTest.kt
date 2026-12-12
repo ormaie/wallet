@@ -39,7 +39,6 @@ import com.gemwallet.android.ui.navigation.routes.PrivateKeyAccountsRoute
 import com.gemwallet.android.ui.navigation.routes.PrivateKeyWarningRoute
 import com.gemwallet.android.ui.navigation.routes.ReceiveRoute
 import com.gemwallet.android.ui.navigation.routes.RecipientRoute
-import com.gemwallet.android.ui.navigation.routes.RewardsRoute
 import com.gemwallet.android.ui.navigation.routes.SecurityReminderRoute
 import com.gemwallet.android.ui.navigation.routes.SetPriceAlertRoute
 import com.gemwallet.android.ui.navigation.routes.SettingsRoute
@@ -79,7 +78,6 @@ import org.junit.Test
 import uniffi.gemstone.GemAmountRequest
 import uniffi.gemstone.GemDeeplinkService
 import uniffi.gemstone.GemNavigationServiceInterface
-import uniffi.gemstone.GemNavigationTab
 import uniffi.gemstone.GemNavigationTarget
 import uniffi.gemstone.GemPaymentRecipient
 import uniffi.gemstone.GemRecipient
@@ -256,15 +254,6 @@ class WalletNavigatorTest {
 
         assertTrue(opened)
         assertEquals(listOf(WalletRootRoute, route), navigator.backStack.toList())
-    }
-
-    @Test
-    fun openPendingNavigation_selectsTheTabCoreNamed() {
-        val navigator = navigatorWith(WalletRootRoute)
-
-        navigator.openPendingNavigation(listOf(RewardsRoute(code = null)), GemNavigationTab.SETTINGS)
-
-        assertEquals(SettingsRoute, navigator.currentTab.value)
     }
 
     @Test

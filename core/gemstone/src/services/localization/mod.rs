@@ -1,6 +1,5 @@
 use primitives::{AddressType, Chain, DelegationState, FeeUnitType, Resource, StakeProviderType, TransactionState};
 
-use crate::duration_formatter::GemDurationPart;
 use crate::formatted_number::GemFormattedNumber;
 use crate::services::price_alert::rules::GemPriceAlertLabel;
 use crate::services::security::GemLockPeriod;
@@ -27,9 +26,6 @@ pub enum GemLocalizedText {
     Number { number: GemFormattedNumber },
     None,
     SlippageAuto,
-    RewardsUnverified,
-    RewardsPending { countdown: Vec<GemDurationPart> },
-    RewardsPendingReady,
     ErrorOccurred,
     UnlimitedApprovalWarning,
     ExternallyOwnedSpenderWarning,
@@ -46,8 +42,6 @@ pub enum GemLocalizedText {
     PriceAlertsToggled { name: String, enabled: bool },
     AmountBalance { balance: GemFormattedNumber },
     ReservedFees { fee: GemFormattedNumber },
-    RewardsInviteDescription { points: GemFormattedNumber },
-    RewardsShareText { link: String },
     AppUpdateTitle,
     SwapAgain,
     AppUpdateDescription { version: String },
@@ -67,8 +61,6 @@ pub enum GemLocalizedText {
     SignInWith { chain: Chain },
     ReviewRequest,
     EnableDeveloper,
-    RewardsRedeemAsset { value: GemFormattedNumber },
-    RewardsConfirmRedeem { value: GemFormattedNumber, points: GemFormattedNumber },
     PriceAlertAddedPriceOver { value: GemFormattedNumber },
     PriceAlertAddedPriceUnder { value: GemFormattedNumber },
     PriceAlertAddedIncreasesBy { value: GemFormattedNumber },

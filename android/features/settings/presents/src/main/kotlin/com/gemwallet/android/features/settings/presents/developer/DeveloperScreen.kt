@@ -15,7 +15,7 @@ import com.gemwallet.android.ui.components.screen.Scene
 import com.gemwallet.android.ui.theme.Placeholder
 
 @Composable
-fun DeveloperScreen(onInAppNotifications: () -> Unit, onPayments: () -> Unit, onCancel: () -> Unit, viewModel: DeveloperViewModel = hiltViewModel()) {
+fun DeveloperScreen(onPayments: () -> Unit, onCancel: () -> Unit, viewModel: DeveloperViewModel = hiltViewModel()) {
     val clipboard = rememberClipboard()
     val deviceId by viewModel.deviceId.collectAsState()
     val notificationsAvailable = viewModel.notificationsAvailable
@@ -29,14 +29,6 @@ fun DeveloperScreen(onInAppNotifications: () -> Unit, onPayments: () -> Unit, on
                     title = "Payments",
                     onClick = onPayments,
                 )
-            }
-            if (notificationsAvailable) {
-                item {
-                    LinkItem(
-                        title = "In-App Notifications",
-                        onClick = onInAppNotifications,
-                    )
-                }
             }
             item {
                 PropertyItem("Clear Transactions", data = "") { viewModel.clearTransactions() }

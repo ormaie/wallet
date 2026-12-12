@@ -1787,16 +1787,6 @@ fun mockGemRecipientValidation(
     error = error,
 )
 
-fun mockGemRewardsResult(
-    walletId: String = mockWalletId().id,
-    state: uniffi.gemstone.GemLoadState = uniffi.gemstone.GemLoadState.NoData,
-    rewards: uniffi.gemstone.Rewards? = null,
-) = uniffi.gemstone.GemRewardsResult(
-    walletId = walletId,
-    state = state,
-    rewards = rewards,
-)
-
 fun mockGemRowText(
     text: uniffi.gemstone.GemLocalizedText = mockGemLocalizedText(),
     tone: uniffi.gemstone.GemValueTone = uniffi.gemstone.GemValueTone.PLAIN,

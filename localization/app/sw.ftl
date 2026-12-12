@@ -694,36 +694,7 @@ perpetual_modify_position = Rekebisha Nafasi
 perpetual_value = Thamani
 perpetual_volume = Kiasi
 
-# Rewards
 
-rewards_title = Zawadi
-rewards_share_text = Jiunge Gem Wallet kwa kutumia kiungo changu cha rufaa na upate zawadi: %@
-rewards_my_referral_code = Nambari yangu ya rufaa
-rewards_invite_friends_title = Alika Marafiki
-rewards_invite_friends_description = Pata %@ kwa kila rafiki anayejiunga.
-rewards_referral_code = Nambari ya Rufaa
-rewards_invited_by = Alialikwa Na
-rewards_points = Pointi
-rewards_referrals = Marejeleo
-rewards_earn_points_title = Pata Pointi
-rewards_get_rewards_title = Pata Zawadi
-rewards_activate_referral_code_description = Una nambari ya rufaa kutoka kwa rafiki?
-rewards_activate_referral_code_title = Komboa msimbo
-rewards_create_referral_code_title = Unda Jina la Mtumiaji
-rewards_create_referral_code_info = Hili litakuwa jina lako la utani la pochi ya sasa.
-rewards_username = Jina la mtumiaji
-rewards_ways_spend_title = Njia za Kutumia
-rewards_ways_spend_asset_title = Pata %@
-rewards_insufficient_points = Pointi zisizotosha
-rewards_confirm_redeem = Pata %@ kwa %@!
-rewards_pending_title = Bonasi Inasubiri
-rewards_pending_description = Inapatikana katika %@
-rewards_pending_description_ready = Bonasi yako iko tayari!
-rewards_nickname = Jina la utani
-rewards_unverified_title = Zawadi hazijaanza kutumika bado.
-rewards_unverified_description = Zawadi huamilishwa kiotomatiki unapotumia programu zaidi.
-rewards_state_empty_title = Zawadi zinahitaji mkoba wa sarafu nyingi
-rewards_state_empty_description = Unda au ingiza mkoba wa sarafu nyingi ili kualika marafiki na kupata pointi.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = Hivi karibuni
 recent_activity_state_empty_title = Habari zako za hivi majuzi zitaonekana hapa
 recent_activity_state_empty_description = Vipengee ambavyo umetumia hivi karibuni vitaonekana hapa
 
-# Notifications
-
-notifications_inapp_state_empty_title = Hakuna arifa bado
-notifications_inapp_state_empty_description = Utaona masasisho kuhusu arifa zako hapa
 
 # Earn
 

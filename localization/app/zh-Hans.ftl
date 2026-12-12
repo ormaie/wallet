@@ -694,36 +694,7 @@ perpetual_modify_position = 修改仓位
 perpetual_value = 价值
 perpetual_volume = 交易量
 
-# Rewards
 
-rewards_title = 积分
-rewards_share_text = 通过我的邀请链接加入 Gem Wallet，即可获得积分：%@
-rewards_my_referral_code = 我的邀请码
-rewards_invite_friends_title = 邀请好友
-rewards_invite_friends_description = 每邀请一位好友加入，即可赚取 %@。
-rewards_referral_code = 邀请码
-rewards_invited_by = 邀请者
-rewards_points = 积分
-rewards_referrals = 邀请人数
-rewards_earn_points_title = 赚取积分
-rewards_get_rewards_title = 兑换积分
-rewards_activate_referral_code_description = 有朋友的邀请码吗？
-rewards_activate_referral_code_title = 兑换邀请码
-rewards_create_referral_code_title = 创建用户名
-rewards_create_referral_code_info = 为当前钱包设置一个用户名。
-rewards_username = 用户名
-rewards_ways_spend_title = 积分兑换
-rewards_ways_spend_asset_title = 兑换 %@
-rewards_insufficient_points = 积分不足
-rewards_confirm_redeem = 兑换 %@ 需要 %@！
-rewards_pending_title = 积分待发放
-rewards_pending_description = 预计 %@ 可领取
-rewards_pending_description_ready = 积分已可领取！
-rewards_nickname = 昵称
-rewards_unverified_title = 积分尚未激活。
-rewards_unverified_description = 继续使用应用，积分功能会自动激活。
-rewards_state_empty_title = 积分需要多币种钱包
-rewards_state_empty_description = 创建或导入多币种钱包，即可邀请好友并赚取积分。
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = 近期
 recent_activity_state_empty_title = 最近的记录将显示在这里
 recent_activity_state_empty_description = 最近使用过的资产将显示在此处
 
-# Notifications
-
-notifications_inapp_state_empty_title = 暂无通知
-notifications_inapp_state_empty_description = 可以在这里查看通知更新。
 
 # Earn
 

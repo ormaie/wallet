@@ -694,36 +694,7 @@ perpetual_modify_position = Ubah Posisi
 perpetual_value = Nilai
 perpetual_volume = Volume
 
-# Rewards
 
-rewards_title = Hadiah
-rewards_share_text = Bergabunglah dengan Gem Wallet menggunakan tautan referensi saya dan dapatkan hadiah: %@
-rewards_my_referral_code = Kode referensi saya
-rewards_invite_friends_title = Undang Teman
-rewards_invite_friends_description = Dapatkan %@ untuk setiap teman yang bergabung.
-rewards_referral_code = Kode Referensi
-rewards_invited_by = Diundang Oleh
-rewards_points = Poin
-rewards_referrals = Rujukan
-rewards_earn_points_title = Dapatkan Poin
-rewards_get_rewards_title = Dapatkan Hadiah
-rewards_activate_referral_code_description = Punya kode referensi dari teman?
-rewards_activate_referral_code_title = Tukarkan kode
-rewards_create_referral_code_title = Buat Nama Pengguna
-rewards_create_referral_code_info = Ini akan menjadi nama panggilan pribadi Anda untuk dompet saat ini.
-rewards_username = Nama pengguna
-rewards_ways_spend_title = Cara untuk Berbelanja
-rewards_ways_spend_asset_title = Mendapatkan %@
-rewards_insufficient_points = Poin tidak mencukupi
-rewards_confirm_redeem = Mendapatkan %@ untuk %@!
-rewards_pending_title = Bonus Tertunda
-rewards_pending_description = Tersedia dalam %@
-rewards_pending_description_ready = Bonus Anda sudah siap!
-rewards_nickname = Nama panggilan
-rewards_unverified_title = Hadiah belum aktif.
-rewards_unverified_description = Hadiah akan aktif secara otomatis seiring Anda semakin sering menggunakan aplikasi.
-rewards_state_empty_title = Hadiah memerlukan dompet Multi-Koin
-rewards_state_empty_description = Buat atau impor dompet Multi-Koin untuk mengundang teman dan mendapatkan poin.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = Terbaru
 recent_activity_state_empty_title = Yang terbaru akan muncul di sini
 recent_activity_state_empty_description = Aset yang baru-baru ini Anda gunakan akan muncul di sini
 
-# Notifications
-
-notifications_inapp_state_empty_title = Belum ada notifikasi
-notifications_inapp_state_empty_description = Anda akan melihat pembaruan tentang notifikasi Anda di sini.
 
 # Earn
 

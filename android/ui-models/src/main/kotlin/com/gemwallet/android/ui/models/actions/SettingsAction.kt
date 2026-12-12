@@ -7,7 +7,6 @@ sealed interface SettingsAction {
     data object Preferences : SettingsAction
     data object Connections : SettingsAction
     data object Support : SettingsAction
-    data object Rewards : SettingsAction
     data object AboutUs : SettingsAction
     data object Developer : SettingsAction
 }

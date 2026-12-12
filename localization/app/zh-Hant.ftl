@@ -694,36 +694,7 @@ perpetual_modify_position = 修改倉位
 perpetual_value = 價值
 perpetual_volume = 成交量
 
-# Rewards
 
-rewards_title = 積分
-rewards_share_text = 透過我的邀請連結加入 Gem Wallet，即可獲得積分：%@
-rewards_my_referral_code = 我的邀請碼
-rewards_invite_friends_title = 邀請好友
-rewards_invite_friends_description = 每邀請一位好友加入，即可獲得 %@。
-rewards_referral_code = 邀請碼
-rewards_invited_by = 邀請者
-rewards_points = 積分
-rewards_referrals = 邀請人數
-rewards_earn_points_title = 賺取積分
-rewards_get_rewards_title = 兌換積分
-rewards_activate_referral_code_description = 有朋友的邀請碼嗎？
-rewards_activate_referral_code_title = 兌換邀請碼
-rewards_create_referral_code_title = 建立使用者名稱
-rewards_create_referral_code_info = 為目前的錢包設定使用者名稱。
-rewards_username = 使用者名稱
-rewards_ways_spend_title = 積分兌換
-rewards_ways_spend_asset_title = 兌換 %@
-rewards_insufficient_points = 積分不足
-rewards_confirm_redeem = 兌換 %@ 需要 %@！
-rewards_pending_title = 積分待發放
-rewards_pending_description = 預計 %@ 可領取
-rewards_pending_description_ready = 積分已可領取！
-rewards_nickname = 暱稱
-rewards_unverified_title = 積分功能尚未啟用。
-rewards_unverified_description = 繼續使用 App，積分功能會自動啟用。
-rewards_state_empty_title = 積分需要多幣種錢包
-rewards_state_empty_description = 建立或匯入多幣種錢包，即可邀請好友並賺取積分。
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = 近期
 recent_activity_state_empty_title = 最近的記錄將顯示在這裡
 recent_activity_state_empty_description = 最近使用過的資產將顯示在這裡
 
-# Notifications
-
-notifications_inapp_state_empty_title = 暫無通知
-notifications_inapp_state_empty_description = 可以在這裡查看通知更新。
 
 # Earn
 

@@ -51,13 +51,6 @@ internal enum class SystemNotificationChannel(
         priority = NotificationCompat.PRIORITY_DEFAULT,
         category = NotificationCompat.CATEGORY_STATUS,
     ),
-    Rewards(
-        id = "rewards",
-        nameRes = R.string.rewards_title,
-        importance = NotificationManager.IMPORTANCE_DEFAULT,
-        priority = NotificationCompat.PRIORITY_DEFAULT,
-        category = NotificationCompat.CATEGORY_PROMO,
-    ),
     Support(
         id = "support",
         nameRes = R.string.settings_support,
@@ -90,7 +83,6 @@ internal enum class SystemNotificationChannel(
             "transaction", "fiatTransaction", "swapAsset" -> Transactions
             "priceAlert" -> PriceAlerts
             "stake" -> Staking
-            "rewards" -> Rewards
             "support" -> Support
             else -> General
         }
@@ -246,7 +238,6 @@ private fun resolveBadgeKind(
 
         "swapAsset" -> NotificationBadgeKind.Swap
         "stake" -> NotificationBadgeKind.Reward
-        "rewards" -> NotificationBadgeKind.Reward
         "support" -> NotificationBadgeKind.Support
         "buyAsset" -> NotificationBadgeKind.Buy
         "fiatTransaction" -> if (title.contains("💰")) NotificationBadgeKind.Receive else NotificationBadgeKind.Buy
@@ -274,7 +265,6 @@ private fun badgeFromSignalText(rawTitle: String?, rawSubtitle: String?): Notifi
 private fun resolvePrimaryActionTitleRes(type: String?): Int? = when (type) {
     "transaction", "fiatTransaction", "priceAlert", "asset", "buyAsset", "swapAsset", "support" -> R.string.common_details
     "stake" -> R.string.transfer_claim_rewards_title
-    "rewards" -> R.string.rewards_title
     else -> null
 }
 

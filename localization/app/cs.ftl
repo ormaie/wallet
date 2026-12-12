@@ -694,36 +694,7 @@ perpetual_modify_position = Upravit pozici
 perpetual_value = Hodnota
 perpetual_volume = Objem
 
-# Rewards
 
-rewards_title = Odměny
-rewards_share_text = Připojte se ke Gem Wallet pomocí mého doporučovacího odkazu a získejte odměny: %@
-rewards_my_referral_code = Můj doporučovací kód
-rewards_invite_friends_title = Pozvat přátele
-rewards_invite_friends_description = Získejte %@ za každého přítele, který se připojí.
-rewards_referral_code = Doporučovací kód
-rewards_invited_by = Pozván od
-rewards_points = Body
-rewards_referrals = Doporučení
-rewards_earn_points_title = Získejte body
-rewards_get_rewards_title = Získejte odměny
-rewards_activate_referral_code_description = Máte doporučovací kód od přítele?
-rewards_activate_referral_code_title = Uplatnit kód
-rewards_create_referral_code_title = Vytvořit uživatelské jméno
-rewards_create_referral_code_info = Toto bude vaše osobní přezdívka pro aktuální peněženku.
-rewards_username = Uživatelské jméno
-rewards_ways_spend_title = Způsoby, jak utratit
-rewards_ways_spend_asset_title = Získat %@
-rewards_insufficient_points = Nedostatek bodů
-rewards_confirm_redeem = Získat %@ za %@!
-rewards_pending_title = Bonus čeká na vyřízení
-rewards_pending_description = K dispozici za %@
-rewards_pending_description_ready = Váš bonus je připraven!
-rewards_nickname = Přezdívka
-rewards_unverified_title = Odměny zatím nejsou aktivní.
-rewards_unverified_description = Odměny se aktivují automaticky, jakmile aplikaci používáte více.
-rewards_state_empty_title = Odměny vyžadují peněženku Multi-Coin
-rewards_state_empty_description = Vytvořte nebo importujte peněženku Multi-Coin, abyste mohli zvát přátele a získávat body.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = Nedávné
 recent_activity_state_empty_title = Zde se zobrazí vaše nedávné
 recent_activity_state_empty_description = Zde se zobrazí položky, které jste nedávno použili
 
-# Notifications
-
-notifications_inapp_state_empty_title = Zatím žádná oznámení
-notifications_inapp_state_empty_description = Zde se zobrazí aktuální informace o vašich oznámeních
 
 # Earn
 

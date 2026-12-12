@@ -18,7 +18,6 @@ import com.gemwallet.android.data.services.store.database.entities.DbDelegationB
 import com.gemwallet.android.data.services.store.database.entities.DbDelegationValidator
 import com.gemwallet.android.data.services.store.database.entities.DbFiatRate
 import com.gemwallet.android.data.services.store.database.entities.DbFiatTransaction
-import com.gemwallet.android.data.services.store.database.entities.DbInAppNotification
 import com.gemwallet.android.data.services.store.database.entities.DbNFTAsset
 import com.gemwallet.android.data.services.store.database.entities.DbNFTAssociation
 import com.gemwallet.android.data.services.store.database.entities.DbNFTCollection
@@ -33,7 +32,7 @@ import com.gemwallet.android.data.services.store.database.entities.DbTransaction
 import com.gemwallet.android.data.services.store.database.entities.DbWallet
 
 @Database(
-    version = 107,
+    version = 108,
     entities = [
         DbWallet::class,
         DbAccount::class,
@@ -61,7 +60,6 @@ import com.gemwallet.android.data.services.store.database.entities.DbWallet
         DbFiatRate::class,
         DbFiatTransaction::class,
         DbRecentActivity::class,
-        DbInAppNotification::class,
         DbSupportMessage::class,
     ],
 )
@@ -100,8 +98,6 @@ abstract class GemDatabase : RoomDatabase() {
     abstract fun assetListDao(): AssetListDao
 
     abstract fun fiatTransactionsDao(): FiatTransactionsDao
-
-    abstract fun inAppNotificationsDao(): InAppNotificationsDao
 
     abstract fun supportMessagesDao(): SupportMessagesDao
 }

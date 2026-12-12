@@ -694,36 +694,7 @@ perpetual_modify_position = स्थिति संशोधित करे�
 perpetual_value = मूल्य
 perpetual_volume = वॉल्यूम
 
-# Rewards
 
-rewards_title = पुरस्कार
-rewards_share_text = मेरे रेफरल लिंक से Gem Wallet से जुड़ें और पुरस्कार कमाएं: %@
-rewards_my_referral_code = मेरा रेफरल कोड
-rewards_invite_friends_title = मित्रों को आमंत्रित करें
-rewards_invite_friends_description = जुड़ने वाले हर दोस्त के लिए %@ कमाएं।
-rewards_referral_code = रेफरल कोड
-rewards_invited_by = द्वारा आमंत्रित
-rewards_points = अंक
-rewards_referrals = रेफरल
-rewards_earn_points_title = अंक अर्जित करें
-rewards_get_rewards_title = पुरस्कार पाना
-rewards_activate_referral_code_description = क्या आपके पास किसी मित्र का रेफरल कोड है?
-rewards_activate_referral_code_title = रीडीम कोड
-rewards_create_referral_code_title = उपयोगकर्ता नाम बनाएँ
-rewards_create_referral_code_info = यह आपके वर्तमान वॉलेट के लिए आपका व्यक्तिगत उपनाम होगा।
-rewards_username = उपयोगकर्ता नाम
-rewards_ways_spend_title = खर्च करने के तरीके
-rewards_ways_spend_asset_title = %@ पाएं
-rewards_insufficient_points = अपर्याप्त अंक
-rewards_confirm_redeem = %2$@ के बदले %1$@ पाएं!
-rewards_pending_title = बोनस लंबित है
-rewards_pending_description = %@ में उपलब्ध
-rewards_pending_description_ready = आपका बोनस तैयार है!
-rewards_nickname = उपनाम
-rewards_unverified_title = पुरस्कार अभी सक्रिय नहीं हैं।
-rewards_unverified_description = जैसे-जैसे आप ऐप का अधिक उपयोग करेंगे, पुरस्कार स्वचालित रूप से सक्रिय हो जाएंगे।
-rewards_state_empty_title = पुरस्कारों के लिए बहु-सिक्का वॉलेट ज़रूरी है
-rewards_state_empty_description = दोस्तों को आमंत्रित करने और अंक कमाने के लिए बहु-सिक्का वॉलेट बनाएं या इम्पोर्ट करें।
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = हाल ही
 recent_activity_state_empty_title = आपकी हाल की गतिविधियाँ यहाँ दिखाई देंगी
 recent_activity_state_empty_description = आपके द्वारा हाल ही में उपयोग की गई संपत्तियाँ यहाँ दिखाई देंगी
 
-# Notifications
-
-notifications_inapp_state_empty_title = अभी तक कोई सूचना नहीं मिली है
-notifications_inapp_state_empty_description = आपको अपनी सूचनाओं से संबंधित अपडेट यहां मिलेंगे।
 
 # Earn
 

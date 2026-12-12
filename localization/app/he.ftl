@@ -694,36 +694,7 @@ perpetual_modify_position = שינוי פוזיציה
 perpetual_value = ערך
 perpetual_volume = נפח
 
-# Rewards
 
-rewards_title = תגמולים
-rewards_share_text = הצטרפו ל-Gem Wallet דרך קישור ההפניה שלי וצברו תגמולים: %@
-rewards_my_referral_code = קוד ההפניה שלי
-rewards_invite_friends_title = הזמן חברים
-rewards_invite_friends_description = צברו %@ על כל חבר שמצטרף.
-rewards_referral_code = קוד הפניה
-rewards_invited_by = מוזמן על ידי
-rewards_points = נקודות
-rewards_referrals = הפניות
-rewards_earn_points_title = צברו נקודות
-rewards_get_rewards_title = קבלו תגמולים
-rewards_activate_referral_code_description = יש לך קוד הפניה מחבר?
-rewards_activate_referral_code_title = מימוש קוד
-rewards_create_referral_code_title = צור שם משתמש
-rewards_create_referral_code_info = זה יהיה הכינוי האישי שלך לארנק הנוכחי.
-rewards_username = שם משתמש
-rewards_ways_spend_title = דרכים לממש נקודות
-rewards_ways_spend_asset_title = קבל %@
-rewards_insufficient_points = נקודות לא מספיקות
-rewards_confirm_redeem = קבל %@ תמורת %@!
-rewards_pending_title = בונוס ממתין
-rewards_pending_description = זמין ב %@
-rewards_pending_description_ready = הבונוס שלך מוכן!
-rewards_nickname = כינוי
-rewards_unverified_title = הפרסים עדיין לא פעילים.
-rewards_unverified_description = הפרסים מופעלים אוטומטית ככל שתשתמשו יותר באפליקציה.
-rewards_state_empty_title = תגמולים דורשים ארנק רב מטבע
-rewards_state_empty_description = צרו או ייבאו ארנק רב מטבע כדי להזמין חברים ולצבור נקודות.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = אחרונים
 recent_activity_state_empty_title = האחרונים שלך יופיעו כאן
 recent_activity_state_empty_description = נכסים שבהם השתמשת לאחרונה יופיעו כאן
 
-# Notifications
-
-notifications_inapp_state_empty_title = אין עדיין התראות
-notifications_inapp_state_empty_description = כאן תראו עדכונים לגבי ההתראות שלכם
 
 # Earn
 

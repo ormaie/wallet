@@ -694,36 +694,7 @@ perpetual_modify_position = Pozisyonu Değiştir
 perpetual_value = Değer
 perpetual_volume = Hacim
 
-# Rewards
 
-rewards_title = Ödüller
-rewards_share_text = Referans linkimle Gem Wallet'a katılın ve ödüller kazanın: %@
-rewards_my_referral_code = Benim referans kodum
-rewards_invite_friends_title = Arkadaşlarınızı Davet Edin
-rewards_invite_friends_description = Katılan her arkadaşınız için %@ kazanın.
-rewards_referral_code = Referans Kodu
-rewards_invited_by = Davet Eden
-rewards_points = Puanlar
-rewards_referrals = Referanslar
-rewards_earn_points_title = Puan Kazanın
-rewards_get_rewards_title = Ödüller Kazanın
-rewards_activate_referral_code_description = Arkadaşınızdan aldığınız bir referans kodunuz var mı?
-rewards_activate_referral_code_title = Kodu kullan
-rewards_create_referral_code_title = Kullanıcı Adı Oluştur
-rewards_create_referral_code_info = Bu, mevcut cüzdanınız için kullanacağınız kişisel takma adınız olacak.
-rewards_username = Kullanıcı adı
-rewards_ways_spend_title = Harcama Yolları
-rewards_ways_spend_asset_title = %@ Alın
-rewards_insufficient_points = Yetersiz puan
-rewards_confirm_redeem = %2$@ karşılığında %1$@ alın!
-rewards_pending_title = Bonus Beklemede
-rewards_pending_description = %@ içinde kullanılabilir
-rewards_pending_description_ready = Bonusunuz hazır!
-rewards_nickname = Takma ad
-rewards_unverified_title = Ödüller henüz aktif değil.
-rewards_unverified_description = Uygulamayı daha çok kullandıkça ödüller otomatik olarak etkinleşir.
-rewards_state_empty_title = Ödüller için Çoklu Coin cüzdanı gerekir
-rewards_state_empty_description = Arkadaşlarınızı davet etmek ve puan kazanmak için bir Çoklu Coin cüzdanı oluşturun veya içe aktarın.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = Son Kullanılanlar
 recent_activity_state_empty_title = Son kullandıklarınız burada görünecek
 recent_activity_state_empty_description = Yakın zamanda kullandığınız varlıklar burada görünecek
 
-# Notifications
-
-notifications_inapp_state_empty_title = Henüz bildirim yok
-notifications_inapp_state_empty_description = Bildirimlerinizle ilgili güncellemeleri burada göreceksiniz.
 
 # Earn
 

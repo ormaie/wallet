@@ -68,7 +68,6 @@ class ShowSystemNotificationTest {
         assertEquals(context.getString(R.string.activity_title), channelsById[SystemNotificationChannel.Transactions.id]?.name)
         assertEquals(context.getString(R.string.settings_price_alerts_title), channelsById[SystemNotificationChannel.PriceAlerts.id]?.name)
         assertEquals(context.getString(R.string.wallet_stake), channelsById[SystemNotificationChannel.Staking.id]?.name)
-        assertEquals(context.getString(R.string.rewards_title), channelsById[SystemNotificationChannel.Rewards.id]?.name)
         assertEquals(context.getString(R.string.settings_support), channelsById[SystemNotificationChannel.Support.id]?.name)
         assertEquals(context.getString(R.string.settings_notifications_title), channelsById[SystemNotificationChannel.General.id]?.name)
         assertNull(channelsById["fiatTransaction"])

@@ -694,36 +694,7 @@ perpetual_modify_position = Gyara Matsayi
 perpetual_value = darajar
 perpetual_volume = Ƙarar girma
 
-# Rewards
 
-rewards_title = Lada
-rewards_share_text = Shiga Gem Wallet tare da hanyar haɗin yanar gizo na kuma sami lada: %@
-rewards_my_referral_code = Lambar gayyatata
-rewards_invite_friends_title = Gayyaci Abokai
-rewards_invite_friends_description = Sami %@ ga kowane aboki da ya shiga.
-rewards_referral_code = Lambar Gayyata
-rewards_invited_by = Gayyatar Ta
-rewards_points = Maki
-rewards_referrals = Shawarwari
-rewards_earn_points_title = Sami Maki
-rewards_get_rewards_title = Sami Lada
-rewards_activate_referral_code_description = Kuna da lambar gayyata daga aboki?
-rewards_activate_referral_code_title = Fanshe lambar
-rewards_create_referral_code_title = Ƙirƙiri Sunan mai amfani
-rewards_create_referral_code_info = Wannan zai zama sunan barkwancinka na sirri don walat ɗin da ke yanzu.
-rewards_username = Sunan mai amfani
-rewards_ways_spend_title = Hanyoyin Kashe Kuɗi
-rewards_ways_spend_asset_title = Samu %@
-rewards_insufficient_points = Rashin isassun maki
-rewards_confirm_redeem = Samu %@ don %@!
-rewards_pending_title = Karin Kudi Ana Jira
-rewards_pending_description = Akwai a cikin %@
-rewards_pending_description_ready = Karin kyautar ku a shirye take!
-rewards_nickname = Laƙabi
-rewards_unverified_title = Lada bai fara aiki ba tukuna.
-rewards_unverified_description = Lada yana kunna ta atomatik yayin da kake amfani da app ɗin sosai.
-rewards_state_empty_title = Lada yana buƙatar Wallet na Multi-Coin
-rewards_state_empty_description = Ƙirƙiri ko shigo da Wallet na Multi-Coin don gayyatar abokai da samun maki.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = Kwanan nan
 recent_activity_state_empty_title = Sabbin labaran ku za su bayyana a nan
 recent_activity_state_empty_description = Kadarorin da kuka yi amfani da su kwanan nan za su bayyana a nan
 
-# Notifications
-
-notifications_inapp_state_empty_title = Babu sanarwa tukuna
-notifications_inapp_state_empty_description = Za ku ga sabbin bayanai game da sanarwarku a nan
 
 # Earn
 

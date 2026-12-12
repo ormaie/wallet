@@ -5,7 +5,6 @@ pub mod fiat_config;
 pub mod image;
 pub mod node;
 pub mod public;
-pub mod rewards;
 pub mod search_config;
 pub mod social;
 pub mod stake;

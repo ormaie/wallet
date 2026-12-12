@@ -694,36 +694,7 @@ perpetual_modify_position = ポジションを変更
 perpetual_value = 価値
 perpetual_volume = 出来高
 
-# Rewards
 
-rewards_title = ポイント
-rewards_share_text = 私の紹介リンクから Gem Wallet に参加して、ポイントを獲得しましょう：%@
-rewards_my_referral_code = 私の紹介コード
-rewards_invite_friends_title = 友達を招待
-rewards_invite_friends_description = 友達が1人参加するごとに、%@ を獲得できます。
-rewards_referral_code = 紹介コード
-rewards_invited_by = 招待者
-rewards_points = ポイント
-rewards_referrals = 紹介人数
-rewards_earn_points_title = ポイントを獲得
-rewards_get_rewards_title = ポイントを交換
-rewards_activate_referral_code_description = 友達からの紹介コードをお持ちですか?
-rewards_activate_referral_code_title = 紹介コードを使う
-rewards_create_referral_code_title = ユーザー名を作成
-rewards_create_referral_code_info = これは現在のウォレットの個人的なニックネームになります。
-rewards_username = ユーザー名
-rewards_ways_spend_title = ポイントの使い道
-rewards_ways_spend_asset_title = %@ を獲得
-rewards_insufficient_points = ポイントが不足しています
-rewards_confirm_redeem = %@ を %@ で獲得しますか？
-rewards_pending_title = ポイント保留中
-rewards_pending_description = 受け取り可能時期：%@
-rewards_pending_description_ready = ポイントを受け取れるようになりました！
-rewards_nickname = ニックネーム
-rewards_unverified_title = ポイント機能はまだ利用できません。
-rewards_unverified_description = アプリを使い続けると、ポイント機能が自動的に有効になります。
-rewards_state_empty_title = ポイントにはマルチコインウォレットが必要です
-rewards_state_empty_description = マルチコインウォレットを作成またはインポートすると、友達を招待してポイントを獲得できます。
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = 最近
 recent_activity_state_empty_title = 最近のものがここに表示されます
 recent_activity_state_empty_description = 最近使用した資産がここに表示されます
 
-# Notifications
-
-notifications_inapp_state_empty_title = まだ通知はありません
-notifications_inapp_state_empty_description = 通知に関する最新情報はここで確認できます
 
 # Earn
 

@@ -694,36 +694,7 @@ perpetual_modify_position = Modifica posizione
 perpetual_value = Valore
 perpetual_volume = Volume
 
-# Rewards
 
-rewards_title = Ricompense
-rewards_share_text = Unisciti a Gem Wallet con il mio link di riferimento e guadagna premi: %@
-rewards_my_referral_code = Il mio codice di riferimento
-rewards_invite_friends_title = Invita amici
-rewards_invite_friends_description = Guadagna %@ per ogni amico che si iscrive.
-rewards_referral_code = Codice di riferimento
-rewards_invited_by = Invitato da
-rewards_points = Punti
-rewards_referrals = Riferimenti
-rewards_earn_points_title = Guadagna punti
-rewards_get_rewards_title = Ottieni ricompense
-rewards_activate_referral_code_description = Hai ricevuto un codice di riferimento da un amico?
-rewards_activate_referral_code_title = Riscatta il codice
-rewards_create_referral_code_title = Crea nome utente
-rewards_create_referral_code_info = Questo sarà il tuo soprannome personale per il portafoglio attuale.
-rewards_username = Nome utente
-rewards_ways_spend_title = Modi di spendere
-rewards_ways_spend_asset_title = Ottenere %@
-rewards_insufficient_points = Punti insufficienti
-rewards_confirm_redeem = Ottenere %@ per %@!
-rewards_pending_title = Bonus in sospeso
-rewards_pending_description = Disponibile in %@
-rewards_pending_description_ready = Il tuo bonus è pronto!
-rewards_nickname = Soprannome
-rewards_unverified_title = Premi non ancora attivi.
-rewards_unverified_description = I premi si attivano automaticamente man mano che utilizzi l'app.
-rewards_state_empty_title = Le ricompense richiedono un portafoglio Multi-Coin
-rewards_state_empty_description = Crea o importa un portafoglio Multi-Coin per invitare amici e guadagnare punti.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = Recenti
 recent_activity_state_empty_title = I tuoi recenti verranno visualizzati qui
 recent_activity_state_empty_description = Le risorse che hai utilizzato di recente verranno visualizzate qui
 
-# Notifications
-
-notifications_inapp_state_empty_title = Nessuna notifica ancora
-notifications_inapp_state_empty_description = Qui vedrai gli aggiornamenti sulle tue notifiche
 
 # Earn
 

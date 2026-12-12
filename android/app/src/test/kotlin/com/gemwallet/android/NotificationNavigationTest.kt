@@ -8,7 +8,6 @@ import com.gemwallet.android.testkit.mockTransaction
 import com.gemwallet.android.testkit.mockWalletId
 import com.gemwallet.android.ui.navigation.routes.AssetRoute
 import com.gemwallet.android.ui.navigation.routes.ChartRoute
-import com.gemwallet.android.ui.navigation.routes.RewardsRoute
 import com.gemwallet.android.ui.navigation.routes.SupportRoute
 import com.gemwallet.android.ui.navigation.routes.TransactionRoute
 import com.wallet.core.primitives.Chain
@@ -76,9 +75,8 @@ class NotificationNavigationTest {
     }
 
     @Test
-    fun `support and rewards need no asset at all`() = runBlocking {
+    fun `support needs no asset`() = runBlocking {
         assertEquals(PendingNavigation.Routes(listOf(SupportRoute), GemNavigationTab.SETTINGS), navigation(GemNavigationTarget.Support).prepareNavigation(type, data))
-        assertEquals(PendingNavigation.Routes(listOf(RewardsRoute(code = null)), GemNavigationTab.SETTINGS), navigation(GemNavigationTarget.Rewards(null)).prepareNavigation(type, data))
         verify(exactly = 0) { walletSessionService.setCurrentWalletId(any()) }
     }
 

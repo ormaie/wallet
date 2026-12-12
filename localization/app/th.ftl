@@ -694,36 +694,7 @@ perpetual_modify_position = ปรับเปลี่ยนตำแหน่�
 perpetual_value = ค่า
 perpetual_volume = ปริมาณ
 
-# Rewards
 
-rewards_title = รางวัล
-rewards_share_text = เข้าร่วม Gem Wallet ใช้ลิงก์แนะนำของฉันเพื่อรับรางวัล: %@
-rewards_my_referral_code = รหัสแนะนำของฉัน
-rewards_invite_friends_title = เชิญเพื่อนๆ
-rewards_invite_friends_description = รับ %@ สำหรับเพื่อนแต่ละคนที่เข้าร่วม
-rewards_referral_code = รหัสแนะนำ
-rewards_invited_by = ได้รับเชิญจาก
-rewards_points = คะแนน
-rewards_referrals = การแนะนำ
-rewards_earn_points_title = สะสมคะแนน
-rewards_get_rewards_title = รับรางวัล
-rewards_activate_referral_code_description = มีรหัสแนะนำจากเพื่อนไหม?
-rewards_activate_referral_code_title = รหัสแลกรับ
-rewards_create_referral_code_title = สร้างชื่อผู้ใช้
-rewards_create_referral_code_info = นี่จะเป็นชื่อเล่นส่วนตัวของคุณสำหรับกระเป๋าเงินดิจิทัลปัจจุบัน
-rewards_username = ชื่อผู้ใช้
-rewards_ways_spend_title = วิธีใช้จ่าย
-rewards_ways_spend_asset_title = รับ %@
-rewards_insufficient_points = คะแนนไม่เพียงพอ
-rewards_confirm_redeem = รับ %@ ด้วย %@!
-rewards_pending_title = โบนัสรออนุมัติ
-rewards_pending_description = ใช้ได้ใน %@
-rewards_pending_description_ready = โบนัสของคุณพร้อมแล้ว!
-rewards_nickname = ชื่อเล่น
-rewards_unverified_title = ระบบรางวัลยังไม่เปิดใช้งาน
-rewards_unverified_description = รางวัลจะเปิดใช้งานโดยอัตโนมัติเมื่อคุณใช้งานแอปมากขึ้น
-rewards_state_empty_title = รางวัลต้องใช้กระเป๋าเงินแบบหลายเหรียญ
-rewards_state_empty_description = สร้างหรือนำเข้ากระเป๋าเงินแบบหลายเหรียญเพื่อเชิญเพื่อนและรับคะแนน
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = ล่าสุด
 recent_activity_state_empty_title = ข้อมูลล่าสุดของคุณจะปรากฏที่นี่
 recent_activity_state_empty_description = เนื้อหาที่คุณใช้ล่าสุดจะปรากฏที่นี่
 
-# Notifications
-
-notifications_inapp_state_empty_title = ยังไม่มีการแจ้งเตือนใดๆ
-notifications_inapp_state_empty_description = คุณจะเห็นการอัปเดตเกี่ยวกับการแจ้งเตือนของคุณได้ที่นี่
 
 # Earn
 

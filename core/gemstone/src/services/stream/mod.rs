@@ -18,7 +18,6 @@ use crate::services::balance::GemBalanceService;
 use crate::services::device::GemDeviceService;
 use crate::services::fiat::GemFiatService;
 use crate::services::nft::GemNftService;
-use crate::services::notification::GemNotificationService;
 use crate::services::price::GemPriceService;
 use crate::services::price_alert::GemPriceAlertService;
 use crate::services::support::GemSupportService;
@@ -34,7 +33,6 @@ pub struct GemStreamService {
     transactions: Arc<GemTransactionsService>,
     nft: Arc<GemNftService>,
     fiat: Arc<GemFiatService>,
-    notifications: Arc<GemNotificationService>,
     support: Arc<GemSupportService>,
     subscriptions: Arc<GemStreamSubscriptionService>,
     session: Arc<GemWalletSessionService>,
@@ -53,7 +51,6 @@ impl GemStreamService {
         transactions: Arc<GemTransactionsService>,
         nft: Arc<GemNftService>,
         fiat: Arc<GemFiatService>,
-        notifications: Arc<GemNotificationService>,
         support: Arc<GemSupportService>,
         subscriptions: Arc<GemStreamSubscriptionService>,
         session: Arc<GemWalletSessionService>,
@@ -67,7 +64,6 @@ impl GemStreamService {
             transactions,
             nft,
             fiat,
-            notifications,
             support,
             subscriptions,
             session,
@@ -149,7 +145,6 @@ impl GemStreamService {
             StreamEvent::Perpetual(update) => Ok(GemStreamEvent::Perpetual { wallet_id: update.wallet_id }),
             StreamEvent::InAppNotification(update) => {
                 let wallet_id = update.wallet_id;
-                self.notifications.save_notifications(vec![update.notification]).await?;
                 Ok(GemStreamEvent::Notification { wallet_id })
             }
             StreamEvent::FiatTransaction(update) => Ok(GemStreamEvent::FiatTransaction { wallet_id: update.wallet_id }),

@@ -1561,20 +1561,6 @@ fun com.wallet.core.primitives.FiatTransactionData.toGem(): uniffi.gemstone.Fiat
     detailsUrl = detailsUrl,
 )
 
-fun uniffi.gemstone.InAppNotification.toPrimitives(): com.wallet.core.primitives.InAppNotification = com.wallet.core.primitives.InAppNotification(
-    walletId = com.wallet.core.primitives.WalletId(walletId),
-    readAt = readAt,
-    createdAt = createdAt,
-    item = item.toPrimitives(),
-)
-
-fun com.wallet.core.primitives.InAppNotification.toGem(): uniffi.gemstone.InAppNotification = uniffi.gemstone.InAppNotification(
-    walletId = walletId.toIdentifier(),
-    readAt = readAt,
-    createdAt = createdAt,
-    item = item.toGem(),
-)
-
 fun uniffi.gemstone.Latency.toPrimitives(): com.wallet.core.primitives.Latency = com.wallet.core.primitives.Latency(
     latencyType = latencyType.toPrimitives(),
     value = value,

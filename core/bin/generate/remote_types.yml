@@ -190,7 +190,6 @@ remote:
   - CoreListItemBadge
   - CoreListItemIcon
   - CoreListItem
-  - InAppNotification
   - SupportAgent
   - SupportMessageSender
   - SupportMessageStatus
@@ -322,7 +321,6 @@ mocks:
   - GemProviderRow
   - GemRecipient
   - GemRecipientValidation
-  - GemRewardsResult
   - GemRowText
   - GemSignMessagePreview
   - GemSocialLink
@@ -542,15 +540,6 @@ records:
       record: DbFiatTransaction
       flatten:
         transaction: ""
-  InAppNotification:
-    ios:
-      record: NotificationRecord
-      fields:
-        id: item.id
-    android:
-      record: DbInAppNotification
-      fields:
-        id: item.id
   NFTAsset:
     ios:
       record: NFTAssetRecord

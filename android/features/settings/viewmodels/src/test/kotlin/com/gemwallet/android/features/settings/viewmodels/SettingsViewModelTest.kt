@@ -133,14 +133,6 @@ class SettingsViewModelTest {
 
         assertEquals(listOf(SettingsAction.Wallets), viewModel.actions().first { it.isNotEmpty() })
 
-        every { settingsService.sections(any(), any()) } returns listOf(section(GemListRowTitle.WALLETS to GemRowAction.Wallets, GemListRowTitle.REWARDS to GemRowAction.Rewards))
-        wallets.value = listOf(mockWalletListItem())
-        advanceUntilIdle()
-
-        assertEquals(
-            listOf(SettingsAction.Wallets, SettingsAction.Rewards),
-            viewModel.actions().first { actions -> actions.contains(SettingsAction.Rewards) },
-        )
     }
 
     private fun SettingsViewModel.actions() = sections.map { sections -> sections.flatMap { it.rows }.mapNotNull { it.settingsAction() } }

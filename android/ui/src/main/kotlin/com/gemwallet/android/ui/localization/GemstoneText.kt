@@ -85,7 +85,6 @@ import uniffi.gemstone.GemPriceAlertPrompt
 import uniffi.gemstone.GemPrivateKeyScope
 import uniffi.gemstone.GemReceiveWarning
 import uniffi.gemstone.GemRecipientErrorDisplay
-import uniffi.gemstone.GemRewardsIntroItem
 import uniffi.gemstone.GemRowText
 import uniffi.gemstone.GemSecurityReminderItem
 import uniffi.gemstone.GemSecurityReminderKind
@@ -179,12 +178,6 @@ fun GemLocalizedText.string(context: Context): String = when (this) {
 
     GemLocalizedText.SlippageAuto -> context.getString(R.string.swap_slippage_auto)
 
-    GemLocalizedText.RewardsUnverified -> context.getString(R.string.rewards_unverified_description)
-
-    is GemLocalizedText.RewardsPending -> context.getString(R.string.rewards_pending_description, countdown.formatDuration())
-
-    GemLocalizedText.RewardsPendingReady -> context.getString(R.string.rewards_pending_description_ready)
-
     GemLocalizedText.ErrorOccurred -> context.getString(R.string.errors_error_occurred)
 
     GemLocalizedText.UnlimitedApprovalWarning -> context.getString(R.string.simulation_warning_unlimited_token_approval_description)
@@ -217,10 +210,6 @@ fun GemLocalizedText.string(context: Context): String = when (this) {
 
     is GemLocalizedText.ReservedFees -> context.getString(R.string.transfer_reserved_fees, fee.text())
 
-    is GemLocalizedText.RewardsInviteDescription -> context.getString(R.string.rewards_invite_friends_description, points.bold())
-
-    is GemLocalizedText.RewardsShareText -> context.getString(R.string.rewards_share_text, link)
-
     GemLocalizedText.AppUpdateTitle -> context.getString(R.string.update_app_title)
 
     GemLocalizedText.SwapAgain -> context.getString(R.string.transaction_swap_again)
@@ -250,10 +239,6 @@ fun GemLocalizedText.string(context: Context): String = when (this) {
     GemLocalizedText.SelectAsset -> context.getString(R.string.assets_select_asset)
 
     GemLocalizedText.NftUnverified -> context.getString(R.string.asset_verification_unverified)
-
-    is GemLocalizedText.RewardsRedeemAsset -> context.getString(R.string.rewards_ways_spend_asset_title, value.text())
-
-    is GemLocalizedText.RewardsConfirmRedeem -> context.getString(R.string.rewards_confirm_redeem, value.text(), points.text())
 
     is GemLocalizedText.PriceAlertAddedPriceOver -> context.getString(R.string.price_alerts_added_price_over, value.text())
 
@@ -851,11 +836,6 @@ fun GemListRowTitle.text(context: Context): String = when (this) {
     GemListRowTitle.PREFERENCES -> context.getString(R.string.settings_preferences_title)
     GemListRowTitle.WALLET_CONNECT -> context.getString(R.string.wallet_connect_title)
     GemListRowTitle.SUPPORT -> context.getString(R.string.settings_support)
-    GemListRowTitle.REWARDS -> context.getString(R.string.rewards_title)
-    GemListRowTitle.MY_REFERRAL_CODE -> context.getString(R.string.rewards_my_referral_code)
-    GemListRowTitle.REFERRALS -> context.getString(R.string.rewards_referrals)
-    GemListRowTitle.POINTS -> context.getString(R.string.rewards_points)
-    GemListRowTitle.INVITED_BY -> context.getString(R.string.rewards_invited_by)
     GemListRowTitle.ABOUT_US -> context.getString(R.string.settings_aboutus)
     GemListRowTitle.DEVELOPER -> context.getString(R.string.settings_developer)
     GemListRowTitle.AUTHENTICATION -> context.getString(R.string.settings_enable_passcode)
@@ -884,9 +864,7 @@ fun GemListRowTitle.text(context: Context): String = when (this) {
     GemListRowTitle.AVAILABLE_IN -> context.getString(R.string.stake_available_in)
     GemListRowTitle.DATE -> context.getString(R.string.transaction_date)
     GemListRowTitle.RESOURCE -> context.getString(R.string.stake_resource)
-    GemListRowTitle.REWARDS_UNVERIFIED -> context.getString(R.string.rewards_unverified_title)
     GemListRowTitle.UNVERIFIED -> context.getString(R.string.asset_verification_unverified)
-    GemListRowTitle.REWARDS_PENDING -> context.getString(R.string.rewards_pending_title)
     GemListRowTitle.WARNING -> context.getString(R.string.common_warning)
     GemListRowTitle.SUSPICIOUS_ADDRESS -> context.getString(R.string.common_suspicious_address)
     GemListRowTitle.UNLIMITED_APPROVAL -> context.getString(R.string.simulation_warning_unlimited_token_approval_title)
@@ -1075,13 +1053,6 @@ fun GemTransactionStateTone.infoDescriptionRes(): Int = when (this) {
 }
 
 @StringRes
-fun GemRewardsIntroItem.titleRes(): Int = when (this) {
-    GemRewardsIntroItem.INVITE_FRIENDS -> R.string.rewards_invite_friends_title
-    GemRewardsIntroItem.EARN_POINTS -> R.string.rewards_earn_points_title
-    GemRewardsIntroItem.GET_REWARDS -> R.string.rewards_get_rewards_title
-}
-
-@StringRes
 fun GemConnectionPermission.titleRes(): Int = when (this) {
     GemConnectionPermission.VIEW_BALANCE -> R.string.wallet_connect_permissions_view_balance
     GemConnectionPermission.APPROVAL_REQUESTS -> R.string.wallet_connect_permissions_approval_requests
@@ -1181,8 +1152,6 @@ fun GemEmptyStateText.text(context: Context, symbol: String): String = when (thi
     GemEmptyStateText.WALLET_CONNECT_DESCRIPTION -> context.getString(R.string.wallet_connect_state_empty_description)
     GemEmptyStateText.RECENTS_TITLE -> context.getString(R.string.recent_activity_state_empty_title)
     GemEmptyStateText.RECENTS_DESCRIPTION -> context.getString(R.string.recent_activity_state_empty_description)
-    GemEmptyStateText.NOTIFICATIONS_TITLE -> context.getString(R.string.notifications_inapp_state_empty_title)
-    GemEmptyStateText.NOTIFICATIONS_DESCRIPTION -> context.getString(R.string.notifications_inapp_state_empty_description)
     GemEmptyStateText.WATCH_WALLET_TITLE -> context.getString(R.string.wallet_watch_empty_state_title)
     GemEmptyStateText.WATCH_WALLET_DESCRIPTION -> context.getString(R.string.info_watch_wallet_description)
     GemEmptyStateText.NO_ASSETS_FOUND_TITLE -> context.getString(R.string.assets_no_assets_found)
@@ -1191,8 +1160,6 @@ fun GemEmptyStateText.text(context: Context, symbol: String): String = when (thi
     GemEmptyStateText.SEARCH_ACTIVITY_TITLE -> context.getString(R.string.activity_state_empty_search_title)
     GemEmptyStateText.SEARCH_ACTIVITY_DESCRIPTION -> context.getString(R.string.activity_state_empty_search_description)
     GemEmptyStateText.SEARCH_NETWORKS_TITLE -> context.getString(R.string.networks_state_empty_search_title)
-    GemEmptyStateText.REWARDS_TITLE -> context.getString(R.string.rewards_state_empty_title)
-    GemEmptyStateText.REWARDS_DESCRIPTION -> context.getString(R.string.rewards_state_empty_description)
     GemEmptyStateText.SUPPORT_TITLE -> context.getString(R.string.support_state_empty_title)
     GemEmptyStateText.SUPPORT_DESCRIPTION -> context.getString(R.string.support_state_empty_description)
     GemEmptyStateText.NO_RESULTS_FOUND_TITLE -> context.getString(R.string.common_no_results_found)

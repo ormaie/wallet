@@ -1246,64 +1246,7 @@ perpetual_value = Value
 # Used in perpetual trading and position screens for the volume label.
 perpetual_volume = Volume
 
-# Rewards
 
-# Used in rewards UI as a title.
-rewards_title = Rewards
-# Used in rewards UI for the share text label. Contains 1 string placeholder.
-rewards_share_text = Join Gem Wallet with my referral link and earn rewards: %@
-# Used in rewards UI for the my referral code label.
-rewards_my_referral_code = My referral code
-# Used in rewards UI for the invite friends title.
-rewards_invite_friends_title = Invite Friends
-# Rewards invite row. %@ is the points earned for each friend, shown with the gem, for example 100 💎.
-rewards_invite_friends_description = Earn %@ for each friend who joins.
-# Used in rewards UI for the referral code label.
-rewards_referral_code = Referral Code
-# Used in rewards UI for the invited by label.
-rewards_invited_by = Invited By
-# Used in rewards UI for the points label.
-rewards_points = Points
-# Used in rewards UI for the referrals label.
-rewards_referrals = Referrals
-# Used in rewards UI for the earn points title.
-rewards_earn_points_title = Earn Points
-# Used in rewards UI for the get rewards title.
-rewards_get_rewards_title = Get Rewards
-# Used in rewards UI for the activate referral code description.
-rewards_activate_referral_code_description = Have a referral code from a friend?
-# Used in rewards UI for the activate referral code title.
-rewards_activate_referral_code_title = Redeem code
-# Used in rewards UI for the create referral code title.
-rewards_create_referral_code_title = Create Username
-# Used in rewards UI for the create referral code info label.
-rewards_create_referral_code_info = This will be your personal nickname for the current wallet.
-# Used in rewards UI for the username label.
-rewards_username = Username
-# Used in rewards UI for the ways spend title.
-rewards_ways_spend_title = Ways to Spend
-# Used in rewards UI for the ways spend asset title. Contains 1 string placeholder.
-rewards_ways_spend_asset_title = Get %@
-# Used in rewards UI for the insufficient points label.
-rewards_insufficient_points = Insufficient points
-# Used in rewards UI for the confirm redeem label. Contains 2 string placeholders.
-rewards_confirm_redeem = Get %@ for %@!
-# Used in rewards UI for the pending title.
-rewards_pending_title = Bonus Pending
-# Used in rewards UI for the pending description. Contains 1 string placeholder.
-rewards_pending_description = Available in %@
-# Used in rewards UI for the pending description ready label.
-rewards_pending_description_ready = Your bonus is ready!
-# Used in rewards UI for the nickname label.
-rewards_nickname = Nickname
-# Used in rewards UI for the unverified title.
-rewards_unverified_title = Rewards not active yet.
-# Used in rewards UI for the unverified description.
-rewards_unverified_description = Rewards activate automatically as you use the app more.
-# Used in rewards UI as the empty-state title when no wallet can earn rewards.
-rewards_state_empty_title = Rewards need a Multi-Coin wallet
-# Used in rewards UI as the empty-state description when no wallet can earn rewards.
-rewards_state_empty_description = Create or import a Multi-Coin wallet to invite friends and earn points.
 
 # Recent Activity
 
@@ -1314,13 +1257,6 @@ recent_activity_state_empty_title = Your recents will appear here
 # Used in recent UI for the activity state empty description.
 recent_activity_state_empty_description = Assets you've recently used will appear here
 
-# Notifications
-
-# Used in in-app notification screens for the inapp state empty title.
-notifications_inapp_state_empty_title = No notifications yet
-# Used in in-app notification screens for the inapp state empty description.
-notifications_inapp_state_empty_description = You'll see updates about your notifications here
-# Used in in-app notification screens for the inapp rewards invite subtitle.
 
 # Earn
 

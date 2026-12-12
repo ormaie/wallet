@@ -1,4 +1,3 @@
-pub mod rules;
 #[cfg(test)]
 pub(crate) mod testkit;
 
@@ -24,7 +23,6 @@ pub enum GemNavigationTarget {
     Receive { asset: Asset, account: Account },
     Fiat { asset: Asset, account: Account, amount: Option<i32>, quote_type: FiatQuoteType },
     Swap { from: Asset, account: Account, to: Option<Asset> },
-    Rewards { code: Option<String> },
     Support,
     Transaction { asset: Asset, wallet_id: WalletId, transaction_id: TransactionId },
     Address { chain: Chain, address: String },
@@ -51,7 +49,7 @@ impl GemNavigationTarget {
     pub fn tab(&self) -> Option<GemNavigationTab> {
         match self {
             Self::Asset { .. } | Self::Chart { .. } | Self::Transaction { .. } => Some(GemNavigationTab::Wallet),
-            Self::Rewards { .. } | Self::Support => Some(GemNavigationTab::Settings),
+            Self::Support => Some(GemNavigationTab::Settings),
             Self::Receive { .. } | Self::Fiat { .. } | Self::Swap { .. } | Self::Address { .. } | Self::None => None,
         }
     }
@@ -75,7 +73,6 @@ impl GemNavigationService {
         match deeplink {
             Deeplink::Asset { asset_id } => self.open_asset_or_chart(asset_id).await,
             Deeplink::Perpetuals => Ok(GemNavigationTarget::None),
-            Deeplink::Rewards { code } => Ok(GemNavigationTarget::Rewards { code: rules::code(code) }),
             Deeplink::Receive { asset_id } => self.receive(asset_id).await,
             Deeplink::Buy { asset_id, amount } => self.fiat(asset_id, amount, FiatQuoteType::Buy).await,
             Deeplink::Sell { asset_id, amount } => self.fiat(asset_id, amount, FiatQuoteType::Sell).await,
@@ -135,7 +132,6 @@ impl GemNavigationService {
             GemPushNotification::FiatTransaction { wallet_id, asset_id } | GemPushNotification::Stake { wallet_id, asset_id } => self.open_wallet_asset(wallet_id, asset_id).await,
             GemPushNotification::Transaction { wallet_id, asset_id, transaction_id } => self.open_transaction(wallet_id, asset_id, transaction_id).await,
             GemPushNotification::Support => Ok(GemNavigationTarget::Support),
-            GemPushNotification::Rewards => Ok(GemNavigationTarget::Rewards { code: None }),
             GemPushNotification::Test => Ok(GemNavigationTarget::None),
         }
     }
@@ -235,7 +231,6 @@ mod tests {
         let asset = Asset::from_chain(primitives::Chain::Ethereum);
         assert_eq!(GemNavigationTarget::Chart { asset: asset.clone() }.tab(), Some(GemNavigationTab::Wallet));
         assert_eq!(GemNavigationTarget::Support.tab(), Some(GemNavigationTab::Settings));
-        assert_eq!(GemNavigationTarget::Rewards { code: None }.tab(), Some(GemNavigationTab::Settings));
         assert_eq!(
             GemNavigationTarget::Receive {
                 asset,

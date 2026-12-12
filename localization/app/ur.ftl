@@ -694,36 +694,7 @@ perpetual_modify_position = پوزیشن میں ترمیم کریں
 perpetual_value = قدر
 perpetual_volume = حجم
 
-# Rewards
 
-rewards_title = انعامات
-rewards_share_text = میرے ریفرل لنک کے ذریعے Gem Wallet میں شامل ہوں اور انعامات حاصل کریں: %@
-rewards_my_referral_code = میرا ریفرل کوڈ
-rewards_invite_friends_title = دوستوں کو مدعو کریں
-rewards_invite_friends_description = شامل ہونے والے ہر دوست پر %@ حاصل کریں۔
-rewards_referral_code = ریفرل کوڈ
-rewards_invited_by = کی طرف سے مدعو کیا گیا
-rewards_points = پوائنٹس
-rewards_referrals = حوالہ جات
-rewards_earn_points_title = پوائنٹس حاصل کریں
-rewards_get_rewards_title = انعامات حاصل کریں
-rewards_activate_referral_code_description = کسی دوست کا حوالہ کوڈ ہے؟
-rewards_activate_referral_code_title = کوڈ بھنائیں
-rewards_create_referral_code_title = صارف نام بنائیں
-rewards_create_referral_code_info = موجودہ بٹوے کے لیے یہ آپ کا ذاتی عرفی نام ہوگا۔
-rewards_username = صارف نام
-rewards_ways_spend_title = خرچ کرنے کے طریقے
-rewards_ways_spend_asset_title = %@ حاصل کریں
-rewards_insufficient_points = ناکافی پوائنٹس
-rewards_confirm_redeem = %2$@ کے بدلے %1$@ حاصل کریں!
-rewards_pending_title = بونس زیر التواء
-rewards_pending_description = %@ میں دستیاب
-rewards_pending_description_ready = آپ کا بونس تیار ہے!
-rewards_nickname = عرفی نام
-rewards_unverified_title = انعامات ابھی فعال نہیں ہیں۔
-rewards_unverified_description = جب آپ ایپ کو زیادہ استعمال کرتے ہیں تو انعامات خود بخود فعال ہوجاتے ہیں۔
-rewards_state_empty_title = انعامات کے لیے ملٹی کوائن والیٹ درکار ہے
-rewards_state_empty_description = دوستوں کو مدعو کرنے اور پوائنٹس حاصل کرنے کے لیے ملٹی کوائن والیٹ بنائیں یا امپورٹ کریں۔
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = حالیہ
 recent_activity_state_empty_title = آپ کی حالیہ چیزیں یہاں ظاہر ہوں گی
 recent_activity_state_empty_description = وہ اثاثے جو آپ نے حال ہی میں استعمال کیے ہیں وہ یہاں ظاہر ہوں گے۔
 
-# Notifications
-
-notifications_inapp_state_empty_title = ابھی تک کوئی اطلاع نہیں ہے
-notifications_inapp_state_empty_description = آپ یہاں اپنی اطلاعات کے بارے میں اپ ڈیٹس دیکھیں گے۔
 
 # Earn
 

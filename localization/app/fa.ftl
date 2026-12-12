@@ -694,36 +694,7 @@ perpetual_modify_position = تغییر موقعیت
 perpetual_value = ارزش
 perpetual_volume = حجم
 
-# Rewards
 
-rewards_title = پاداش‌ها
-rewards_share_text = با لینک معرفی من به Gem Wallet بپیوندید و پاداش کسب کنید: %@
-rewards_my_referral_code = کد معرف من
-rewards_invite_friends_title = دعوت از دوستان
-rewards_invite_friends_description = برای هر دوستی که عضو می‌شود %@ کسب کنید.
-rewards_referral_code = کد ارجاع
-rewards_invited_by = دعوت شده توسط
-rewards_points = امتیازها
-rewards_referrals = ارجاعات
-rewards_earn_points_title = امتیاز کسب کنید
-rewards_get_rewards_title = دریافت پاداش
-rewards_activate_referral_code_description = کد معرف از دوستتون دارید؟
-rewards_activate_referral_code_title = کد فعال‌سازی
-rewards_create_referral_code_title = ایجاد نام کاربری
-rewards_create_referral_code_info = این نام مستعار شخصی شما برای کیف پول فعلی خواهد بود.
-rewards_username = نام کاربری
-rewards_ways_spend_title = راه‌های خرج کردن
-rewards_ways_spend_asset_title = دریافت %@
-rewards_insufficient_points = امتیاز ناکافی
-rewards_confirm_redeem = دریافت %@ در ازای %@!
-rewards_pending_title = پاداش در انتظار
-rewards_pending_description = موجود در %@
-rewards_pending_description_ready = جایزه شما آماده است!
-rewards_nickname = نام مستعار
-rewards_unverified_title = هنوز بخش جوایز فعال نشده است.
-rewards_unverified_description = با استفاده بیشتر از برنامه، جوایز به طور خودکار فعال می‌شوند.
-rewards_state_empty_title = پاداش‌ها به کیف پول مولتی کوین نیاز دارند
-rewards_state_empty_description = برای دعوت از دوستان و کسب امتیاز، یک کیف پول مولتی کوین بسازید یا وارد کنید.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = تازه‌ها
 recent_activity_state_empty_title = موارد اخیر شما در اینجا ظاهر می شود
 recent_activity_state_empty_description = دارایی هایی که اخیراً استفاده کرده اید در اینجا ظاهر می شوند
 
-# Notifications
-
-notifications_inapp_state_empty_title = هنوز هیچ اعلانی وجود ندارد
-notifications_inapp_state_empty_description = به‌روزرسانی‌های مربوط به اعلان‌هایتان را اینجا خواهید دید
 
 # Earn
 

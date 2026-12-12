@@ -10,6 +10,5 @@ pub enum GemPushNotification {
     FiatTransaction { wallet_id: WalletId, asset_id: AssetId },
     Stake { wallet_id: WalletId, asset_id: AssetId },
     Support,
-    Rewards,
     Test,
 }

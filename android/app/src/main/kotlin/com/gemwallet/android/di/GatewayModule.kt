@@ -20,7 +20,6 @@ import uniffi.gemstone.AlienProvider
 import uniffi.gemstone.GemAppStartService
 import uniffi.gemstone.GemAppStartServiceInterface
 import uniffi.gemstone.GemAssetsService
-import uniffi.gemstone.GemAuthService
 import uniffi.gemstone.GemBalanceService
 import uniffi.gemstone.GemBannerService
 import uniffi.gemstone.GemChartService
@@ -46,8 +45,6 @@ import uniffi.gemstone.GemPreferencesService
 import uniffi.gemstone.GemPriceAlertService
 import uniffi.gemstone.GemPriceService
 import uniffi.gemstone.GemRecentActivityService
-import uniffi.gemstone.GemRewardsService
-import uniffi.gemstone.GemRewardsServiceInterface
 import uniffi.gemstone.GemScanService
 import uniffi.gemstone.GemSearchService
 import uniffi.gemstone.GemSearchStore
@@ -138,16 +135,6 @@ object GatewayModule {
     @Singleton
     fun provideGemSupportService(apiClient: GemstoneDeviceApiClient, store: GemSupportStore, fileStore: GemFileStore, alienProvider: AlienProvider, notificationsService: GemNotificationsService): GemSupportService =
         GemSupportService(apiClient, store, fileStore, alienProvider, notificationsService)
-
-    @Provides
-    @Singleton
-    fun provideGemRewardsService(
-        apiClient: GemstoneDeviceApiClient,
-        authService: GemAuthService,
-        balanceService: GemBalanceService,
-        walletSessionService: GemWalletSessionService,
-        configService: GemConfigService,
-    ): GemRewardsServiceInterface = GemRewardsService(apiClient, authService, balanceService, walletSessionService, configService)
 
     @Provides
     @Singleton

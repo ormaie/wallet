@@ -46,7 +46,6 @@ import uniffi.gemstone.GemGateway
 import uniffi.gemstone.GemNavigationService
 import uniffi.gemstone.GemNavigationServiceInterface
 import uniffi.gemstone.GemNftService
-import uniffi.gemstone.GemNotificationService
 import uniffi.gemstone.GemPortfolioStore
 import uniffi.gemstone.GemPreferencesService
 import uniffi.gemstone.GemPriceAlertService
@@ -98,7 +97,6 @@ object AssetsModule {
         transactionsService: GemTransactionsService,
         nftService: GemNftService,
         fiatService: GemFiatService,
-        notificationService: GemNotificationService,
         supportService: GemSupportService,
         subscriptions: GemStreamSubscriptionService,
         session: GemWalletSessionService,
@@ -111,7 +109,6 @@ object AssetsModule {
         transactionsService,
         nftService,
         fiatService,
-        notificationService,
         supportService,
         subscriptions,
         session,

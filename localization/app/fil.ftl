@@ -694,36 +694,7 @@ perpetual_modify_position = Baguhin ang Posisyon
 perpetual_value = Halaga
 perpetual_volume = Dami
 
-# Rewards
 
-rewards_title = Mga Gantimpala
-rewards_share_text = Sumali Gem Wallet gamit ang aking referral link at kumita ng mga gantimpala: %@
-rewards_my_referral_code = Ang aking referral code
-rewards_invite_friends_title = Mag-imbita ng mga Kaibigan
-rewards_invite_friends_description = Kumita ng %@ para sa bawat kaibigang sasali.
-rewards_referral_code = Kodigo ng Referral
-rewards_invited_by = Inimbitahan Ni
-rewards_points = Mga Puntos
-rewards_referrals = Mga Referral
-rewards_earn_points_title = Kumita ng mga Puntos
-rewards_get_rewards_title = Kumuha ng mga Gantimpala
-rewards_activate_referral_code_description = May referral code ka ba mula sa isang kaibigan?
-rewards_activate_referral_code_title = I-redeem ang code
-rewards_create_referral_code_title = Gumawa ng Username
-rewards_create_referral_code_info = Ito ang magiging personal mong palayaw para sa kasalukuyang wallet.
-rewards_username = Pangalan ng Gumagamit
-rewards_ways_spend_title = Mga Paraan ng Paggastos
-rewards_ways_spend_asset_title = Kunin %@
-rewards_insufficient_points = Hindi sapat na puntos
-rewards_confirm_redeem = Kunin %@ para sa %@!
-rewards_pending_title = Bonus na Nakabinbin
-rewards_pending_description = Makukuha sa %@
-rewards_pending_description_ready = Handa na ang iyong bonus!
-rewards_nickname = Palayaw
-rewards_unverified_title = Hindi pa aktibo ang mga gantimpala.
-rewards_unverified_description = Awtomatikong naa-activate ang mga reward habang mas madalas mong ginagamit ang app.
-rewards_state_empty_title = Kailangan ng Multi-Coin wallet para sa mga gantimpala
-rewards_state_empty_description = Gumawa o mag-import ng Multi-Coin wallet para makapag-imbita ng mga kaibigan at makakuha ng puntos.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = Mga Kamakailan
 recent_activity_state_empty_title = Lalabas dito ang iyong mga kamakailan
 recent_activity_state_empty_description = Lalabas dito ang mga asset na ginamit mo kamakailan
 
-# Notifications
-
-notifications_inapp_state_empty_title = Wala pang mga abiso
-notifications_inapp_state_empty_description = Makakakita ka ng mga update tungkol sa iyong mga notification dito
 
 # Earn
 

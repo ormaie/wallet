@@ -694,36 +694,7 @@ perpetual_modify_position = Ubahsuai Kedudukan
 perpetual_value = Nilai
 perpetual_volume = Volum
 
-# Rewards
 
-rewards_title = Ganjaran
-rewards_share_text = Sertai Gem Wallet dengan pautan rujukan saya dan dapatkan ganjaran: %@
-rewards_my_referral_code = Kod rujukan saya
-rewards_invite_friends_title = Jemput Rakan-rakan
-rewards_invite_friends_description = Dapatkan %@ untuk setiap rakan yang menyertai.
-rewards_referral_code = Kod Rujukan
-rewards_invited_by = Dijemput Oleh
-rewards_points = Mata
-rewards_referrals = Rujukan
-rewards_earn_points_title = Dapatkan Mata Ganjaran
-rewards_get_rewards_title = Dapatkan Ganjaran
-rewards_activate_referral_code_description = Ada kod rujukan daripada rakan?
-rewards_activate_referral_code_title = Tebus kod
-rewards_create_referral_code_title = Cipta Nama Pengguna
-rewards_create_referral_code_info = Ini akan menjadi nama panggilan peribadi anda untuk dompet semasa.
-rewards_username = Nama pengguna
-rewards_ways_spend_title = Cara-cara untuk Berbelanja
-rewards_ways_spend_asset_title = Dapatkan %@
-rewards_insufficient_points = Mata tidak mencukupi
-rewards_confirm_redeem = Dapatkan %@ untuk %@!
-rewards_pending_title = Bonus Tertunda
-rewards_pending_description = Tersedia dalam %@
-rewards_pending_description_ready = Bonus anda sudah siap!
-rewards_nickname = Nama panggilan
-rewards_unverified_title = Ganjaran belum aktif lagi.
-rewards_unverified_description = Ganjaran diaktifkan secara automatik apabila anda menggunakan aplikasi dengan lebih kerap.
-rewards_state_empty_title = Ganjaran memerlukan dompet Berbilang Koin
-rewards_state_empty_description = Buat atau import dompet Berbilang Koin untuk menjemput rakan dan memperoleh mata.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = Terkini
 recent_activity_state_empty_title = Tempahan anda akan dipaparkan di sini
 recent_activity_state_empty_description = Aset yang anda gunakan baru-baru ini akan dipaparkan di sini
 
-# Notifications
-
-notifications_inapp_state_empty_title = Tiada pemberitahuan lagi
-notifications_inapp_state_empty_description = Anda akan melihat kemas kini tentang pemberitahuan anda di sini
 
 # Earn
 

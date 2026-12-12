@@ -694,36 +694,7 @@ perpetual_modify_position = Positie wijzigen
 perpetual_value = Waarde
 perpetual_volume = Volume
 
-# Rewards
 
-rewards_title = Beloningen
-rewards_share_text = Doe mee met Gem Wallet via mijn verwijzingslink en verdien beloningen: %@
-rewards_my_referral_code = Mijn verwijzingscode
-rewards_invite_friends_title = Nodig vrienden uit
-rewards_invite_friends_description = Verdien %@ voor elke vriend die meedoet.
-rewards_referral_code = Verwijzingscode
-rewards_invited_by = Uitgenodigd door
-rewards_points = Punten
-rewards_referrals = Verwijzingen
-rewards_earn_points_title = Verdien punten
-rewards_get_rewards_title = Ontvang beloningen
-rewards_activate_referral_code_description = Heb je een verwijzingscode van een vriend?
-rewards_activate_referral_code_title = Code inwisselen
-rewards_create_referral_code_title = Gebruikersnaam aanmaken
-rewards_create_referral_code_info = Dit wordt je persoonlijke bijnaam voor de huidige portemonnee.
-rewards_username = Gebruikersnaam
-rewards_ways_spend_title = Manieren om je geld uit te geven
-rewards_ways_spend_asset_title = %@ ontvangen
-rewards_insufficient_points = Onvoldoende punten
-rewards_confirm_redeem = %@ ontvangen voor %@!
-rewards_pending_title = Bonus in afwachting
-rewards_pending_description = Beschikbaar in %@
-rewards_pending_description_ready = Je bonus staat klaar!
-rewards_nickname = Bijnaam
-rewards_unverified_title = Beloningen nog niet actief.
-rewards_unverified_description = Je beloningen worden automatisch geactiveerd naarmate je de app meer gebruikt.
-rewards_state_empty_title = Voor beloningen is een multi-coin portemonnee nodig
-rewards_state_empty_description = Maak of importeer een multi-coin portemonnee om vrienden uit te nodigen en punten te verdienen.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = Recente
 recent_activity_state_empty_title = Je recente berichten verschijnen hier
 recent_activity_state_empty_description = Activa die u onlangs heeft gebruikt, worden hier weergegeven
 
-# Notifications
-
-notifications_inapp_state_empty_title = Nog geen meldingen
-notifications_inapp_state_empty_description = Je ziet hier updates over je meldingen.
 
 # Earn
 

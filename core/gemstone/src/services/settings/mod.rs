@@ -9,7 +9,6 @@ use primitives::{Release, WalletListItem};
 use crate::models::list::GemGroup;
 use crate::services::localization::GemLocalizedText;
 use crate::services::preferences::GemPreferencesService;
-use crate::services::wallet_session;
 
 pub use rules::{GemAboutViewState, GemPickerOption, GemSecurityInput};
 
@@ -38,7 +37,7 @@ impl GemSettingsService {
     }
 
     pub fn sections(&self, wallets: Vec<WalletListItem>, notifications_available: bool) -> Vec<GemGroup> {
-        rules::sections(wallets.len(), notifications_available, wallet_session::rules::shows_rewards(&wallets), self.preferences.is_developer_enabled())
+        rules::sections(wallets.len(), notifications_available, self.preferences.is_developer_enabled())
     }
 }
 

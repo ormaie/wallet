@@ -759,7 +759,7 @@ This is as far as a view model should move into Core, and the limits are the poi
 
 Core has no observation primitive and no lifecycle, which is why the reactive half stays in the app. The view model owns the task, the debounce, the cancellation and the navigation; the session owns the answers.
 
-**Async outcomes identify the request that produced them.** Core validates whether the request still applies before changing domain state, including failures. Native cancellation saves work but does not establish freshness. Reuse the owning request/input type; introduce a generation only if overlapping identical inputs require it. [Fiat result acceptance](../core/gemstone/src/services/fiat/session.rs) and [swap result acceptance](../core/gemstone/src/services/swap/session.rs) are the existing examples. The shape a service-backed load takes: the service returns a result carrying the request it answers, [`GemLoadState`](#a-screens-load-state-is-one-core-state-and-a-failed-refresh-keeps-what-is-shown) and the value it loaded — [`GemPortfolioResult`](../core/gemstone/src/services/portfolio/session.rs), [`GemRewardsResult`](../core/gemstone/src/services/rewards/model.rs) — and the session folds it with `on_result`, which drops an answer for a selection the screen has moved past and hands the rest to `GemLoad::data`. A per-screen `Loaded | Failed` enum beside that state is a second answer to a question `GemLoadState` already answers. The view model is then two lines and holds no cancellation flag of its own:
+**Async outcomes identify the request that produced them.** Core validates whether the request still applies before changing domain state, including failures. Native cancellation saves work but does not establish freshness. Reuse the owning request/input type; introduce a generation only if overlapping identical inputs require it. [Fiat result acceptance](../core/gemstone/src/services/fiat/session.rs) and [swap result acceptance](../core/gemstone/src/services/swap/session.rs) are the existing examples. The shape a service-backed load takes: the service returns a result carrying the request it answers, [`GemLoadState`](#a-screens-load-state-is-one-core-state-and-a-failed-refresh-keeps-what-is-shown) and the value it loaded — [`GemPortfolioResult`](../core/gemstone/src/services/portfolio/session.rs) — and the session folds it with `on_result`, which drops an answer for a selection the screen has moved past and hands the rest to `GemLoad::data`. A per-screen `Loaded | Failed` enum beside that state is a second answer to a question `GemLoadState` already answers. The view model is then two lines and holds no cancellation flag of its own:
 
 ```swift
 func refresh() async {
@@ -944,7 +944,7 @@ A row or view state carries `GemFormattedNumber`, never a bare `f64`. The adapti
 
 **Exact quantities retain exact transport.** `GemFormattedNumber` uses `f64`; it is suitable for approximate display quantities, not full-precision balances, approval limits or transaction-critical atomic amounts. Those remain `GemBigInt`/`GemBigUint` with decimals and the existing display policy, as R86 records. Do not introduce precision loss just to reuse a shared row. Counts, indices, timestamps and timeout inputs need a display wrapper only when they are actually rendered.
 
-Currency symbols and placement come from the platform's locale renderer. Shared templates such as `GemAssetRate::text` take locale-rendered pieces and labels. Storage/input values (`GemPriceUpdate`, `GemAssetDetailsInput.price`) do not need display wrappers; existing finished text is not precedent for locale-sensitive quantities. Fiat suggestions and rewards counts already cross as `GemFormattedNumber`.
+Currency symbols and placement come from the platform's locale renderer. Shared templates such as `GemAssetRate::text` take locale-rendered pieces and labels. Storage/input values (`GemPriceUpdate`, `GemAssetDetailsInput.price`) do not need display wrappers; existing finished text is not precedent for locale-sensitive quantities. Fiat suggestions already cross as `GemFormattedNumber`.
 
 ### An app row model stores the row and nothing else
 
@@ -1959,14 +1959,12 @@ The table locates the existing owners and consumers; it is not proof that a scre
 | `GemFiatQuoteService` | `GemFiatSession` | `FiatSceneViewModel` | `FiatViewModel` |
 | `GemContactEditorService` | — | `ContactEditorSceneViewModel` (+ `nameService`) | `ContactEditorViewModel` (+ `GemNameServiceInterface`) |
 | `GemNftService` | — | `CollectionsSceneViewModel` | `CollectionsViewModel` (+ `NFTQuery`) |
-| `GemNotificationService` | — | `InAppNotificationsSceneViewModel` | `InAppNotificationsViewModel` |
 | `GemNotificationsService` | — | `NotificationsSceneViewModel`, `SupportChatSceneViewModel`, `RootSceneViewModel` | `DevicePushSettings` behind `GetPushEnabled`, `SwitchPushEnabled`, `EnablePushForSupport`, `EnablePushForNewWallet` and `SetPushToken` (keeps the push-enabled state in memory for the Settings switch and `FCM`, asks for a new wallet outside the create and import view models and stores the FCM token); `RequestPushToken` is the FCM or stub flavor port |
 | `GemPortfolioService` | — | `PortfolioSceneViewModel` | `PortfolioViewModel` |
 | `GemPriceAlertService` | — | `PriceAlertsSceneViewModel`, `AssetPriceAlertsSceneViewModel`, `SetPriceAlertSceneViewModel` | `PriceAlertsViewModel`, `AssetPriceAlertsViewModel`, `SetPriceAlertViewModel` |
 | `GemReceiveService` | `GemReceiveSession` (the network list stays anchored to the asset the screen opened on) | `ReceiveSceneViewModel` | `ReceiveViewModel` |
 | `GemRecentActivityService` | — | `RecentsSceneViewModel`, and `RecentAssetsViewModel` vended by `SelectAssetSceneViewModel` | `RecentsViewModel` (+ `RecentActivityQuery`) |
 | `GemRecipientService` | — | `RecipientSceneViewModel` (+ `nameService`) | `RecipientViewModel` (+ `GemNameServiceInterface`) |
-| `GemRewardsService` | — | `RewardsSceneViewModel`, `RewardsCodeViewModel` | `RewardsViewModel` |
 | `GemServiceStatus` | — | `ServiceStatusSceneViewModel` | `ServiceStatusViewModel` |
 | `GemSettingsService` | — | `SettingsSceneViewModel`, `PreferencesSceneViewModel`, `SecuritySceneViewModel` | `SettingsViewModel`, `PreferencesViewModel`, `SecurityViewModel` |
 | `GemSignMessageService` | — | `SignMessageSceneViewModel` | `SignMessageViewModel`, `AuthRequestViewModel` |
@@ -1986,7 +1984,7 @@ These primarily serve Core composition or native lifecycle integration. Reuse th
 
 | Core service | Held by |
 | --- | --- |
-| `GemBalanceService` | composed by `app_start`, `asset_discovery`, `assets`, `confirm`, `fiat`, `navigation`, `payment`, `receive`, `rewards`, `search`, `stream`, `swap`, `transaction_state`, `transactions`, `wallet_home`; the only writer of balance rows |
+| `GemBalanceService` | composed by `app_start`, `asset_discovery`, `assets`, `confirm`, `fiat`, `navigation`, `payment`, `receive`, `search`, `stream`, `swap`, `transaction_state`, `transactions`, `wallet_home`; the only writer of balance rows |
 | `GemAssetsService` | composed by `app_start`, `assets`, `balance`, `confirm`, `fiat`, `receive`, `search`, `swap`, `transactions`, `wallet_connect` |
 | `GemExplorerService` | composed by `address_details`, `assets`, `chart`, `confirm`, `nft`, `node`, `stake`, `transactions`, `wallet`, `wallet_connect` |
 | `GemPriceService` | composed by `assets`, `chart`, `confirm`, `currency`, `portfolio`, `search`, `stream` |
@@ -1999,7 +1997,6 @@ These primarily serve Core composition or native lifecycle integration. Reuse th
 | `GemAssetDiscoveryService` | composed by `wallet_home` |
 | `GemAvatarService` | composed by `nft` and `wallet` |
 | `GemBannerService` | composed by `app_start`, `assets` and `wallet_home` |
-| `GemAuthService` | composed by `rewards` |
 | `GemConfigService` | composed by `app_start` and `app_update` |
 | `GemWalletConfigurationService` | composed by `app_start` |
 | `GemDeviceKeyService` | composed by `auth` and the device signer |

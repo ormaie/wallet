@@ -694,36 +694,7 @@ perpetual_modify_position = 포지션 수정
 perpetual_value = 값
 perpetual_volume = 거래량
 
-# Rewards
 
-rewards_title = 보상
-rewards_share_text = 제 추천 링크로 Gem Wallet에 가입하고 보상을 받으세요: %@
-rewards_my_referral_code = 내 추천 코드
-rewards_invite_friends_title = 친구 초대하기
-rewards_invite_friends_description = 친구가 가입할 때마다 %@ 받으세요.
-rewards_referral_code = 추천 코드
-rewards_invited_by = 초대자
-rewards_points = 포인트
-rewards_referrals = 추천
-rewards_earn_points_title = 포인트를 적립하세요
-rewards_get_rewards_title = 보상을 받으세요
-rewards_activate_referral_code_description = 친구에게 받은 추천 코드가 있으신가요?
-rewards_activate_referral_code_title = 코드 사용
-rewards_create_referral_code_title = 사용자 이름 생성
-rewards_create_referral_code_info = 이것은 현재 지갑에 사용할 개인 별명입니다.
-rewards_username = 사용자 이름
-rewards_ways_spend_title = 포인트 사용처
-rewards_ways_spend_asset_title = %@ 받기
-rewards_insufficient_points = 포인트가 부족합니다
-rewards_confirm_redeem = %2$@에 %1$@ 받기!
-rewards_pending_title = 보너스 지급 예정
-rewards_pending_description = %@ 후 이용 가능
-rewards_pending_description_ready = 보너스가 지급되었습니다!
-rewards_nickname = 별명
-rewards_unverified_title = 보상 프로그램이 아직 활성화되지 않았습니다.
-rewards_unverified_description = 앱을 더 많이 사용할수록 보상이 자동으로 활성화됩니다.
-rewards_state_empty_title = 보상을 받으려면 멀티코인 지갑이 필요합니다
-rewards_state_empty_description = 멀티코인 지갑을 만들거나 가져와서 친구를 초대하고 포인트를 받으세요.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = 최근
 recent_activity_state_empty_title = 최근 항목이 여기에 표시됩니다.
 recent_activity_state_empty_description = 최근에 사용한 자산이 여기에 표시됩니다.
 
-# Notifications
-
-notifications_inapp_state_empty_title = 아직 알림이 없습니다.
-notifications_inapp_state_empty_description = 알림 관련 업데이트는 여기에서 확인하실 수 있습니다.
 
 # Earn
 

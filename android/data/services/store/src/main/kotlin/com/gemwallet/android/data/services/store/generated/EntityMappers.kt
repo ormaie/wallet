@@ -105,21 +105,6 @@ fun com.wallet.core.primitives.FiatTransactionData.toRecord(walletId: String): D
     detailsUrl = detailsUrl,
 )
 
-fun com.wallet.core.primitives.InAppNotification.toRecord(): DbInAppNotification = DbInAppNotification(
-    id = item.id,
-    walletId = walletId,
-    readAt = readAt,
-    createdAt = createdAt,
-    item = item,
-)
-
-fun DbInAppNotification.toInAppNotification(): com.wallet.core.primitives.InAppNotification = com.wallet.core.primitives.InAppNotification(
-    walletId = walletId,
-    readAt = readAt,
-    createdAt = createdAt,
-    item = item,
-)
-
 fun com.wallet.core.primitives.NFTAsset.toRecord(): DbNFTAsset = DbNFTAsset(
     id = id,
     collectionId = collectionId,

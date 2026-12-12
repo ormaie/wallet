@@ -694,36 +694,7 @@ perpetual_modify_position = Modificare poziție
 perpetual_value = Valoare
 perpetual_volume = Volum
 
-# Rewards
 
-rewards_title = Recompense
-rewards_share_text = Alătură-te Gem Wallet cu linkul meu de recomandare și câștigă recompense: %@
-rewards_my_referral_code = Codul meu de recomandare
-rewards_invite_friends_title = Invită prieteni
-rewards_invite_friends_description = Câștigă %@ pentru fiecare prieten care se alătură.
-rewards_referral_code = Cod de recomandare
-rewards_invited_by = Invitat de
-rewards_points = Puncte
-rewards_referrals = Recomandări
-rewards_earn_points_title = Câștigă puncte
-rewards_get_rewards_title = Obțineți recompense
-rewards_activate_referral_code_description = Ai un cod de recomandare de la un prieten?
-rewards_activate_referral_code_title = Valorificați codul
-rewards_create_referral_code_title = Creați un nume de utilizator
-rewards_create_referral_code_info = Aceasta va fi porecla ta personală pentru portofelul curent.
-rewards_username = Nume de utilizator
-rewards_ways_spend_title = Modalități de a cheltui
-rewards_ways_spend_asset_title = Obţine %@
-rewards_insufficient_points = Puncte insuficiente
-rewards_confirm_redeem = Obţine %@ pentru %@!
-rewards_pending_title = Bonus în așteptare
-rewards_pending_description = Disponibil în %@
-rewards_pending_description_ready = Bonusul tău este gata!
-rewards_nickname = Poreclă
-rewards_unverified_title = Recompensele nu sunt încă active.
-rewards_unverified_description = Recompensele se activează automat pe măsură ce utilizați aplicația mai mult.
-rewards_state_empty_title = Recompensele necesită un portofel multi-monede
-rewards_state_empty_description = Creați sau importați un portofel multi-monede pentru a invita prieteni și a câștiga puncte.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = Recente
 recent_activity_state_empty_title = Recentele dvs. vor apărea aici
 recent_activity_state_empty_description = Elementele pe care le-ați folosit recent vor apărea aici
 
-# Notifications
-
-notifications_inapp_state_empty_title = Nicio notificare încă
-notifications_inapp_state_empty_description = Vei vedea actualizări despre notificările tale aici
 
 # Earn
 

@@ -7,21 +7,17 @@ use crate::{GEM_HOST, GEM_URL_SCHEME, HTTPS_URL_SCHEME};
 const PATH_TOKENS: &str = "tokens";
 const PATH_ADDRESS: &str = "address";
 const PATH_PERPETUALS: &str = "perpetuals";
-const PATH_REWARDS: &str = "rewards";
-const PATH_JOIN: &str = "join";
 const ACTION_RECEIVE: &str = "receive";
 const ACTION_BUY: &str = "buy";
 const ACTION_SELL: &str = "sell";
 const ACTION_SWAP: &str = "swap";
 
-const QUERY_CODE: &str = "code";
 const QUERY_AMOUNT: &str = "amount";
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Deeplink {
     Asset { asset_id: AssetId },
     Perpetuals,
-    Rewards { code: Option<String> },
     Receive { asset_id: AssetId },
     Buy { asset_id: AssetId, amount: Option<i32> },
     Sell { asset_id: AssetId, amount: Option<i32> },
@@ -51,9 +47,6 @@ impl Deeplink {
             PATH_TOKENS => Self::from_asset_segments(url, params)?,
             PATH_ADDRESS => Self::from_address_segments(params)?,
             PATH_PERPETUALS => Deeplink::Perpetuals,
-            PATH_REWARDS | PATH_JOIN => Deeplink::Rewards {
-                code: params.first().cloned().or_else(|| query_value(url, QUERY_CODE)),
-            },
             _ => return None,
         };
         Some(deeplink)
@@ -93,7 +86,6 @@ impl Deeplink {
         match self {
             Deeplink::Asset { asset_id } => asset_path(asset_id, None, None),
             Deeplink::Perpetuals => format!("/{PATH_PERPETUALS}"),
-            Deeplink::Rewards { code } => path_with_query(PATH_REWARDS, QUERY_CODE, code.clone()),
             Deeplink::Receive { asset_id } => asset_path(asset_id, Some(ACTION_RECEIVE), None),
             Deeplink::Buy { asset_id, amount } => asset_path(asset_id, Some(ACTION_BUY), *amount),
             Deeplink::Sell { asset_id, amount } => asset_path(asset_id, Some(ACTION_SELL), *amount),
@@ -128,13 +120,6 @@ fn asset_path(asset_id: &AssetId, action: Option<&str>, amount: Option<i32>) -> 
     match amount {
         Some(amount) => format!("{path}?{QUERY_AMOUNT}={amount}"),
         None => path,
-    }
-}
-
-fn path_with_query(component: &str, query_key: &str, query_value: Option<String>) -> String {
-    match query_value {
-        Some(value) => format!("/{component}?{query_key}={value}"),
-        None => format!("/{component}"),
     }
 }
 
@@ -178,8 +163,6 @@ mod tests {
             "https://gemwallet.com/tokens/ethereum/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
         );
         assert_eq!(Deeplink::Perpetuals.to_url(), "https://gemwallet.com/perpetuals");
-        assert_eq!(Deeplink::Rewards { code: None }.to_url(), "https://gemwallet.com/rewards");
-        assert_eq!(Deeplink::Rewards { code: Some("gemcoder".to_string()) }.to_url(), "https://gemwallet.com/rewards?code=gemcoder");
         assert_eq!(
             Deeplink::Receive {
                 asset_id: AssetId::from_chain(Chain::Bitcoin),
@@ -214,7 +197,6 @@ mod tests {
 
     #[test]
     fn test_to_gem_url() {
-        assert_eq!(Deeplink::Rewards { code: None }.to_gem_url(), "gem://rewards");
         assert_eq!(Deeplink::Perpetuals.to_gem_url(), "gem://perpetuals");
         assert_eq!(
             Deeplink::Asset {
@@ -261,10 +243,8 @@ mod tests {
         assert_eq!(Deeplink::from_url("gem://perpetuals"), Some(Deeplink::Perpetuals));
         assert_eq!(Deeplink::from_url("https://gemwallet.com/perpetuals/"), Some(Deeplink::Perpetuals));
         assert_eq!(Deeplink::from_url("https://gemwallet.com/es/perpetuals/"), Some(Deeplink::Perpetuals));
-        assert_eq!(Deeplink::from_url("https://gemwallet.com/rewards?code=gemcoder"), Some(Deeplink::Rewards { code: Some("gemcoder".to_string()) }));
-        assert_eq!(Deeplink::from_url("https://gemwallet.com/join/gemcoder"), Some(Deeplink::Rewards { code: Some("gemcoder".to_string()) }));
-        assert_eq!(Deeplink::from_url("https://gemwallet.com/en/join?code=test"), Some(Deeplink::Rewards { code: Some("test".to_string()) }));
-        assert_eq!(Deeplink::from_url("https://gemwallet.com/join"), Some(Deeplink::Rewards { code: None }));
+        assert_eq!(Deeplink::from_url("https://gemwallet.com/rewards?code=gemcoder"), None);
+        assert_eq!(Deeplink::from_url("https://gemwallet.com/join/gemcoder"), None);
         assert_eq!(Deeplink::from_url("https://gemwallet.com/tokens"), None);
         assert_eq!(Deeplink::from_url("https://gemwallet.com/address/ethereum"), None);
         assert_eq!(Deeplink::from_url("https://gemwallet.com/address/notachain/0x1"), None);

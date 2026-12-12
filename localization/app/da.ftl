@@ -694,36 +694,7 @@ perpetual_modify_position = Rediger position
 perpetual_value = Værdi
 perpetual_volume = Volumen
 
-# Rewards
 
-rewards_title = Belønninger
-rewards_share_text = Deltag Gem Wallet med mit henvisningslink og optjen belønninger: %@
-rewards_my_referral_code = Min henvisningskode
-rewards_invite_friends_title = Inviter venner
-rewards_invite_friends_description = Optjen %@ for hver ven, der tilmelder sig.
-rewards_referral_code = Henvisningskode
-rewards_invited_by = Inviteret af
-rewards_points = Point
-rewards_referrals = Henvisninger
-rewards_earn_points_title = Optjen point
-rewards_get_rewards_title = Få belønninger
-rewards_activate_referral_code_description = Har du en henvisningskode fra en ven?
-rewards_activate_referral_code_title = Indløs kode
-rewards_create_referral_code_title = Opret brugernavn
-rewards_create_referral_code_info = Dette vil være dit personlige kaldenavn for den nuværende tegnebog.
-rewards_username = Brugernavn
-rewards_ways_spend_title = Måder at bruge penge på
-rewards_ways_spend_asset_title = Få %@
-rewards_insufficient_points = Utilstrækkelige point
-rewards_confirm_redeem = Få %@ for %@!
-rewards_pending_title = Bonus afventer
-rewards_pending_description = Tilgængelig om %@
-rewards_pending_description_ready = Din bonus er klar!
-rewards_nickname = Kælenavn
-rewards_unverified_title = Belønninger er endnu ikke aktive.
-rewards_unverified_description = Belønninger aktiveres automatisk, når du bruger appen mere.
-rewards_state_empty_title = Belønninger kræver en multi-coin-tegnebog
-rewards_state_empty_description = Opret eller importér en multi-coin-tegnebog for at invitere venner og optjene point.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = Seneste
 recent_activity_state_empty_title = Dine seneste vil blive vist her
 recent_activity_state_empty_description = Aktiver, du for nylig har brugt, vises her
 
-# Notifications
-
-notifications_inapp_state_empty_title = Ingen notifikationer endnu
-notifications_inapp_state_empty_description = Du kan se opdateringer om dine notifikationer her
 
 # Earn
 

@@ -60,7 +60,6 @@ import com.gemwallet.android.ui.navigation.routes.networkAssetsScreen
 import com.gemwallet.android.ui.navigation.routes.portfolioScreen
 import com.gemwallet.android.ui.navigation.routes.receiveScreen
 import com.gemwallet.android.ui.navigation.routes.recipient
-import com.gemwallet.android.ui.navigation.routes.rewards
 import com.gemwallet.android.ui.navigation.routes.settingsScreen
 import com.gemwallet.android.ui.navigation.routes.stake
 import com.gemwallet.android.ui.navigation.routes.swap
@@ -321,8 +320,6 @@ fun WalletNavGraph(
                     navigator.resetToWallet()
                 },
             )
-
-            rewards(onClose = onCancel)
 
             addressDetailsScreen(onCancel = onCancel)
 

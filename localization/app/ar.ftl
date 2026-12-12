@@ -694,36 +694,7 @@ perpetual_modify_position = تعديل المركز
 perpetual_value = قيمة
 perpetual_volume = حجم التداول
 
-# Rewards
 
-rewards_title = مكافآت
-rewards_share_text = انضم إلى Gem Wallet عبر رابط الإحالة الخاص بي واربح مكافآت: %@
-rewards_my_referral_code = رمز الإحالة الخاص بي
-rewards_invite_friends_title = ادعُ الأصدقاء
-rewards_invite_friends_description = اكسب %@ عن كل صديق ينضم.
-rewards_referral_code = رمز الإحالة
-rewards_invited_by = بدعوة من
-rewards_points = نقاط
-rewards_referrals = الإحالات
-rewards_earn_points_title = اكسب نقاطًا
-rewards_get_rewards_title = احصل على مكافآت
-rewards_activate_referral_code_description = هل لديك رمز إحالة من صديق؟
-rewards_activate_referral_code_title = رمز الاسترداد
-rewards_create_referral_code_title = إنشاء اسم المستخدم
-rewards_create_referral_code_info = سيكون هذا هو اسمك المستعار الشخصي للمحفظة الحالية.
-rewards_username = اسم المستخدم
-rewards_ways_spend_title = طرق الإنفاق
-rewards_ways_spend_asset_title = احصل على %@
-rewards_insufficient_points = نقاط غير كافية
-rewards_confirm_redeem = احصل على %@ مقابل %@!
-rewards_pending_title = المكافأة معلقة
-rewards_pending_description = متوفر في %@
-rewards_pending_description_ready = مكافأتك جاهزة!
-rewards_nickname = كنية
-rewards_unverified_title = المكافآت غير مفعلة بعد.
-rewards_unverified_description = يتم تفعيل المكافآت تلقائيًا كلما زاد استخدامك للتطبيق.
-rewards_state_empty_title = المكافآت تتطلب محفظة متعددة العملات
-rewards_state_empty_description = أنشئ محفظة متعددة العملات أو استوردها لدعوة الأصدقاء وكسب النقاط.
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = آخر الأخبار
 recent_activity_state_empty_title = ستظهر أحدث أعمالك هنا
 recent_activity_state_empty_description = ستظهر هنا الأصول التي استخدمتها مؤخرًا
 
-# Notifications
-
-notifications_inapp_state_empty_title = لم تصل أي إشعارات بعد
-notifications_inapp_state_empty_description = ستجد هنا تحديثات حول إشعاراتك
 
 # Earn
 

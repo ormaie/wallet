@@ -46,9 +46,7 @@ import uniffi.gemstone.GemKeystoreAuthentication
 import uniffi.gemstone.GemListRowIcon
 import uniffi.gemstone.GemNameIndicator
 import uniffi.gemstone.GemNoticeKind
-import uniffi.gemstone.GemNotificationIcon
 import uniffi.gemstone.GemPriceAlertToggle
-import uniffi.gemstone.GemRewardsIntroItem
 import uniffi.gemstone.GemSecurityReminderItem
 import uniffi.gemstone.GemSubmitMessage
 import uniffi.gemstone.GemSupportBubbleSide
@@ -167,7 +165,6 @@ fun GemListRowIcon.image(): ListItemImage? = when (this) {
     GemListRowIcon.PREFERENCES -> ListItemImage.Drawable(R.drawable.settings_preferences)
     GemListRowIcon.WALLET_CONNECT -> ListItemImage.Drawable(R.drawable.settings_wc)
     GemListRowIcon.SUPPORT -> ListItemImage.Drawable(R.drawable.settings_support)
-    GemListRowIcon.REWARDS -> ListItemImage.Drawable(R.drawable.settings_rewards)
     GemListRowIcon.ABOUT_US -> ListItemImage.Drawable(R.drawable.settings_about_us)
     GemListRowIcon.DEVELOPER -> ListItemImage.Drawable(R.drawable.settings_developer)
     GemListRowIcon.CURRENCY -> ListItemImage.Drawable(R.drawable.settings_currency)
@@ -251,12 +248,6 @@ fun GemSwapProgressStep.textStyle(): ListItemTextStyle = when (this) {
     GemSwapProgressStep.REFUNDED -> ListItemTextStyle.Warning
 }
 
-fun GemRewardsIntroItem.emoji(): String = when (this) {
-    GemRewardsIntroItem.INVITE_FRIENDS -> "\uD83D\uDC65"
-    GemRewardsIntroItem.EARN_POINTS -> "\uD83D\uDC8E"
-    GemRewardsIntroItem.GET_REWARDS -> "\uD83C\uDF89"
-}
-
 fun GemEmptyStateImage.image(): EmptyStateImage = when (this) {
     GemEmptyStateImage.NFTS -> EmptyStateImage.Drawable(R.drawable.empty_nfts)
     GemEmptyStateImage.PRICE_ALERTS -> EmptyStateImage.Drawable(R.drawable.empty_notifications)
@@ -264,7 +255,6 @@ fun GemEmptyStateImage.image(): EmptyStateImage = when (this) {
     GemEmptyStateImage.ACTIVITY -> EmptyStateImage.Drawable(R.drawable.empty_activity)
     GemEmptyStateImage.STAKE -> EmptyStateImage.Drawable(R.drawable.empty_stake)
     GemEmptyStateImage.WALLET_CONNECT -> EmptyStateImage.Drawable(R.drawable.empty_dapps)
-    GemEmptyStateImage.NOTIFICATIONS -> EmptyStateImage.Drawable(R.drawable.empty_notifications)
     GemEmptyStateImage.SEARCH -> EmptyStateImage.Vector(R.drawable.ic_search)
     GemEmptyStateImage.WALLET -> EmptyStateImage.Vector(R.drawable.ic_wallet)
     GemEmptyStateImage.SUPPORT -> EmptyStateImage.Vector(R.drawable.ic_article)
@@ -369,9 +359,3 @@ fun GemWalletRow.badgeImage(): ListItemImage? = if (showsWatchBadge) {
 fun Chain.listItemImage(): ListItemImage = ListItemImage.Asset(iconChain().string)
 
 fun GemAssetIcon.badgeImage(): ListItemImage? = badge?.let { ListItemImage.Asset(it) }
-
-fun GemNotificationIcon.listItemImage(): ListItemImage = when (this) {
-    is GemNotificationIcon.Emoji -> ListItemImage.Emoji(glyph)
-    is GemNotificationIcon.Image -> ListItemImage.Url(url)
-    is GemNotificationIcon.Asset -> ListItemImage.Asset(icon)
-}

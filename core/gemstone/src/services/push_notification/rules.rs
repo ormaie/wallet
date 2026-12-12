@@ -7,7 +7,7 @@ pub fn notification(notification_type: &str, data: Option<&str>) -> Option<GemPu
     match notification_type.parse::<PushNotificationTypes>().ok()? {
         PushNotificationTypes::Test => Some(GemPushNotification::Test),
         PushNotificationTypes::Support => Some(GemPushNotification::Support),
-        PushNotificationTypes::Rewards => Some(GemPushNotification::Rewards),
+        PushNotificationTypes::Rewards => None,
         PushNotificationTypes::Transaction => payload::<PushNotificationTransaction>(data).and_then(|payload| {
             Some(GemPushNotification::Transaction {
                 transaction_id: payload.transaction_id.parse().ok()?,
@@ -41,7 +41,7 @@ fn payload<T: DeserializeOwned>(data: Option<&str>) -> Option<T> {
 mod tests {
     use super::*;
     use primitives::{AssetId, Chain, Platform, Transaction, WalletId};
-    use push_notification::{PushNotification, PushNotificationReward};
+    use push_notification::PushNotification;
 
     fn envelope(notification: &PushNotification) -> (String, Option<String>) {
         (notification.notification_type.as_ref().to_string(), notification.data.as_ref().map(ToString::to_string))
@@ -128,14 +128,13 @@ mod tests {
 
     #[test]
     fn test_notification_without_payload_keeps_destination_only_types() {
-        for notification_type in [PushNotificationTypes::Rewards, PushNotificationTypes::Support, PushNotificationTypes::Test] {
+        for notification_type in [PushNotificationTypes::Support, PushNotificationTypes::Test] {
             assert!(notification(notification_type.as_ref(), None).is_some(), "type: {}", notification_type.as_ref());
             assert!(notification(notification_type.as_ref(), Some("not json")).is_some(), "type: {}", notification_type.as_ref());
         }
 
-        let reward = serde_json::to_string(&PushNotificationReward { wallet_id: "1".to_string() }).unwrap();
-        assert_eq!(notification(PushNotificationTypes::Rewards.as_ref(), Some(&reward)), Some(GemPushNotification::Rewards));
         assert_eq!(notification(PushNotificationTypes::Test.as_ref(), None), Some(GemPushNotification::Test));
+        assert_eq!(notification(PushNotificationTypes::Rewards.as_ref(), None), None, "points notifications have no app destination");
     }
 
     #[test]

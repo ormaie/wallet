@@ -8,7 +8,6 @@ import com.gemwallet.android.ui.navigation.routes.AssetRoute
 import com.gemwallet.android.ui.navigation.routes.ChartRoute
 import com.gemwallet.android.ui.navigation.routes.FiatRoute
 import com.gemwallet.android.ui.navigation.routes.ReceiveRoute
-import com.gemwallet.android.ui.navigation.routes.RewardsRoute
 import com.gemwallet.android.ui.navigation.routes.SupportRoute
 import com.gemwallet.android.ui.navigation.routes.SwapPairRoute
 import com.gemwallet.android.ui.navigation.routes.TransactionRoute
@@ -25,7 +24,6 @@ internal fun GemNavigationTarget.routes(): List<NavKey> = when (this) {
     is GemNavigationTarget.Receive -> listOf(ReceiveRoute(asset.toPrimitives().id))
     is GemNavigationTarget.Fiat -> listOf(FiatRoute(asset.toPrimitives().id, amount, quoteType.toPrimitives()))
     is GemNavigationTarget.Swap -> listOf(SwapPairRoute(from.toPrimitives().id, to?.toPrimitives()?.id))
-    is GemNavigationTarget.Rewards -> listOf(RewardsRoute(code = code))
     GemNavigationTarget.Support -> listOf(SupportRoute)
     is GemNavigationTarget.Transaction -> listOf(AssetRoute(asset.toPrimitives().id), TransactionRoute(WalletId(walletId), TransactionId(transactionId)))
     is GemNavigationTarget.Address -> listOf(AddressDetailsRoute(ChainAddress(chain.toChain(), address)))
@@ -41,7 +39,6 @@ internal fun GemNavigationTarget.walletId(): String? = when (this) {
     is GemNavigationTarget.Receive,
     is GemNavigationTarget.Fiat,
     is GemNavigationTarget.Swap,
-    is GemNavigationTarget.Rewards,
     GemNavigationTarget.Support,
     is GemNavigationTarget.Address,
     GemNavigationTarget.None,

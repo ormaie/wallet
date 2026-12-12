@@ -694,36 +694,7 @@ perpetual_modify_position = অবস্থান পরিবর্তন ক�
 perpetual_value = মূল্য
 perpetual_volume = ভলিউম
 
-# Rewards
 
-rewards_title = পুরষ্কার
-rewards_share_text = আমার রেফারেল লিঙ্ক দিয়ে Gem Wallet-এ যোগ দিন এবং পুরস্কার অর্জন করুন: %@
-rewards_my_referral_code = আমার রেফারেল কোড
-rewards_invite_friends_title = বন্ধুদের আমন্ত্রণ জানান
-rewards_invite_friends_description = যোগদানকারী প্রতিটি বন্ধুর জন্য %@ অর্জন করুন।
-rewards_referral_code = রেফারেল কোড
-rewards_invited_by = দ্বারা আমন্ত্রিত
-rewards_points = পয়েন্ট
-rewards_referrals = রেফারেল
-rewards_earn_points_title = পয়েন্ট অর্জন করুন
-rewards_get_rewards_title = পুরষ্কার পান
-rewards_activate_referral_code_description = কোন বন্ধুর কাছ থেকে রেফারেল কোড পেয়েছেন?
-rewards_activate_referral_code_title = কোড রিডিম করুন
-rewards_create_referral_code_title = ব্যবহারকারীর নাম তৈরি করুন
-rewards_create_referral_code_info = এটি আপনার বর্তমান ওয়ালেটের ব্যক্তিগত ডাকনাম হবে।
-rewards_username = ব্যবহারকারীর নাম
-rewards_ways_spend_title = খরচ করার উপায়
-rewards_ways_spend_asset_title = %@ পান
-rewards_insufficient_points = অপর্যাপ্ত পয়েন্ট
-rewards_confirm_redeem = %2$@ দিয়ে %1$@ পান!
-rewards_pending_title = বোনাস মুলতুবি
-rewards_pending_description = %@ এ পাওয়া যাবে
-rewards_pending_description_ready = আপনার বোনাস প্রস্তুত!
-rewards_nickname = ডাকনাম
-rewards_unverified_title = পুরস্কারগুলো এখনও সক্রিয় হয়নি।
-rewards_unverified_description = আপনি অ্যাপটি যত বেশি ব্যবহার করবেন, পুরস্কারগুলো তত স্বয়ংক্রিয়ভাবে সক্রিয় হবে।
-rewards_state_empty_title = পুরস্কারের জন্য মাল্টি-কয়েন ওয়ালেট প্রয়োজন
-rewards_state_empty_description = বন্ধুদের আমন্ত্রণ জানাতে ও পয়েন্ট অর্জন করতে একটি মাল্টি-কয়েন ওয়ালেট তৈরি বা ইমপোর্ট করুন।
 
 # Recent Activity
 
@@ -731,10 +702,6 @@ recent_activity_title = সাম্প্রতিক
 recent_activity_state_empty_title = আপনার সাম্প্রতিক এখানে প্রদর্শিত হবে
 recent_activity_state_empty_description = আপনার সম্প্রতি ব্যবহার করা সম্পদ এখানে প্রদর্শিত হবে
 
-# Notifications
-
-notifications_inapp_state_empty_title = এখনও কোনও বিজ্ঞপ্তি নেই
-notifications_inapp_state_empty_description = আপনার বিজ্ঞপ্তি সম্পর্কে আপডেটগুলি এখানে দেখতে পাবেন।
 
 # Earn
 

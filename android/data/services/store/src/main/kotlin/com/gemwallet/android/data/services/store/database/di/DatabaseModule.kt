@@ -13,7 +13,6 @@ import com.gemwallet.android.data.services.store.database.ConnectionsDao
 import com.gemwallet.android.data.services.store.database.ContactsDao
 import com.gemwallet.android.data.services.store.database.FiatTransactionsDao
 import com.gemwallet.android.data.services.store.database.GemDatabase
-import com.gemwallet.android.data.services.store.database.InAppNotificationsDao
 import com.gemwallet.android.data.services.store.database.NftDao
 import com.gemwallet.android.data.services.store.database.NodesDao
 import com.gemwallet.android.data.services.store.database.PriceAlertsDao
@@ -146,10 +145,6 @@ object DatabaseModule {
     @Singleton
     @Provides
     fun provideFiatTransactionsDao(db: GemDatabase): FiatTransactionsDao = db.fiatTransactionsDao()
-
-    @Singleton
-    @Provides
-    fun provideInAppNotificationsDao(db: GemDatabase): InAppNotificationsDao = db.inAppNotificationsDao()
 
     @Singleton
     @Provides

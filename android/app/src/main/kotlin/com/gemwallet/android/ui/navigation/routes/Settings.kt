@@ -4,14 +4,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.UriHandler
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.gemwallet.android.features.assets.presents.select.SelectAssetScreen
-import com.gemwallet.android.features.in_app_notifications.presents.InAppNotificationsAction
-import com.gemwallet.android.features.in_app_notifications.presents.InAppNotificationsScreen
 import com.gemwallet.android.features.price_alerts.presents.AssetPriceAlertsScreen
 import com.gemwallet.android.features.price_alerts.presents.PriceAlertsAction
 import com.gemwallet.android.features.price_alerts.presents.PriceAlertsScreen
@@ -34,11 +29,9 @@ import com.gemwallet.android.ui.models.navigation.RouteArgument
 import com.gemwallet.android.ui.navigation.WalletNavigator
 import com.gemwallet.android.ui.navigation.assetIdArgument
 import com.gemwallet.android.ui.navigation.routeArguments
-import com.gemwallet.android.ui.open
 import com.wallet.core.primitives.AssetId
 import com.wallet.core.primitives.Chain
 import kotlinx.serialization.Serializable
-import uniffi.gemstone.GemNotificationDestination
 import uniffi.gemstone.GemSelectAssetType
 
 const val SettingsRoute = "settings"
@@ -54,9 +47,6 @@ data object DeveloperRoute : NavKey
 
 @Serializable
 data object DeveloperPaymentsRoute : NavKey
-
-@Serializable
-data object InAppNotificationsRoute : NavKey
 
 @Serializable
 data object AboutUsRoute : NavKey
@@ -102,7 +92,6 @@ fun EntryProviderScope<NavKey>.settingsScreen(navigator: WalletNavigator, onPaym
 
     entry<DeveloperRoute> {
         DeveloperScreen(
-            onInAppNotifications = navigator::openInAppNotifications,
             onPayments = navigator::openDeveloperPayments,
             onCancel = onCancel,
         )
@@ -112,25 +101,6 @@ fun EntryProviderScope<NavKey>.settingsScreen(navigator: WalletNavigator, onPaym
         DeveloperPaymentsScene(
             onSelect = onPayment,
             onCancel = onCancel,
-        )
-    }
-
-    entry<InAppNotificationsRoute> { key ->
-        val context = LocalContext.current
-        val uriHandler = LocalUriHandler.current
-        InAppNotificationsScreen(
-            message = navigator.routeMessage(key),
-            onMessageShown = { navigator.clearRouteMessage(key) },
-            onAction = { action ->
-                when (action) {
-                    InAppNotificationsAction.Cancel -> onCancel()
-
-                    is InAppNotificationsAction.Open -> when (val destination = action.destination) {
-                        is GemNotificationDestination.InApp -> navigator.openUrlAction(destination.action)
-                        is GemNotificationDestination.Web -> uriHandler.open(context, destination.url)
-                    }
-                }
-            },
         )
     }
 
