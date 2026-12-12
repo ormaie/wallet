@@ -62,15 +62,26 @@ class ShowSystemNotificationTest {
             NotificationChannel("fiatTransaction", "Notifications", NotificationManager.IMPORTANCE_DEFAULT),
         )
 
+        notificationManager.createNotificationChannel(
+            NotificationChannel("support", "Support", NotificationManager.IMPORTANCE_HIGH),
+        )
+
         service.ensureChannels()
 
         val channelsById = notificationManager.notificationChannels.associateBy { it.id }
         assertEquals(context.getString(R.string.activity_title), channelsById[SystemNotificationChannel.Transactions.id]?.name)
         assertEquals(context.getString(R.string.settings_price_alerts_title), channelsById[SystemNotificationChannel.PriceAlerts.id]?.name)
         assertEquals(context.getString(R.string.wallet_stake), channelsById[SystemNotificationChannel.Staking.id]?.name)
-        assertEquals(context.getString(R.string.settings_support), channelsById[SystemNotificationChannel.Support.id]?.name)
+        assertNull(channelsById["support"])
         assertEquals(context.getString(R.string.settings_notifications_title), channelsById[SystemNotificationChannel.General.id]?.name)
         assertNull(channelsById["fiatTransaction"])
+    }
+
+    @Test
+    fun showNotification_ignoresLegacySupportMessages() = runBlocking {
+        service.showNotification(title = "Support", subtitle = "Reply", type = "support", rawData = null)
+
+        assertTrue(notificationManager.activeNotifications.isEmpty())
     }
 
     @Test

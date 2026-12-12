@@ -12,7 +12,7 @@ pub use subscription::GemStreamSubscriptionService;
 use crate::services::error::GemServiceError;
 use std::sync::Arc;
 
-use primitives::{StreamEvent, SupportMessageSender, SupportStreamEvent, SupportTypingStatus};
+use primitives::StreamEvent;
 
 use crate::services::balance::GemBalanceService;
 use crate::services::device::GemDeviceService;
@@ -20,7 +20,6 @@ use crate::services::fiat::GemFiatService;
 use crate::services::nft::GemNftService;
 use crate::services::price::GemPriceService;
 use crate::services::price_alert::GemPriceAlertService;
-use crate::services::support::GemSupportService;
 use crate::services::transactions::GemTransactionsService;
 use crate::services::wallet_configuration::GemWalletConfigurationService;
 use crate::services::wallet_session::GemWalletSessionService;
@@ -33,7 +32,6 @@ pub struct GemStreamService {
     transactions: Arc<GemTransactionsService>,
     nft: Arc<GemNftService>,
     fiat: Arc<GemFiatService>,
-    support: Arc<GemSupportService>,
     subscriptions: Arc<GemStreamSubscriptionService>,
     session: Arc<GemWalletSessionService>,
     device: Arc<GemDeviceService>,
@@ -51,7 +49,6 @@ impl GemStreamService {
         transactions: Arc<GemTransactionsService>,
         nft: Arc<GemNftService>,
         fiat: Arc<GemFiatService>,
-        support: Arc<GemSupportService>,
         subscriptions: Arc<GemStreamSubscriptionService>,
         session: Arc<GemWalletSessionService>,
         device: Arc<GemDeviceService>,
@@ -64,7 +61,6 @@ impl GemStreamService {
             transactions,
             nft,
             fiat,
-            support,
             subscriptions,
             session,
             device,
@@ -90,7 +86,6 @@ impl GemStreamService {
 
     pub async fn disconnected(&self) {
         self.subscriptions.reset().await;
-        let _ = self.support.clear_typing();
     }
 
     pub async fn decode_event(&self, event: String) -> Result<GemStreamEvent, GemServiceError> {
@@ -100,7 +95,7 @@ impl GemStreamService {
 
     pub async fn sync(&self, event: GemStreamEvent) -> Result<(), GemServiceError> {
         match event {
-            GemStreamEvent::Prices { .. } | GemStreamEvent::Notification { .. } | GemStreamEvent::SupportMessage { .. } | GemStreamEvent::SupportTyping { .. } => Ok(()),
+            GemStreamEvent::Prices { .. } | GemStreamEvent::Notification { .. } | GemStreamEvent::Ignored => Ok(()),
             GemStreamEvent::Balances { wallet_id, asset_ids } => self.balance.update(wallet_id, asset_ids).await,
             GemStreamEvent::Transactions { wallet_id, asset_ids, .. } => {
                 let (transactions, balances) = futures::join!(self.transactions.sync_wallet(wallet_id.clone(), None), self.balance.sync_assets_and_update(wallet_id, asset_ids));
@@ -149,23 +144,7 @@ impl GemStreamService {
             }
             StreamEvent::FiatTransaction(update) => Ok(GemStreamEvent::FiatTransaction { wallet_id: update.wallet_id }),
             StreamEvent::WalletConfiguration(update) => Ok(GemStreamEvent::WalletConfiguration { wallet_id: update.wallet_id }),
-            StreamEvent::Support(SupportStreamEvent::Message(message)) => {
-                let handled = GemStreamEvent::SupportMessage {
-                    message_id: message.id.clone(),
-                    images: message.images.len(),
-                };
-                let from_agent = matches!(message.sender, SupportMessageSender::Agent(_));
-                self.support.save_messages(vec![message]).await?;
-                if from_agent {
-                    self.support.clear_typing()?;
-                }
-                Ok(handled)
-            }
-            StreamEvent::Support(SupportStreamEvent::Typing(typing)) => {
-                let is_typing = typing.status == SupportTypingStatus::On;
-                self.support.update_typing(typing)?;
-                Ok(GemStreamEvent::SupportTyping { is_typing })
-            }
+            StreamEvent::Support(_) => Ok(GemStreamEvent::Ignored),
             StreamEvent::Error(detail) => Err(GemServiceError::Api { msg: detail.message }),
         }
     }

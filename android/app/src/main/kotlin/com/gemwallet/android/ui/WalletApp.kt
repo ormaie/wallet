@@ -57,7 +57,6 @@ fun WalletApp(
         startDestination = start,
         currentTab = currentTab,
         session = viewModel.session,
-        onOpenAction = viewModel::openAction,
     )
     val currentOnContentReady by rememberUpdatedState(onContentReady)
     val currentPendingRoutesEmpty by rememberUpdatedState(pendingRoutes.isEmpty())

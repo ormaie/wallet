@@ -56,7 +56,6 @@ import uniffi.gemstone.GemRecentActivityService
 import uniffi.gemstone.GemStreamService
 import uniffi.gemstone.GemStreamServiceInterface
 import uniffi.gemstone.GemStreamSubscriptionService
-import uniffi.gemstone.GemSupportService
 import uniffi.gemstone.GemSwapService
 import uniffi.gemstone.GemSwapServiceInterface
 import uniffi.gemstone.GemTransactionsService
@@ -97,7 +96,6 @@ object AssetsModule {
         transactionsService: GemTransactionsService,
         nftService: GemNftService,
         fiatService: GemFiatService,
-        supportService: GemSupportService,
         subscriptions: GemStreamSubscriptionService,
         session: GemWalletSessionService,
         device: GemDeviceService,
@@ -109,7 +107,6 @@ object AssetsModule {
         transactionsService,
         nftService,
         fiatService,
-        supportService,
         subscriptions,
         session,
         device,

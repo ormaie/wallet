@@ -2,12 +2,12 @@
 
 Reach the wallets, protect the app, tune currency, language and appearance, choose networks, read about the app, and turn on developer tools.
 
-1. Settings lists Wallets, Security, Notifications, Preferences, WalletConnect, Support, Rewards, About Us and, once turned on, Developer.
+1. Settings lists Wallets, Security, Notifications, Preferences, WalletConnect, About Us and, once turned on, Developer.
 2. Preferences: Currency (a searchable list with "Recommended" above "All"), Language, Appearance (System, Light, Dark), Networks and Contacts.
 3. Security: "Enable Face ID" (or Touch ID, or "Enable Passcode"), then "Require authentication" after Immediately, 1 minute, 5, 15, 1 hour or 6 hours, and Hide Balance.
 4. Networks: a Status row with the API, the Stream and each Gem Wallet Node with its latency; per network, the node in use (Gem Wallet Node per region, or one the user added) and the block explorer.
-5. Notifications holds one switch for push and a link to Price Alerts; pushes cover the wallet's transactions, its Price Alerts and support replies.
-6. About Us: Terms of Services, Privacy Policy, Visit Website, Community links and Version.
+5. Notifications includes a push switch and a link to Price Alerts. The app ignores legacy support notifications.
+6. About Us lists Terms of Service, Privacy Policy, Visit Website, the [GitHub repository](https://github.com/ormaie/wallet) and Version.
 
 ```mermaid
 flowchart LR
@@ -63,7 +63,7 @@ flowchart LR
 | The user taps the error row of a refused node | both apps open the Why Can't I Add a Custom Node page of the docs | the row names what failed; the page says how to fix it and warns about the fake balance scam |
 | The node's block height is behind the Gem Wallet Node by more than 30 blocks, and never less than 5 minutes of blocks | both apps say "This node is behind the network and may show wrong data" below the field and Import stays off | such a node shows old or made-up balances, as a private copy of a network does in scams that then ask to pay "gas"; the height is compared, not the block time, so a wrong phone clock does not refuse a good node; when the Gem Wallet Node does not answer, a latest block older than the same margin is refused instead |
 | The app has offered push | it asks again no sooner than 30 days later, unless the user turned push off, or notifications are not allowed after the system has asked | after a refusal only the system settings can turn notifications on, and opening them unasked would interrupt the user |
-| The user taps a push | the app switches to the wallet the push belongs to, then opens the transaction, the asset or the chat | |
+| The user taps a push | the app switches to the wallet the push belongs to, then opens the transaction or the asset | |
 | A newer release exists | "New update available!" at launch, with Update and Skip, and in About Us | |
 | The user taps Update in the Mac app | the DMG of that version downloads, and Update App in About Us downloads the latest DMG | the Mac app is installed from a DMG, not a store |
 | The update is required | no Skip | |

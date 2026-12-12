@@ -377,7 +377,6 @@ A haptic is the short vibration that confirms what the user's finger just did, o
 - [Price Alerts](product/price_alerts.md) — alerts on an asset's price
 - [Settings](product/settings.md) — preferences, security and lock, push notifications, networks, about, app update
 - [Contacts](product/contacts.md) — saved addresses and the recipient picker
-- [Support](product/support.md) — support chat and help
 
 ## Writing a page
 

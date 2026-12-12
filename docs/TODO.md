@@ -51,7 +51,7 @@ This map routes work to current owners. It groups existing ids rather than creat
 | Networks/node list/add/check | `GemChainSettingsService`, node sessions, shared rows | — |
 | Settings/preferences/currency/language/appearance/about | `GemSettingsService`, `GemCurrencyService`, `GemAppUpdateService`, preference observation | retain native locale/theme application |
 | Security/lock/biometry/recovery | `GemSecurityService`, existing keystore/auth ports and settings sections | — |
-| Push settings, support chat | Notification services, `GemSupportService`, permission and lifecycle ports | — |
+| Push settings | Notification services, permission and lifecycle ports | — |
 | WalletConnect list/detail/proposal/request/signing | `GemWalletConnectService` (sign messages scanned through `GemScanService`), `GemSignMessageService`, `GemWalletConnectClient` | — |
 | Info sheets, docs links and shared display components | `GemInfoTopic`, `GemFormattedNumber`, shared rich/plain renderers, the two mapper files per app | — |
 | Stores and persistence | `Gem*Store` traits and both adapters | D175 |

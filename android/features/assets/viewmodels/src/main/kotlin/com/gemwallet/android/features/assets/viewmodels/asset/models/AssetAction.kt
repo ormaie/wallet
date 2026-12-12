@@ -74,7 +74,6 @@ fun GemRowAction.detailsAction(assetId: AssetId, network: AssetAction.Navigation
     GemRowAction.Notifications,
     GemRowAction.Preferences,
     GemRowAction.WalletConnect,
-    GemRowAction.Support,
     GemRowAction.AboutUs,
     GemRowAction.Developer,
     GemRowAction.Currency,

@@ -20,11 +20,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import uniffi.gemstone.GemCodeOutcome
-import uniffi.gemstone.GemDeeplinkService
 import uniffi.gemstone.GemErrorText
 import uniffi.gemstone.GemNavigationServiceInterface
 import uniffi.gemstone.GemNavigationTarget
-import uniffi.gemstone.UrlAction
+import uniffi.gemstone.Payment
+import uniffi.gemstone.PaymentLink
 import uniffi.gemstone.WalletConnectLink
 
 class PendingNavigationCoordinatorTest {
@@ -82,19 +82,6 @@ class PendingNavigationCoordinatorTest {
     }
 
     @Test
-    fun buildRoutes_inAppWalletConnectAction_opensThroughCoreAndInvokesTheHandler() = runTest {
-        val handler = RecordingWalletConnect()
-        val action = UrlAction.WalletConnect(WalletConnectLink.Request)
-        coEvery { navigationService.openAction(action) } returns GemCodeOutcome.WalletConnect(WalletConnectLink.Request)
-        coordinator.pendAction(action)
-
-        coordinator.buildRoutes(handler)
-
-        assertEquals(listOf("request"), handler.events)
-        assertNull(coordinator.pendingNavigation.value)
-    }
-
-    @Test
     fun buildRoutes_buyDeepLink_storesRouteWhenCoreOpensTheAsset() = runTest {
         val asset = mockAsset(id = mockAssetId(chain = Chain.Bitcoin))
         coEvery { navigationService.openCode(any()) } returns GemCodeOutcome.Open(GemNavigationTarget.Fiat(asset.toGem(), mockAccount(Chain.Bitcoin).toGem(), 100, FiatQuoteType.Buy.toGem()))
@@ -131,7 +118,7 @@ class PendingNavigationCoordinatorTest {
     @Test
     fun buildRoutes_paymentLink_showsLoadingUntilNavigationIsPrepared() = runTest {
         val uri = "solana:https%3A%2F%2Fexample.com%2Fpay"
-        val payment = (GemDeeplinkService().urlAction(uri) as UrlAction.Payment).payment
+        val payment = Payment.Link(PaymentLink.SolanaPay("https://example.com/pay"))
         coEvery { navigationService.openCode(uri) } returns GemCodeOutcome.Payment(payment, showsLoading = true)
         val release = CompletableDeferred<Unit>()
         coEvery { paymentNavigation.routes(any()) } coAnswers {
@@ -153,7 +140,7 @@ class PendingNavigationCoordinatorTest {
     @Test
     fun buildRoutes_paymentWithoutRoutes_clearsAndReturnsNotSupported() = runTest {
         val uri = "solana:https%3A%2F%2Fexample.com%2Fpay"
-        val payment = (GemDeeplinkService().urlAction(uri) as UrlAction.Payment).payment
+        val payment = Payment.Link(PaymentLink.SolanaPay("https://example.com/pay"))
         coEvery { navigationService.openCode(uri) } returns GemCodeOutcome.Payment(payment, showsLoading = false)
         coEvery { paymentNavigation.routes(payment) } returns emptyList()
         coordinator.pendScan(uri)

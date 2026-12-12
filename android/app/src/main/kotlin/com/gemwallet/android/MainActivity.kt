@@ -37,7 +37,6 @@ import com.gemwallet.android.features.settings.viewmodels.lock.LockViewModel
 import com.gemwallet.android.model.AuthRequest
 import com.gemwallet.android.ui.AppViewModel
 import com.gemwallet.android.ui.LocalChainService
-import com.gemwallet.android.ui.LocalDeeplinkService
 import com.gemwallet.android.ui.LocalNavigationService
 import com.gemwallet.android.ui.LocalStreamConnected
 import com.gemwallet.android.ui.components.ConnectionBannerState
@@ -56,7 +55,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import uniffi.gemstone.GemChainService
 import uniffi.gemstone.GemConnectionService
-import uniffi.gemstone.GemDeeplinkService
 import uniffi.gemstone.GemNavigationService
 import java.util.Collections
 import java.util.WeakHashMap
@@ -78,8 +76,6 @@ class MainActivity :
     @Inject lateinit var notificationPermissionRequests: NotificationPermissionRequests
 
     @Inject lateinit var activeWalletConnectRequest: ActiveWalletConnectRequest
-
-    @Inject lateinit var deeplinkService: GemDeeplinkService
 
     @Inject lateinit var navigationService: GemNavigationService
 
@@ -182,7 +178,6 @@ class MainActivity :
             CompositionLocalProvider(
                 LocalConnectionBannerState provides connectionBannerState,
                 LocalStreamConnected provides streamConnected,
-                LocalDeeplinkService provides deeplinkService,
                 LocalNavigationService provides navigationService,
                 LocalChainService provides chainService,
             ) {

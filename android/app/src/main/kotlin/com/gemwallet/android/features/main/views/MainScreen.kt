@@ -321,7 +321,6 @@ fun MainScreen(navigator: WalletNavigator, currentTab: MutableState<String>, onW
                         SettingsAction.Notifications -> navigator.openNotifications()
                         SettingsAction.Preferences -> navigator.openPreferences()
                         SettingsAction.Connections -> navigator.openConnections()
-                        SettingsAction.Support -> navigator.openSupport()
                         SettingsAction.AboutUs -> navigator.openAboutUs()
                         SettingsAction.Developer -> navigator.openDeveloper()
                     }

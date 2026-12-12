@@ -2593,7 +2593,6 @@ dependencies = [
  "signer",
  "simulation",
  "strum",
- "support",
  "swapper",
  "uniffi",
  "url",

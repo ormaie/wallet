@@ -9,20 +9,6 @@ pub struct GemSocialLink {
     pub host: Option<String>,
 }
 
-pub fn community_links() -> Vec<GemSocialLink> {
-    let links = [
-        (LinkType::X, "https://x.com/GemWalletApp"),
-        (LinkType::Discord, "https://discord.gg/aWkq5sj7SY"),
-        (LinkType::Telegram, "https://t.me/gemwallet"),
-        (LinkType::GitHub, "https://github.com/gemwalletcom"),
-        (LinkType::YouTube, "https://www.youtube.com/@gemwallet"),
-    ]
-    .into_iter()
-    .map(|(link_type, url)| AssetLink::new(url, link_type))
-    .collect();
-    social_links(links)
-}
-
 pub fn social_links(links: Vec<AssetLink>) -> Vec<GemSocialLink> {
     let mut rows: Vec<GemSocialLink> = links.iter().filter_map(social_link).collect();
     rows.sort_by_key(|row| std::cmp::Reverse(link_type_order(row.link_type)));
@@ -68,12 +54,6 @@ fn link_type_order(link_type: LinkType) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn test_community_links_come_in_display_order() {
-        let types: Vec<LinkType> = community_links().into_iter().map(|link| link.link_type).collect();
-        assert_eq!(types, [LinkType::X, LinkType::Telegram, LinkType::YouTube, LinkType::GitHub, LinkType::Discord]);
-    }
 
     #[test]
     fn test_social_links_put_the_website_first_drop_unknown_names_and_carry_the_host() {

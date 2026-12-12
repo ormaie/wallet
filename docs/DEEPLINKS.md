@@ -38,28 +38,12 @@ A Receive, Buy, Sell or Swap link or push for a network the current wallet has n
 
 A link opens once, when it arrives. Rotating the phone, switching theme, or reopening the app from Recents does not open the link that launched it again.
 
-## Links in the support chat
-
-Support chat messages are parsed in Core, and a link whose URL is a deep link is rendered as an in-app row and opens inside the app instead of the browser. This is the path chat agents use: emit a normal markdown link with a `gem://` or `https://gemwallet.com/` URL and the app routes it.
-
-```markdown
-[Buy Bitcoin](gem://tokens/bitcoin/buy?amount=100)
-```
-
-A destination wrapped in angle brackets is the same link. Chat backends auto-link http(s) URLs into that form, and both of these resolve to the deep link rather than falling through to the browser:
-
-```markdown
-[Bitcoin](<https://gemwallet.com/tokens/bitcoin>)
-Bitcoin: <https://gemwallet.com/tokens/bitcoin>
-```
-
 ## Implementation
 
 - [Deep link parsing and building](../core/crates/links/src/deeplink.rs)
 - [URL action routing](../core/crates/links/src/url_action.rs) — WalletConnect and deep links are routed before payments
 - [UniFFI bridge](../core/gemstone/src/deeplink.rs)
 - [Target preparation](../core/gemstone/src/services/navigation/mod.rs) — one `GemNavigationTarget` for a deep link or a push, and one `GemCodeOutcome` for a scanned code or link (open, pair, prepare a payment, or the reason it cannot open)
-- [Support message links](../core/crates/support/src/text.rs)
 - iOS: [`NavigationRouter`](../ios/Gem/Navigation/NavigationRouter.swift), schemes and associated domains in `ios/Gem/Resources/Info.plist` and `ios/Gem/Resources/Gem.entitlements`
 - Android: [`routes`](../android/app/src/main/kotlin/com/gemwallet/android/NavigationTargetRoutes.kt), intent filters in `android/app/src/main/AndroidManifest.xml`
 

@@ -32,10 +32,8 @@ import uniffi.gemstone.GemFiatQuoteService
 import uniffi.gemstone.GemFiatQuoteServiceInterface
 import uniffi.gemstone.GemFiatService
 import uniffi.gemstone.GemFiatStore
-import uniffi.gemstone.GemFileStore
 import uniffi.gemstone.GemGateway
 import uniffi.gemstone.GemNodeService
-import uniffi.gemstone.GemNotificationsService
 import uniffi.gemstone.GemPaymentService
 import uniffi.gemstone.GemPaymentServiceInterface
 import uniffi.gemstone.GemPortfolioService
@@ -54,9 +52,6 @@ import uniffi.gemstone.GemServiceStatusInterface
 import uniffi.gemstone.GemSimulationService
 import uniffi.gemstone.GemSimulationServiceInterface
 import uniffi.gemstone.GemStaticApiClient
-import uniffi.gemstone.GemSupportService
-import uniffi.gemstone.GemSupportServiceInterface
-import uniffi.gemstone.GemSupportStore
 import uniffi.gemstone.GemWalletConfigurationService
 import uniffi.gemstone.GemWalletPreferencesService
 import uniffi.gemstone.GemWalletService
@@ -124,17 +119,11 @@ object GatewayModule {
         walletConfigurationService: GemWalletConfigurationService,
         walletService: GemWalletService,
         deviceService: GemDeviceService,
-        supportService: GemSupportService,
         nodeService: GemNodeService,
-    ): GemAppStartService = GemAppStartService(configService, bannerService, assetsService, balanceService, walletConfigurationService, walletService, deviceService, supportService, nodeService)
+    ): GemAppStartService = GemAppStartService(configService, bannerService, assetsService, balanceService, walletConfigurationService, walletService, deviceService, nodeService)
 
     @Provides
     fun provideGemAppStartServiceInterface(service: GemAppStartService): GemAppStartServiceInterface = service
-
-    @Provides
-    @Singleton
-    fun provideGemSupportService(apiClient: GemstoneDeviceApiClient, store: GemSupportStore, fileStore: GemFileStore, alienProvider: AlienProvider, notificationsService: GemNotificationsService): GemSupportService =
-        GemSupportService(apiClient, store, fileStore, alienProvider, notificationsService)
 
     @Provides
     @Singleton
@@ -209,9 +198,6 @@ object GatewayModule {
     @Provides
     @Singleton
     fun provideGemSimulationServiceInterface(service: GemSimulationService): GemSimulationServiceInterface = service
-
-    @Provides
-    fun provideGemSupportServiceInterface(service: GemSupportService): GemSupportServiceInterface = service
 
     @Provides
     fun provideGemChartServiceInterface(service: GemChartService): GemChartServiceInterface = service

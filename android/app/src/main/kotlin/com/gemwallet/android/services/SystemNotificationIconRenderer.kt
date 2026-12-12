@@ -116,9 +116,7 @@ internal object SystemNotificationIconRenderer {
         }
         canvas.drawCircle(center, center, center, fillPaint)
         when (badge) {
-            NotificationBadgeKind.General,
-            NotificationBadgeKind.Support,
-            -> {
+            NotificationBadgeKind.General -> {
                 val drawable = ContextCompat.getDrawable(context, R.drawable.ic_gem_notification)
                 if (drawable != null) {
                     val inset = (sizePx * 0.24f).toInt()
@@ -170,9 +168,7 @@ internal object SystemNotificationIconRenderer {
         NotificationBadgeKind.Buy,
         -> true
 
-        NotificationBadgeKind.Support,
-        NotificationBadgeKind.General,
-        -> false
+        NotificationBadgeKind.General -> false
     }
 
     private fun drawBadgeGlyph(canvas: Canvas, badge: NotificationBadgeKind, cx: Float, cy: Float, radius: Float) {
@@ -271,9 +267,7 @@ internal object SystemNotificationIconRenderer {
                 path.lineTo(cx, cy + d)
             }
 
-            NotificationBadgeKind.Support,
-            NotificationBadgeKind.General,
-            -> return
+            NotificationBadgeKind.General -> return
         }
         canvas.drawPath(path, strokePaint)
     }

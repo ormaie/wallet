@@ -51,13 +51,6 @@ internal enum class SystemNotificationChannel(
         priority = NotificationCompat.PRIORITY_DEFAULT,
         category = NotificationCompat.CATEGORY_STATUS,
     ),
-    Support(
-        id = "support",
-        nameRes = R.string.settings_support,
-        importance = NotificationManager.IMPORTANCE_HIGH,
-        priority = NotificationCompat.PRIORITY_HIGH,
-        category = NotificationCompat.CATEGORY_MESSAGE,
-    ),
     General(
         id = "default",
         nameRes = R.string.settings_notifications_title,
@@ -77,13 +70,13 @@ internal enum class SystemNotificationChannel(
             "asset",
             "buyAsset",
             "test",
+            "support",
         )
 
         fun fromType(type: String?): SystemNotificationChannel = when (type) {
             "transaction", "fiatTransaction", "swapAsset" -> Transactions
             "priceAlert" -> PriceAlerts
             "stake" -> Staking
-            "support" -> Support
             else -> General
         }
     }
@@ -99,7 +92,6 @@ internal enum class NotificationBadgeKind(@param:ColorInt val accentColor: Int) 
     Reward(0xFFD97706.toInt()),
     Stake(0xFF2D5BE6.toInt()),
     Buy(0xFF2D5BE6.toInt()),
-    Support(0xFF2D5BE6.toInt()),
     General(0xFF2D5BE6.toInt()),
 }
 
@@ -238,7 +230,6 @@ private fun resolveBadgeKind(
 
         "swapAsset" -> NotificationBadgeKind.Swap
         "stake" -> NotificationBadgeKind.Reward
-        "support" -> NotificationBadgeKind.Support
         "buyAsset" -> NotificationBadgeKind.Buy
         "fiatTransaction" -> if (title.contains("💰")) NotificationBadgeKind.Receive else NotificationBadgeKind.Buy
         else -> badgeFromSignalText(rawTitle, rawSubtitle) ?: NotificationBadgeKind.General
@@ -263,7 +254,7 @@ private fun badgeFromSignalText(rawTitle: String?, rawSubtitle: String?): Notifi
 }
 
 private fun resolvePrimaryActionTitleRes(type: String?): Int? = when (type) {
-    "transaction", "fiatTransaction", "priceAlert", "asset", "buyAsset", "swapAsset", "support" -> R.string.common_details
+    "transaction", "fiatTransaction", "priceAlert", "asset", "buyAsset", "swapAsset" -> R.string.common_details
     "stake" -> R.string.transfer_claim_rewards_title
     else -> null
 }

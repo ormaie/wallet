@@ -98,6 +98,4 @@ abstract class GemDatabase : RoomDatabase() {
     abstract fun assetListDao(): AssetListDao
 
     abstract fun fiatTransactionsDao(): FiatTransactionsDao
-
-    abstract fun supportMessagesDao(): SupportMessagesDao
 }

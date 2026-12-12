@@ -21,7 +21,6 @@ import com.gemwallet.android.data.services.store.database.RoomStoreTransactionRu
 import com.gemwallet.android.data.services.store.database.SearchDao
 import com.gemwallet.android.data.services.store.database.StakeDao
 import com.gemwallet.android.data.services.store.database.StoreTransactionRunner
-import com.gemwallet.android.data.services.store.database.SupportMessagesDao
 import com.gemwallet.android.data.services.store.database.TransactionsDao
 import com.gemwallet.android.data.services.store.database.WalletsDao
 import dagger.Module
@@ -145,8 +144,4 @@ object DatabaseModule {
     @Singleton
     @Provides
     fun provideFiatTransactionsDao(db: GemDatabase): FiatTransactionsDao = db.fiatTransactionsDao()
-
-    @Singleton
-    @Provides
-    fun provideSupportMessagesDao(db: GemDatabase): SupportMessagesDao = db.supportMessagesDao()
 }

@@ -6,7 +6,6 @@ pub enum GemAppStartStep {
     SetupBanners,
     SyncAssets,
     SyncDevice,
-    RecoverSupportMessages,
     SetupNodes,
     SetupChains,
     SetupWalletAssets,

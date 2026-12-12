@@ -41,6 +41,5 @@
 <strong>Project Information</strong>
 <p>Author: Gem Wallet</p>
 <p>Website: https://gemwallet.com</p>
-<p>Source code: https://github.com/gemwalletcom/wallet</p>
-<p>Support: support@gemwallet.com</p>
+<p>Source code: https://github.com/ormaie/wallet</p>
 <p>Privacy Policy: https://gemwallet.com/privacy</p>

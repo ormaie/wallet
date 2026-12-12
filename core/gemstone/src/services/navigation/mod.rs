@@ -23,7 +23,6 @@ pub enum GemNavigationTarget {
     Receive { asset: Asset, account: Account },
     Fiat { asset: Asset, account: Account, amount: Option<i32>, quote_type: FiatQuoteType },
     Swap { from: Asset, account: Account, to: Option<Asset> },
-    Support,
     Transaction { asset: Asset, wallet_id: WalletId, transaction_id: TransactionId },
     Address { chain: Chain, address: String },
     None,
@@ -41,7 +40,6 @@ pub enum GemCodeOutcome {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum GemNavigationTab {
     Wallet,
-    Settings,
 }
 
 #[uniffi::export]
@@ -49,7 +47,6 @@ impl GemNavigationTarget {
     pub fn tab(&self) -> Option<GemNavigationTab> {
         match self {
             Self::Asset { .. } | Self::Chart { .. } | Self::Transaction { .. } => Some(GemNavigationTab::Wallet),
-            Self::Support => Some(GemNavigationTab::Settings),
             Self::Receive { .. } | Self::Fiat { .. } | Self::Swap { .. } | Self::Address { .. } | Self::None => None,
         }
     }
@@ -69,36 +66,10 @@ impl GemNavigationService {
         Self { assets, balance, session }
     }
 
-    pub async fn open_deeplink(&self, deeplink: Deeplink) -> Result<GemNavigationTarget, GemServiceError> {
-        match deeplink {
-            Deeplink::Asset { asset_id } => self.open_asset_or_chart(asset_id).await,
-            Deeplink::Perpetuals => Ok(GemNavigationTarget::None),
-            Deeplink::Receive { asset_id } => self.receive(asset_id).await,
-            Deeplink::Buy { asset_id, amount } => self.fiat(asset_id, amount, FiatQuoteType::Buy).await,
-            Deeplink::Sell { asset_id, amount } => self.fiat(asset_id, amount, FiatQuoteType::Sell).await,
-            Deeplink::Swap { asset_id } => self.swap(asset_id, None).await,
-            Deeplink::Address { chain, address } => Ok(GemNavigationTarget::Address { chain, address }),
-        }
-    }
-
     pub async fn open_code(&self, code: String) -> GemCodeOutcome {
         match ::payment::classify_url(&code) {
             Some(action) => self.open_action(action).await,
             None => GemCodeOutcome::Failure { text: GemErrorText::NotSupported },
-        }
-    }
-
-    pub async fn open_action(&self, action: UrlAction) -> GemCodeOutcome {
-        match action {
-            UrlAction::Deeplink { deeplink } => match self.open_deeplink(deeplink).await {
-                Ok(target) => GemCodeOutcome::Open { target },
-                Err(error) => GemCodeOutcome::Failure { text: error.text() },
-            },
-            UrlAction::Payment { payment } => GemCodeOutcome::Payment {
-                shows_loading: matches!(payment, Payment::Link { .. }),
-                payment,
-            },
-            UrlAction::WalletConnect { link } => GemCodeOutcome::WalletConnect { link },
         }
     }
 
@@ -123,6 +94,32 @@ impl GemNavigationService {
 }
 
 impl GemNavigationService {
+    async fn open_deeplink(&self, deeplink: Deeplink) -> Result<GemNavigationTarget, GemServiceError> {
+        match deeplink {
+            Deeplink::Asset { asset_id } => self.open_asset_or_chart(asset_id).await,
+            Deeplink::Perpetuals => Ok(GemNavigationTarget::None),
+            Deeplink::Receive { asset_id } => self.receive(asset_id).await,
+            Deeplink::Buy { asset_id, amount } => self.fiat(asset_id, amount, FiatQuoteType::Buy).await,
+            Deeplink::Sell { asset_id, amount } => self.fiat(asset_id, amount, FiatQuoteType::Sell).await,
+            Deeplink::Swap { asset_id } => self.swap(asset_id, None).await,
+            Deeplink::Address { chain, address } => Ok(GemNavigationTarget::Address { chain, address }),
+        }
+    }
+
+    async fn open_action(&self, action: UrlAction) -> GemCodeOutcome {
+        match action {
+            UrlAction::Deeplink { deeplink } => match self.open_deeplink(deeplink).await {
+                Ok(target) => GemCodeOutcome::Open { target },
+                Err(error) => GemCodeOutcome::Failure { text: error.text() },
+            },
+            UrlAction::Payment { payment } => GemCodeOutcome::Payment {
+                shows_loading: matches!(payment, Payment::Link { .. }),
+                payment,
+            },
+            UrlAction::WalletConnect { link } => GemCodeOutcome::WalletConnect { link },
+        }
+    }
+
     async fn open_push_notification(&self, notification: GemPushNotification) -> Result<GemNavigationTarget, GemServiceError> {
         match notification {
             GemPushNotification::Asset { asset_id } => self.open_asset(asset_id).await,
@@ -131,7 +128,6 @@ impl GemNavigationService {
             GemPushNotification::SwapAsset { from_asset_id, to_asset_id } => self.swap(from_asset_id, Some(to_asset_id)).await,
             GemPushNotification::FiatTransaction { wallet_id, asset_id } | GemPushNotification::Stake { wallet_id, asset_id } => self.open_wallet_asset(wallet_id, asset_id).await,
             GemPushNotification::Transaction { wallet_id, asset_id, transaction_id } => self.open_transaction(wallet_id, asset_id, transaction_id).await,
-            GemPushNotification::Support => Ok(GemNavigationTarget::Support),
             GemPushNotification::Test => Ok(GemNavigationTarget::None),
         }
     }
@@ -230,7 +226,6 @@ mod tests {
     fn test_a_target_opens_on_the_tab_that_holds_it() {
         let asset = Asset::from_chain(primitives::Chain::Ethereum);
         assert_eq!(GemNavigationTarget::Chart { asset: asset.clone() }.tab(), Some(GemNavigationTab::Wallet));
-        assert_eq!(GemNavigationTarget::Support.tab(), Some(GemNavigationTab::Settings));
         assert_eq!(
             GemNavigationTarget::Receive {
                 asset,
@@ -511,6 +506,7 @@ mod tests {
 
             assert_eq!(service.open_notification(price_alert.clone(), Some(data)).await.unwrap(), GemNavigationTarget::Chart { asset: bitcoin });
             assert_eq!(service.open_notification(price_alert, Some("not json".to_string())).await.unwrap(), GemNavigationTarget::None);
+            assert_eq!(service.open_notification("support".to_string(), None).await.unwrap(), GemNavigationTarget::None);
             assert_eq!(service.open_notification("unknownType".to_string(), None).await.unwrap(), GemNavigationTarget::None);
         });
     }

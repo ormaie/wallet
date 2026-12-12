@@ -1,12 +1,4 @@
-use links::{Deeplink, UrlAction, WalletConnectLink};
-use primitives::Payment;
-
-#[uniffi::remote(Enum)]
-pub enum UrlAction {
-    Deeplink { deeplink: Deeplink },
-    Payment { payment: Payment },
-    WalletConnect { link: WalletConnectLink },
-}
+use links::WalletConnectLink;
 
 #[uniffi::remote(Enum)]
 pub enum WalletConnectLink {
@@ -18,12 +10,12 @@ pub enum WalletConnectLink {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::deeplink::GemDeeplinkService;
-    use primitives::{AssetId, Chain, PaymentLink};
+    use links::{Deeplink, UrlAction};
+    use primitives::{AssetId, Chain, Payment, PaymentLink};
 
     #[test]
     fn test_url_action() {
-        let url_action = |url: &str| GemDeeplinkService::new().url_action(url.to_string());
+        let url_action = ::payment::classify_url;
         assert_eq!(
             url_action("https://gemwallet.com/tokens/bitcoin"),
             Some(UrlAction::Deeplink {

@@ -14,7 +14,6 @@ pub enum GemEmptyStateKind {
     SearchAssets,
     SearchNetworks,
     SearchActivity,
-    Support,
     SearchResults,
 }
 
@@ -57,8 +56,6 @@ pub enum GemEmptyStateText {
     SearchActivityTitle,
     SearchActivityDescription,
     SearchNetworksTitle,
-    SupportTitle,
-    SupportDescription,
     NoResultsFoundTitle,
 }
 
@@ -72,7 +69,6 @@ pub enum GemEmptyStateImage {
     WalletConnect,
     Search,
     Wallet,
-    Support,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -176,12 +172,6 @@ pub(crate) fn screen_empty_state(kind: GemEmptyStateKind, is_view_only: bool, of
             description: Some(SearchActivityDescription),
             image: GemEmptyStateImage::Search,
             actions: offered(&[ClearFilters]),
-        },
-        Support => GemEmptyState {
-            title: SupportTitle,
-            description: Some(SupportDescription),
-            image: GemEmptyStateImage::Support,
-            actions: vec![],
         },
         SearchResults => GemEmptyState {
             title: NoResultsFoundTitle,

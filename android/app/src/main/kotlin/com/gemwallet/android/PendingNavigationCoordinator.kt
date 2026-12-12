@@ -11,7 +11,6 @@ import uniffi.gemstone.GemCodeOutcome
 import uniffi.gemstone.GemErrorText
 import uniffi.gemstone.GemNavigationServiceInterface
 import uniffi.gemstone.GemNavigationTab
-import uniffi.gemstone.UrlAction
 import uniffi.gemstone.WalletConnectLink
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -27,10 +26,6 @@ internal sealed interface PendingNavigation {
     data class FromScan(override val code: String) : Input
 
     data class FromNotification(val type: String, val data: String?) : Input {
-        override val code: String? = null
-    }
-
-    data class FromAction(val action: UrlAction) : Input {
         override val code: String? = null
     }
 
@@ -55,10 +50,6 @@ class PendingNavigationCoordinator @Inject constructor(private val notificationN
         _pendingNavigation.update { PendingNavigation.FromScan(code) }
     }
 
-    fun pendAction(action: UrlAction) {
-        _pendingNavigation.update { PendingNavigation.FromAction(action) }
-    }
-
     fun clear() {
         _pendingNavigation.update { null }
     }
@@ -72,10 +63,7 @@ class PendingNavigationCoordinator @Inject constructor(private val notificationN
                 return null
             }
 
-            is PendingNavigation.FromAction -> navigationService.openAction(pending.action)
-
             is PendingNavigation.FromLink -> navigationService.openCode(pending.code)
-
             is PendingNavigation.FromScan -> navigationService.openCode(pending.code)
         }
         return when (outcome) {

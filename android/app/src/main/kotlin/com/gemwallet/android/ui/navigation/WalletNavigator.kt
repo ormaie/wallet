@@ -12,7 +12,6 @@ import com.gemwallet.android.domains.search.WalletSearchTag
 import com.gemwallet.android.domains.swap.SwapItemType
 import com.gemwallet.android.domains.wallet.PrivateKeyExportInput
 import com.gemwallet.android.domains.wallet.WalletSecretInput
-import com.gemwallet.android.ext.errorText
 import com.gemwallet.android.ext.runCatchingCancellable
 import com.gemwallet.android.ext.toIdentifier
 import com.gemwallet.android.ext.toPrimitives
@@ -25,7 +24,6 @@ import com.gemwallet.android.features.onboarding.presents.import_wallet.ImportWa
 import com.gemwallet.android.features.transfer.viewmodels.confirm.models.GetAssetAction
 import com.gemwallet.android.model.ImportType
 import com.gemwallet.android.model.Session
-import com.gemwallet.android.routes
 import com.gemwallet.android.ui.models.navigation.ContactAddressDraft
 import com.gemwallet.android.ui.models.navigation.RouteMessage
 import com.gemwallet.android.ui.navigation.routes.AboutUsRoute
@@ -77,9 +75,7 @@ import com.gemwallet.android.ui.navigation.routes.SecurityRoute
 import com.gemwallet.android.ui.navigation.routes.SendSelectRoute
 import com.gemwallet.android.ui.navigation.routes.ServiceStatusRoute
 import com.gemwallet.android.ui.navigation.routes.SetPriceAlertRoute
-import com.gemwallet.android.ui.navigation.routes.SettingsRoute
 import com.gemwallet.android.ui.navigation.routes.StakeRoute
-import com.gemwallet.android.ui.navigation.routes.SupportRoute
 import com.gemwallet.android.ui.navigation.routes.SwapPairRoute
 import com.gemwallet.android.ui.navigation.routes.SwapRoute
 import com.gemwallet.android.ui.navigation.routes.SwapSelectRoute
@@ -109,20 +105,17 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uniffi.gemstone.GemAmountRequest
-import uniffi.gemstone.GemDeeplinkServiceInterface
 import uniffi.gemstone.GemNavigationServiceInterface
 import uniffi.gemstone.GemNavigationTab
 import uniffi.gemstone.GemNavigationTarget
 import uniffi.gemstone.GemPaymentRecipient
-import uniffi.gemstone.UrlAction
+
 class WalletNavigator(
     val backStack: NavBackStack<NavKey>,
     val currentTab: MutableState<String>,
-    private val deeplinkService: GemDeeplinkServiceInterface,
     private val navigationService: GemNavigationServiceInterface,
     private val session: StateFlow<Session?>,
     private val scope: CoroutineScope,
-    private val onOpenAction: (UrlAction) -> Unit,
 ) {
     private val routeMessages = mutableStateMapOf<NavKey, RouteMessage>()
     private val swapSelections = mutableStateMapOf<NavKey, SwapSelection>()
@@ -264,38 +257,12 @@ class WalletNavigator(
     fun openSecurity() = push(SecurityRoute)
     fun openDeveloper() = push(DeveloperRoute)
     fun openDeveloperPayments() = push(DeveloperPaymentsRoute)
-    fun openNotificationUrl(url: String): Boolean {
-        val action = runCatching { deeplinkService.urlAction(url) }.getOrNull() ?: return false
-        return openUrlAction(action)
-    }
-
-    fun openUrlAction(action: UrlAction): Boolean {
-        if (action !is UrlAction.Deeplink) {
-            onOpenAction(action)
-            return true
-        }
-        val deeplink = action.deeplink
-        val origin = backStack.lastOrNull()
-        scope.launch {
-            runCatchingCancellable { withContext(Dispatchers.IO) { navigationService.openDeeplink(deeplink) } }
-                .onSuccess { target ->
-                    selectTab(target.tab())
-                    target.routes().forEach(::push)
-                }
-                .onFailure { error ->
-                    Log.e(TAG, "opening a deep link failed", error)
-                    origin?.let { routeMessages[it] = RouteMessage.Error(error.errorText()) }
-                }
-        }
-        return true
-    }
     fun openAboutUs() = push(AboutUsRoute)
     fun openChainListSettings() = push(ChainListSettingsRoute)
     fun openChainSettings(chain: Chain) = push(ChainSettingsRoute(chain))
     fun openServiceStatus() = push(ServiceStatusRoute)
     fun openNotifications() = push(NotificationsRoute)
     fun openPreferences() = push(PreferencesRoute)
-    fun openSupport() = push(SupportRoute)
     fun openPriceAlerts() = push(PriceAlertsRoute)
     fun openPriceAlerts(assetId: AssetId) = push(AssetPriceAlertsRoute(assetId))
     fun openSetPriceAlert(assetId: AssetId) = push(SetPriceAlertRoute(assetId))
@@ -364,7 +331,6 @@ class WalletNavigator(
     private fun selectTab(tab: GemNavigationTab?) {
         currentTab.value = when (tab) {
             GemNavigationTab.WALLET -> WalletRoute
-            GemNavigationTab.SETTINGS -> SettingsRoute
             null -> return
         }
     }

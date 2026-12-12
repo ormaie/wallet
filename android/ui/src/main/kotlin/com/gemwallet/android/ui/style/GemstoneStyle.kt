@@ -49,7 +49,6 @@ import uniffi.gemstone.GemNoticeKind
 import uniffi.gemstone.GemPriceAlertToggle
 import uniffi.gemstone.GemSecurityReminderItem
 import uniffi.gemstone.GemSubmitMessage
-import uniffi.gemstone.GemSupportBubbleSide
 import uniffi.gemstone.GemSwapProgressMarker
 import uniffi.gemstone.GemSwapProgressStep
 import uniffi.gemstone.GemToastIcon
@@ -57,25 +56,6 @@ import uniffi.gemstone.GemTransactionStateTone
 import uniffi.gemstone.GemValueTone
 import uniffi.gemstone.GemWalletPlaceholder
 import uniffi.gemstone.GemWalletRow
-
-data class SupportBubbleColors(val bubble: Color, val text: Color, val meta: Color, val link: Color)
-
-@Composable
-fun GemSupportBubbleSide.colors(): SupportBubbleColors = when (this) {
-    GemSupportBubbleSide.OUTGOING -> SupportBubbleColors(
-        bubble = MaterialTheme.colorScheme.primary,
-        text = Color.White,
-        meta = Color.White.copy(alpha = 0.7f),
-        link = MaterialTheme.colorScheme.onPrimary,
-    )
-
-    GemSupportBubbleSide.INCOMING -> SupportBubbleColors(
-        bubble = MaterialTheme.colorScheme.surfaceContainerHighest,
-        text = MaterialTheme.colorScheme.onSurface,
-        meta = MaterialTheme.colorScheme.secondary,
-        link = MaterialTheme.colorScheme.primary,
-    )
-}
 
 @Composable
 fun GemAssetSectionKind.icon(): ImageVector? = when (this) {
@@ -164,7 +144,6 @@ fun GemListRowIcon.image(): ListItemImage? = when (this) {
     GemListRowIcon.PRICE_ALERTS -> ListItemImage.Drawable(R.drawable.settings_pricealert)
     GemListRowIcon.PREFERENCES -> ListItemImage.Drawable(R.drawable.settings_preferences)
     GemListRowIcon.WALLET_CONNECT -> ListItemImage.Drawable(R.drawable.settings_wc)
-    GemListRowIcon.SUPPORT -> ListItemImage.Drawable(R.drawable.settings_support)
     GemListRowIcon.ABOUT_US -> ListItemImage.Drawable(R.drawable.settings_about_us)
     GemListRowIcon.DEVELOPER -> ListItemImage.Drawable(R.drawable.settings_developer)
     GemListRowIcon.CURRENCY -> ListItemImage.Drawable(R.drawable.settings_currency)
@@ -257,7 +236,6 @@ fun GemEmptyStateImage.image(): EmptyStateImage = when (this) {
     GemEmptyStateImage.WALLET_CONNECT -> EmptyStateImage.Drawable(R.drawable.empty_dapps)
     GemEmptyStateImage.SEARCH -> EmptyStateImage.Vector(R.drawable.ic_search)
     GemEmptyStateImage.WALLET -> EmptyStateImage.Vector(R.drawable.ic_wallet)
-    GemEmptyStateImage.SUPPORT -> EmptyStateImage.Vector(R.drawable.ic_article)
 }
 
 fun GemNameIndicator.symbol(): ListItemSymbol = when (this) {

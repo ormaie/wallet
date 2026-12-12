@@ -37,7 +37,6 @@ import uniffi.gemstone.GemAppStartServiceInterface
 import uniffi.gemstone.GemAppUpdateDestination
 import uniffi.gemstone.GemAppUpdateOffer
 import uniffi.gemstone.GemWalletSessionServiceInterface
-import uniffi.gemstone.UrlAction
 import javax.inject.Inject
 
 @HiltViewModel
@@ -57,10 +56,6 @@ class AppViewModel @Inject constructor(
 
     fun openPayment(payload: String) {
         pendingNavigationCoordinator.pendScan(payload)
-    }
-
-    fun openAction(action: UrlAction) {
-        pendingNavigationCoordinator.pendAction(action)
     }
 
     private val state = MutableStateFlow(AppState())

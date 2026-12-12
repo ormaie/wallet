@@ -1,9 +1,8 @@
 use primitives::{Currency, Release};
 
 use crate::config::public::PublicUrl;
-use crate::config::social::community_links;
 use crate::formatted_number::GemFormattedNumber;
-use crate::models::list::{GemGroup, GemListRow, GemListRowIcon, GemListRowTitle, GemListSectionFooter, GemListSectionTitle, GemRowAction, GemUrlTarget};
+use crate::models::list::{GemGroup, GemListRow, GemListRowIcon, GemListRowTitle, GemListSectionFooter, GemRowAction, GemUrlTarget};
 use crate::services::currency;
 use crate::services::localization::GemLocalizedText;
 use crate::services::security::GemLockPeriod;
@@ -114,8 +113,8 @@ pub fn about_sections(version: String, build: String, update: Option<Release>) -
             page(GemListRowTitle::TermsOfService, PublicUrl::TermsOfService),
             page(GemListRowTitle::PrivacyPolicy, PublicUrl::PrivacyPolicy),
             page(GemListRowTitle::Website, PublicUrl::Website),
+            page(GemListRowTitle::GitHub, PublicUrl::CodebaseAndroid),
         ]),
-        GemGroup::section(GemListSectionTitle::Community, vec![GemListRow::Social { links: community_links() }]),
         GemGroup::untitled(
             [
                 Some(GemListRow::Text {
@@ -158,7 +157,6 @@ pub fn sections(wallets_count: usize, notifications_available: bool, developer_e
         .collect(),
         vec![link(GemListRowTitle::WalletConnect, GemListRowIcon::WalletConnect, GemRowAction::WalletConnect)],
         [
-            Some(link(GemListRowTitle::Support, GemListRowIcon::Support, GemRowAction::Support)),
             Some(link(GemListRowTitle::AboutUs, GemListRowIcon::AboutUs, GemRowAction::AboutUs)),
             developer_enabled.then(|| link(GemListRowTitle::Developer, GemListRowIcon::Developer, GemRowAction::Developer)),
         ]
@@ -266,6 +264,22 @@ mod tests {
     }
 
     #[test]
+    fn test_about_links_to_the_fork_without_a_community_section() {
+        let sections = about_sections("1.0".into(), "1".into(), None);
+        assert_eq!(sections.len(), 2);
+        assert_eq!(
+            sections[0].rows().last(),
+            Some(&GemListRow::Url {
+                title: GemListRowTitle::GitHub,
+                value: None,
+                icon: GemListRowIcon::None,
+                url: "https://github.com/ormaie/wallet".into(),
+                target: GemUrlTarget::InApp,
+            })
+        );
+    }
+
+    #[test]
     fn test_the_about_screen_offers_the_update_only_when_a_release_is_newer() {
         let plain = about_sections("1.2.3".to_string(), "345".to_string(), None);
         assert_eq!(
@@ -314,7 +328,7 @@ mod tests {
                 vec![GemListRowTitle::Wallets, GemListRowTitle::Security],
                 vec![GemListRowTitle::Notifications, GemListRowTitle::Preferences],
                 vec![GemListRowTitle::WalletConnect],
-                vec![GemListRowTitle::Support, GemListRowTitle::AboutUs, GemListRowTitle::Developer],
+                vec![GemListRowTitle::AboutUs, GemListRowTitle::Developer],
             ]
         );
 
@@ -324,7 +338,7 @@ mod tests {
                 vec![GemListRowTitle::Wallets, GemListRowTitle::Security],
                 vec![GemListRowTitle::Preferences],
                 vec![GemListRowTitle::WalletConnect],
-                vec![GemListRowTitle::Support, GemListRowTitle::AboutUs],
+                vec![GemListRowTitle::AboutUs],
             ],
             "a device without notifications drops that row"
         );

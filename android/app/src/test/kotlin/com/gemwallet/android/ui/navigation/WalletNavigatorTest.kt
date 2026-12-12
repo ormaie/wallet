@@ -7,7 +7,6 @@ import androidx.navigation3.runtime.NavKey
 import com.gemwallet.android.domains.swap.SwapItemType
 import com.gemwallet.android.domains.wallet.PrivateKeyExportInput
 import com.gemwallet.android.domains.wallet.WalletSecretInput
-import com.gemwallet.android.ext.errorText
 import com.gemwallet.android.ext.toGem
 import com.gemwallet.android.ext.toIdentifier
 import com.gemwallet.android.features.onboarding.presents.authentication.EnableAuthenticationRoute
@@ -43,7 +42,6 @@ import com.gemwallet.android.ui.navigation.routes.SecurityReminderRoute
 import com.gemwallet.android.ui.navigation.routes.SetPriceAlertRoute
 import com.gemwallet.android.ui.navigation.routes.SettingsRoute
 import com.gemwallet.android.ui.navigation.routes.StakeRoute
-import com.gemwallet.android.ui.navigation.routes.SupportRoute
 import com.gemwallet.android.ui.navigation.routes.SwapPairRoute
 import com.gemwallet.android.ui.navigation.routes.SwapSelectRoute
 import com.gemwallet.android.ui.navigation.routes.TransactionRoute
@@ -63,8 +61,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.job
-import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -76,7 +72,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import uniffi.gemstone.GemAmountRequest
-import uniffi.gemstone.GemDeeplinkService
 import uniffi.gemstone.GemNavigationServiceInterface
 import uniffi.gemstone.GemNavigationTarget
 import uniffi.gemstone.GemPaymentRecipient
@@ -84,8 +79,6 @@ import uniffi.gemstone.GemRecipient
 import uniffi.gemstone.GemServiceException
 import uniffi.gemstone.GemWalletImportKind
 import uniffi.gemstone.GemWalletSecretKind
-import uniffi.gemstone.UrlAction
-import uniffi.gemstone.WalletConnectLink
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WalletNavigatorTest {
@@ -101,41 +94,6 @@ class WalletNavigatorTest {
     @After
     fun tearDown() {
         unmockkStatic(Log::class)
-    }
-
-    @Test
-    fun openNotificationUrl_reportsTheFailureToTheScreenTheLinkWasTappedOn() = runTest {
-        val error = GemServiceException.NotFound("asset not found")
-        val navigationService = mockk<GemNavigationServiceInterface> {
-            coEvery { openDeeplink(any()) } throws error
-        }
-        val navigator = navigatorWith(WalletRootRoute, SupportRoute, navigationService = navigationService, scope = this)
-
-        val handled = navigator.openNotificationUrl("https://gemwallet.com/tokens/ethereum/0x1111111111111111111111111111111111111111/buy")
-        coroutineContext.job.children.toList().joinAll()
-
-        assertTrue(handled)
-        assertEquals(listOf(WalletRootRoute, SupportRoute), navigator.backStack.toList())
-        assertEquals(RouteMessage.Error(error.errorText()), navigator.routeMessage(SupportRoute))
-        assertNull(navigator.routeMessage(WalletRootRoute))
-
-        navigator.clearRouteMessage(SupportRoute)
-
-        assertNull(navigator.routeMessage(SupportRoute))
-    }
-
-    @Test
-    fun openUrlAction_handsPaymentAndWalletConnectActionsToThePendingNavigation() {
-        val opened = mutableListOf<UrlAction>()
-        val navigator = navigatorWith(WalletRootRoute, SupportRoute, onOpenAction = { opened.add(it) })
-        val walletConnect = UrlAction.WalletConnect(WalletConnectLink.Request)
-        val payment = GemDeeplinkService().urlAction("solana:https%3A%2F%2Fexample.com%2Fpay") as UrlAction.Payment
-
-        assertTrue(navigator.openUrlAction(walletConnect))
-        assertTrue(navigator.openUrlAction(payment))
-
-        assertEquals(listOf(walletConnect, payment), opened)
-        assertEquals(listOf(WalletRootRoute, SupportRoute), navigator.backStack.toList())
     }
 
     @Test
@@ -723,14 +681,11 @@ class WalletNavigatorTest {
         navigationService: GemNavigationServiceInterface = mockk(relaxed = true),
         session: StateFlow<Session?> = MutableStateFlow(null),
         scope: CoroutineScope = CoroutineScope(Dispatchers.Unconfined),
-        onOpenAction: (UrlAction) -> Unit = {},
     ): WalletNavigator = WalletNavigator(
         backStack = NavBackStack(*routes),
         currentTab = mutableStateOf(WalletRoute),
-        deeplinkService = GemDeeplinkService(),
         navigationService = navigationService,
         session = session,
         scope = scope,
-        onOpenAction = onOpenAction,
     )
 }

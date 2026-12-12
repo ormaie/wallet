@@ -1,7 +1,6 @@
 package com.gemwallet.android.data.services.gemstone.device
 
 import com.gemwallet.android.application.device.cases.EnablePushForNewWallet
-import com.gemwallet.android.application.device.cases.EnablePushForSupport
 import com.gemwallet.android.application.device.cases.GetPushEnabled
 import com.gemwallet.android.application.device.cases.RefreshPushEnabled
 import com.gemwallet.android.application.device.cases.SetPushToken
@@ -32,19 +31,12 @@ class DevicePushSettings(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + ioDispatcher),
 ) : SwitchPushEnabled,
-    EnablePushForSupport,
     EnablePushForNewWallet,
     GetPushEnabled,
     RefreshPushEnabled,
     SetPushToken {
 
     private val pushEnabledState = MutableStateFlow(false)
-
-    override suspend fun enablePushForSupport(): GemPushState? = withContext(ioDispatcher) {
-        notificationsService.get().askToEnable()?.also { state ->
-            pushEnabledState.value = state.isEnabled
-        }
-    }
 
     override fun enablePushForNewWallet() {
         scope.launch {

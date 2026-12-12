@@ -9,6 +9,5 @@ pub enum GemPushNotification {
     SwapAsset { from_asset_id: AssetId, to_asset_id: AssetId },
     FiatTransaction { wallet_id: WalletId, asset_id: AssetId },
     Stake { wallet_id: WalletId, asset_id: AssetId },
-    Support,
     Test,
 }

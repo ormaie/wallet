@@ -2,7 +2,6 @@ package com.gemwallet.android.data.services.gemstone.di
 
 import android.content.Context
 import com.gemwallet.android.application.device.cases.EnablePushForNewWallet
-import com.gemwallet.android.application.device.cases.EnablePushForSupport
 import com.gemwallet.android.application.device.cases.GetPushEnabled
 import com.gemwallet.android.application.device.cases.RefreshPushEnabled
 import com.gemwallet.android.application.device.cases.RequestPushToken
@@ -84,9 +83,6 @@ object DeviceModule {
 
     @Provides
     fun provideSwitchPushEnabledCase(pushSettings: DevicePushSettings): SwitchPushEnabled = pushSettings
-
-    @Provides
-    fun provideEnablePushForSupportCase(pushSettings: DevicePushSettings): EnablePushForSupport = pushSettings
 
     @Provides
     fun provideEnablePushForNewWalletCase(pushSettings: DevicePushSettings): EnablePushForNewWallet = pushSettings

@@ -113,7 +113,7 @@ Server events, defined by `StreamEvent`:
 | `nft`, `fiatTransaction` | affected wallet id |
 | `walletConfiguration` | wallet id whose configuration must be refreshed |
 | `inAppNotification` | wallet id and notification |
-| `support` | support-stream event |
+| `support` | ignored by the wallet |
 
 Both balance and transaction events carry `assetIds` arrays; the singular `assetId` is gone and every release from [2.104](https://github.com/gemwalletcom/wallet/releases/tag/2.104) reads the arrays. The server closes the connection when a client message cannot be processed, so the client reconnects and replays its subscriptions instead of keeping a silently failed one.
 
@@ -122,7 +122,7 @@ How the apps drive it:
 - Both apps use `GemStreamService` for connection preparation, session eligibility, device synchronization, reconnect resets and event application in the current currency; native observers own foreground and session observation, socket I/O, cancellation and ordered forwarding. Session changes while backgrounded cannot open a connection, and a wallet change finishes the previous observer before opening its replacement.
 - Wallet setup and asset enable or disable rebuild the price subscription from the stored enabled assets; nothing calls `POST /v1/prices`. Extra requests from asset details and swaps are retained across reconnects and cleared on a wallet switch.
 - Subscription changes are serialized; a failed send keeps the assets pending, and each new connection resets the sent state before resubscribing.
-- Events are applied in order, rates before later prices. `GemStreamService::decode_event` applies only local effects (prices, rates, notifications, support); the network follow-up for balance, transaction, NFT, price-alert and fiat events runs through `GemStreamService::sync`, started outside the socket loop so a replayed backlog never delays the price snapshot.
+- Events are applied in order, rates before later prices. `GemStreamService::decode_event` applies only local effects (prices and rates); the network follow-up for balance, transaction, NFT, price-alert and fiat events runs through `GemStreamService::sync`, started outside the socket loop so a replayed backlog never delays the price snapshot.
 
 The server pings every 30 seconds and closes a connection that leaves two pings unanswered; on shutdown it sends a close frame before draining. Backend: [stream loop](../core/apps/api/src/stream/client.rs), [message handling](../core/apps/api/src/stream/observer.rs), [message types](../core/crates/primitives/src/stream.rs), [price payload](../core/crates/primitives/src/websocket.rs).
 

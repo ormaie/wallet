@@ -1,4 +1,4 @@
-use links::{Deeplink, UrlAction};
+use links::Deeplink;
 use primitives::{AssetId, Chain};
 
 #[uniffi::remote(Enum)]
@@ -20,10 +20,6 @@ impl GemDeeplinkService {
     #[uniffi::constructor]
     pub fn new() -> Self {
         Self {}
-    }
-
-    pub fn url_action(&self, url: String) -> Option<UrlAction> {
-        ::payment::classify_url(&url)
     }
 }
 

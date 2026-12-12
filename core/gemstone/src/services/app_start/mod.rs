@@ -17,7 +17,6 @@ use crate::services::device::GemDeviceService;
 use crate::services::error::GemServiceError;
 use crate::services::failures::{StepFailure, record};
 use crate::services::node::GemNodeService;
-use crate::services::support::GemSupportService;
 use crate::services::wallet::GemWalletService;
 use crate::services::wallet_configuration::GemWalletConfigurationService;
 
@@ -30,7 +29,6 @@ pub struct GemAppStartService {
     wallet_configuration: Arc<GemWalletConfigurationService>,
     wallet: Arc<GemWalletService>,
     device: Arc<GemDeviceService>,
-    support: Arc<GemSupportService>,
     nodes: Arc<GemNodeService>,
 }
 
@@ -45,7 +43,6 @@ impl GemAppStartService {
         wallet_configuration: Arc<GemWalletConfigurationService>,
         wallet: Arc<GemWalletService>,
         device: Arc<GemDeviceService>,
-        support: Arc<GemSupportService>,
         nodes: Arc<GemNodeService>,
     ) -> Self {
         Self {
@@ -56,7 +53,6 @@ impl GemAppStartService {
             wallet_configuration,
             wallet,
             device,
-            support,
             nodes,
         }
     }
@@ -80,13 +76,12 @@ impl GemAppStartService {
             recorded(GemAppStartStep::SetupAssets, self.assets.ensure_default_assets()),
             recorded(GemAppStartStep::SetupNodes, self.nodes.ensure_selected_nodes()),
         );
-        let (banners, config_and_assets, device, support) = futures::join!(
+        let (banners, config_and_assets, device) = futures::join!(
             recorded(GemAppStartStep::SetupBanners, self.banners.setup()),
             self.sync_config_and_assets(),
             recorded(GemAppStartStep::SyncDevice, async { self.device.synchronize().await.map(|_| ()) }),
-            recorded(GemAppStartStep::RecoverSupportMessages, self.support.recover_interrupted_messages()),
         );
-        [default_assets, nodes, banners, config_and_assets, device, support].concat()
+        [default_assets, nodes, banners, config_and_assets, device].concat()
     }
 
     pub async fn setup_wallet(&self, wallet: Wallet) -> Vec<GemAppStartFailure> {
@@ -127,12 +122,9 @@ mod tests {
 
     use primitives::AssetId;
 
-    use primitives::{DateTime, SupportMessageStatus};
-
     use super::testkit::AppStartTestkit;
     use super::*;
     use crate::services::node::rules::fallback_node;
-    use crate::services::support::{GemSupportStore, rules::pending_message};
 
     #[test]
     fn test_a_wallet_whose_keystore_cannot_be_read_does_not_stop_the_others() {
@@ -146,18 +138,6 @@ mod tests {
             assert_eq!(chain_failures.len(), 1, "{failures:?}");
             assert!(chain_failures[0].message.contains(&testkit.first.id.id()));
             assert!(!chain_failures[0].message.contains(&testkit.second.id.id()));
-        })
-    }
-
-    #[test]
-    fn test_the_app_start_fails_a_support_message_a_previous_run_left_sending() {
-        block_on(async {
-            let testkit = AppStartTestkit::new().await;
-            testkit.support.save_messages(vec![pending_message("abandoned".into(), "hi".into(), vec![], DateTime::now())]).await.unwrap();
-
-            testkit.service.run().await;
-
-            assert_eq!(testkit.support.statuses(), vec![("abandoned".to_string(), SupportMessageStatus::Failed)]);
         })
     }
 

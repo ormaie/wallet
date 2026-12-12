@@ -11,6 +11,5 @@ pub enum GemStreamEvent {
     Notification { wallet_id: WalletId },
     FiatTransaction { wallet_id: WalletId },
     WalletConfiguration { wallet_id: WalletId },
-    SupportMessage { message_id: String, images: usize },
-    SupportTyping { is_typing: bool },
+    Ignored,
 }

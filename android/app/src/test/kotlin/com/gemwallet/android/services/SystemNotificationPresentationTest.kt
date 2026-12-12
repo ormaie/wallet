@@ -150,7 +150,6 @@ class SystemNotificationPresentationTest {
         assertEquals(SystemNotificationChannel.PriceAlerts, SystemNotificationChannel.fromType("priceAlert"))
         assertEquals(SystemNotificationChannel.Staking, SystemNotificationChannel.fromType("stake"))
         assertEquals(SystemNotificationChannel.General, SystemNotificationChannel.fromType("rewards"))
-        assertEquals(SystemNotificationChannel.Support, SystemNotificationChannel.fromType("support"))
         assertEquals(SystemNotificationChannel.General, SystemNotificationChannel.fromType("buyAsset"))
         assertEquals(SystemNotificationChannel.General, SystemNotificationChannel.fromType(null))
 

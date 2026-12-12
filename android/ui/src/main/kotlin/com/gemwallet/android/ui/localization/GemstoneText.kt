@@ -828,6 +828,7 @@ fun GemListRowTitle.text(context: Context): String = when (this) {
     GemListRowTitle.TERMS_OF_SERVICE -> context.getString(R.string.settings_terms_of_services)
     GemListRowTitle.PRIVACY_POLICY -> context.getString(R.string.settings_privacy_policy)
     GemListRowTitle.WEBSITE -> context.getString(R.string.settings_website)
+    GemListRowTitle.GIT_HUB -> context.getString(R.string.social_github)
     GemListRowTitle.VERSION -> context.getString(R.string.settings_version)
     GemListRowTitle.UPDATE_APP -> context.getString(R.string.update_app_title)
     GemListRowTitle.WALLETS -> context.getString(R.string.wallets_title)
@@ -835,7 +836,6 @@ fun GemListRowTitle.text(context: Context): String = when (this) {
     GemListRowTitle.NOTIFICATIONS -> context.getString(R.string.settings_notifications_title)
     GemListRowTitle.PREFERENCES -> context.getString(R.string.settings_preferences_title)
     GemListRowTitle.WALLET_CONNECT -> context.getString(R.string.wallet_connect_title)
-    GemListRowTitle.SUPPORT -> context.getString(R.string.settings_support)
     GemListRowTitle.ABOUT_US -> context.getString(R.string.settings_aboutus)
     GemListRowTitle.DEVELOPER -> context.getString(R.string.settings_developer)
     GemListRowTitle.AUTHENTICATION -> context.getString(R.string.settings_enable_passcode)
@@ -1070,7 +1070,6 @@ fun GemListSectionTitle.titleRes(): Int? = when (this) {
     GemListSectionTitle.NONE -> null
     GemListSectionTitle.BALANCES -> R.string.asset_balances
     GemListSectionTitle.INFO -> R.string.common_info
-    GemListSectionTitle.COMMUNITY -> R.string.settings_community
     GemListSectionTitle.MANAGE -> R.string.common_manage
     GemListSectionTitle.RESOURCES -> R.string.asset_resources
     GemListSectionTitle.SOCIAL_LINKS -> R.string.social_links
@@ -1160,8 +1159,6 @@ fun GemEmptyStateText.text(context: Context, symbol: String): String = when (thi
     GemEmptyStateText.SEARCH_ACTIVITY_TITLE -> context.getString(R.string.activity_state_empty_search_title)
     GemEmptyStateText.SEARCH_ACTIVITY_DESCRIPTION -> context.getString(R.string.activity_state_empty_search_description)
     GemEmptyStateText.SEARCH_NETWORKS_TITLE -> context.getString(R.string.networks_state_empty_search_title)
-    GemEmptyStateText.SUPPORT_TITLE -> context.getString(R.string.support_state_empty_title)
-    GemEmptyStateText.SUPPORT_DESCRIPTION -> context.getString(R.string.support_state_empty_description)
     GemEmptyStateText.NO_RESULTS_FOUND_TITLE -> context.getString(R.string.common_no_results_found)
 }
 

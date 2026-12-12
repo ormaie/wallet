@@ -225,7 +225,6 @@ dependencies {
     implementation(project(":features:settings:viewmodels"))
     implementation(project(":features:contacts:presents"))
     implementation(project(":features:price_alerts:presents"))
-    implementation(project(":features:support:presents"))
     implementation(project(":features:nft:presents"))
     implementation(project(":features:wallet_connector:presents"))
     implementation(project(":features:wallet_connector:viewmodels"))

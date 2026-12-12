@@ -49,6 +49,7 @@ class ShowSystemNotificationImpl @Inject constructor(
     }
 
     override suspend fun showNotification(title: String?, subtitle: String?, type: String?, rawData: String?) {
+        if (type == "support") return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ActivityCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {

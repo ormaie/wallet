@@ -1,12 +1,5 @@
 package com.gemwallet.android.ui.navigation.routes
 
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.UriHandler
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.gemwallet.android.features.assets.presents.select.SelectAssetScreen
@@ -27,12 +20,10 @@ import com.gemwallet.android.features.settings.presents.developer.DeveloperPayme
 import com.gemwallet.android.features.settings.presents.developer.DeveloperScreen
 import com.gemwallet.android.features.settings.presents.security.SecurityScreen
 import com.gemwallet.android.features.settings.viewmodels.models.PreferencesAction
-import com.gemwallet.android.features.support.presents.SupportChatScreen
 import com.gemwallet.android.ui.models.navigation.RouteArgument
 import com.gemwallet.android.ui.navigation.WalletNavigator
 import com.gemwallet.android.ui.navigation.assetIdArgument
 import com.gemwallet.android.ui.navigation.routeArguments
-import com.gemwallet.android.ui.open
 import com.wallet.core.primitives.AssetId
 import com.wallet.core.primitives.Chain
 import kotlinx.serialization.Serializable
@@ -75,9 +66,6 @@ data class AssetPriceAlertsRoute(val assetId: AssetId) : NavKey
 
 @Serializable
 data class SetPriceAlertRoute(val assetId: AssetId) : NavKey
-
-@Serializable
-data object SupportRoute : NavKey
 
 @Serializable
 data object PreferencesRoute : NavKey
@@ -201,27 +189,5 @@ fun EntryProviderScope<NavKey>.settingsScreen(navigator: WalletNavigator, onPaym
                 }
             },
         )
-    }
-
-    entry<SupportRoute> { key ->
-        val context = LocalContext.current
-        val defaultUriHandler = LocalUriHandler.current
-        val currentOnOpenUrl by rememberUpdatedState(navigator::openNotificationUrl)
-        val uriHandler = remember(defaultUriHandler, context) {
-            object : UriHandler {
-                override fun openUri(uri: String) {
-                    if (!currentOnOpenUrl(uri)) {
-                        defaultUriHandler.open(context, uri)
-                    }
-                }
-            }
-        }
-        CompositionLocalProvider(LocalUriHandler provides uriHandler) {
-            SupportChatScreen(
-                message = navigator.routeMessage(key),
-                onMessageShown = { navigator.clearRouteMessage(key) },
-                onCancel = onCancel,
-            )
-        }
     }
 }

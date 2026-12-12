@@ -181,7 +181,7 @@ mod tests {
             assert_eq!(permissions.requests.load(Ordering::SeqCst), 1);
             assert!(!service.preferences.should_ask_notifications(), "the ask is recorded, so the 30-day wait applies");
 
-            assert!(service.ask_to_enable().await.is_none(), "opening support or adding a wallet within the wait does not ask again");
+            assert!(service.ask_to_enable().await.is_none(), "adding a wallet within the wait does not ask again");
             assert_eq!(permissions.requests.load(Ordering::SeqCst), 1);
         })
     }

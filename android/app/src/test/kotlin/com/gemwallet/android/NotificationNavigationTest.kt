@@ -8,7 +8,6 @@ import com.gemwallet.android.testkit.mockTransaction
 import com.gemwallet.android.testkit.mockWalletId
 import com.gemwallet.android.ui.navigation.routes.AssetRoute
 import com.gemwallet.android.ui.navigation.routes.ChartRoute
-import com.gemwallet.android.ui.navigation.routes.SupportRoute
 import com.gemwallet.android.ui.navigation.routes.TransactionRoute
 import com.wallet.core.primitives.Chain
 import io.mockk.coEvery
@@ -75,13 +74,8 @@ class NotificationNavigationTest {
     }
 
     @Test
-    fun `support needs no asset`() = runBlocking {
-        assertEquals(PendingNavigation.Routes(listOf(SupportRoute), GemNavigationTab.SETTINGS), navigation(GemNavigationTarget.Support).prepareNavigation(type, data))
-        verify(exactly = 0) { walletSessionService.setCurrentWalletId(any()) }
-    }
-
-    @Test
     fun `a target Core could not prepare navigates nowhere`() = runBlocking {
         assertEquals(emptyList<Any>(), navigation(GemNavigationTarget.None).prepareNavigation(type, data).routes)
+        verify(exactly = 0) { walletSessionService.setCurrentWalletId(any()) }
     }
 }
