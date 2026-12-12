@@ -31,6 +31,7 @@ import com.gemwallet.android.ui.models.ToastEmitter
 import com.gemwallet.android.ui.models.ToastEmitterImpl
 import com.gemwallet.android.ui.models.ToastMessage
 import com.wallet.core.primitives.Asset
+import com.wallet.core.primitives.AssetData
 import com.wallet.core.primitives.AssetId
 import com.wallet.core.primitives.Chain
 import com.wallet.core.primitives.Currency
@@ -38,6 +39,7 @@ import com.wallet.core.primitives.RecentActivityType
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -47,8 +49,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -142,25 +146,65 @@ open class BaseSelectAssetViewModel(
         .flowOn(ioDispatcher)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    private val assets = search.items(filters)
-        .map { items ->
-            val current = session.value
-            items
-                .map { item ->
-                    val account = item.account.takeIf { it.address.isNotEmpty() } ?: current?.wallet?.getAccount(item.asset.id.chain)
-                    if (account == null || account == item.account) item else item.copy(account = account)
-                }
-                .toAssetInfoDataAggregates(current?.currency ?: Currency.USD, flow.rowStyle)
+    private data class AssetRows(val items: List<AssetInfoDataAggregate>, val pinnedIds: List<String> = items.filter { it.pinned }.map { it.id.toIdentifier() })
+
+    private fun assetItems(items: List<AssetData>): List<AssetInfoDataAggregate> {
+        val current = session.value
+        return items
+            .map { item ->
+                val account = item.account.takeIf { it.address.isNotEmpty() } ?: current?.wallet?.getAccount(item.asset.id.chain)
+                if (account == null || account == item.account) item else item.copy(account = account)
+            }
+            .toAssetInfoDataAggregates(current?.currency ?: Currency.USD, flow.rowStyle)
+    }
+
+    private suspend fun assetsBeyondLimit(current: SelectAssetFilters, missing: Set<AssetId>): List<AssetData> {
+        if (missing.isEmpty()) return emptyList()
+        val ids = GemAssetFilter.ChainsOrAssetIds(emptyList(), missing.map { it.toIdentifier() })
+        val lookup = current.copy(filters = current.filters + ids)
+        return search.items(flowOf(lookup)).first()
+    }
+
+    private fun manageRows(current: SelectAssetFilters?): Flow<AssetRows> {
+        if (current?.session == null) return flowOf(AssetRows(emptyList()))
+        val results = search.items(flowOf(current))
+        if (current.query.isNotBlank()) return results.map { AssetRows(assetItems(it)) }
+
+        val initialPins = linkedMapOf<AssetId, Boolean>()
+        return results.map { items ->
+            val byId = items.associateByTo(linkedMapOf()) { it.asset.id }
+            if (items.size == current.limit) {
+                assetsBeyondLimit(current, initialPins.keys - byId.keys).associateByTo(byId) { it.asset.id }
+            }
+            initialPins.keys.retainAll(byId.keys)
+            for ((id, item) in byId) {
+                if (initialPins.size == current.limit) break
+                initialPins.putIfAbsent(id, item.metadata.isPinned)
+            }
+            AssetRows(
+                items = assetItems(initialPins.keys.map { byId.getValue(it) }),
+                pinnedIds = initialPins.filterValues { it }.keys.map { it.toIdentifier() },
+            )
         }
+    }
+
+    private fun assetRows(type: GemSelectAssetType): Flow<AssetRows> = if (type == GemSelectAssetType.Manage) {
+        filters.flatMapLatest { manageRows(it) }
+    } else {
+        search.items(filters).map { AssetRows(assetItems(it)) }
+    }
+
+    private val assets = assetRows(selectType)
         .flowOn(ioDispatcher)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AssetRows(emptyList()))
 
     data class AssetSections(val state: GemSelectAssetState, val popular: List<AssetInfoDataAggregate>, val pinned: List<AssetInfoDataAggregate>, val unpinned: List<AssetInfoDataAggregate>)
 
-    private fun assetSections(items: List<AssetInfoDataAggregate>, isSearching: Boolean): AssetSections {
+    private fun assetSections(rows: AssetRows, isSearching: Boolean): AssetSections {
+        val items = rows.items
         val view = flow.view(
             assetIds = items.map { it.asset.id.toIdentifier() },
-            pinnedAssetIds = items.filter { it.pinned }.map { it.asset.id.toIdentifier() },
+            pinnedAssetIds = rows.pinnedIds,
             isSearching = isSearching,
         )
         val section = { kind: GemAssetSectionKind -> items.assets(view.sections.firstOrNull { it.kind == kind }?.assetIds.orEmpty()) { it.asset.id } }
@@ -238,7 +282,7 @@ open class BaseSelectAssetViewModel(
     }
 
     fun onTogglePin(assetId: AssetId) = viewModelScope.launch(ioDispatcher) {
-        val item = assets.value.firstOrNull { it.asset.id == assetId } ?: return@launch
+        val item = assets.value.items.firstOrNull { it.asset.id == assetId } ?: return@launch
         runCatchingCancellable { service.setAssetPinned(item.asset.toGem(), !item.pinned) }
             .onSuccess { emitToast(it.message(context)) }
             .onFailure { Log.e(TAG, "pinning ${assetId.toIdentifier()} failed", it) }

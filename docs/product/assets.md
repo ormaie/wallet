@@ -71,7 +71,9 @@ flowchart LR
 
 | When | Expected | Why |
 |---|---|---|
-| An asset is turned off | it leaves the list and keeps its data | |
+| An asset is turned off | it leaves the wallet home screen and keeps its data. Turning off a pinned asset also unpins it | |
+| The user toggles assets or balances refresh in Manage tokens | switches update in place. Rows keep their order and section until the user changes wallets, searches, changes filters or reopens the screen | the next switch stays under the user’s finger |
+| The user searches in Manage tokens | results follow search relevance | |
 | The custom token is unverified | "Know What You're Adding" shows before it is added | |
 | The user picks an asset | Recents: the assets the user recently used, per wallet, most recent first | |
 | The list below Recents is filtered | Recents follow the same filters | picking an asset to sell never offers one that cannot be sold |

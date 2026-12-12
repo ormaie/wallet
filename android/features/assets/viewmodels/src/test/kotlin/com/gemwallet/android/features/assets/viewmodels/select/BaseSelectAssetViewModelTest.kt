@@ -1,11 +1,16 @@
 package com.gemwallet.android.features.assets.viewmodels.select
 
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.viewModelScope
 import com.gemwallet.android.application.assets.values.AssetsQueryFilter
 import com.gemwallet.android.application.assets.values.chains
+import com.gemwallet.android.application.assets.values.chainsOrAssets
 import com.gemwallet.android.application.assets.values.toQueryFilter
 import com.gemwallet.android.application.session.cases.GetSession
+import com.gemwallet.android.data.services.store.queries.AssetsQuery
 import com.gemwallet.android.data.services.store.queries.RecentActivityQuery
+import com.gemwallet.android.ext.toIdentifier
 import com.gemwallet.android.features.assets.viewmodels.select.models.SelectAssetFilters
 import com.gemwallet.android.features.assets.viewmodels.select.models.SelectSearch
 import com.gemwallet.android.testkit.MainDispatcherRule
@@ -13,6 +18,7 @@ import com.gemwallet.android.testkit.mockAccount
 import com.gemwallet.android.testkit.mockAsset
 import com.gemwallet.android.testkit.mockAssetData
 import com.gemwallet.android.testkit.mockAssetId
+import com.gemwallet.android.testkit.mockAssetMetaData
 import com.gemwallet.android.testkit.mockGemEmptyState
 import com.gemwallet.android.testkit.mockSession
 import com.gemwallet.android.testkit.mockWallet
@@ -36,14 +42,17 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import uniffi.gemstone.GemAssetAction
 import uniffi.gemstone.GemAssetFilter
+import uniffi.gemstone.GemAssetItemTrailing
 import uniffi.gemstone.GemAssetSelectionServiceInterface
 import uniffi.gemstone.GemAssetsFilterSession
 import uniffi.gemstone.GemSelectAssetFlow
@@ -73,6 +82,124 @@ class BaseSelectAssetViewModelTest {
 
     private val ethereum = mockAsset(id = mockAssetId(chain = Chain.Ethereum), name = "Ethereum", symbol = "ETH", decimals = 18u)
     private val bitcoin = mockAsset(name = "Bitcoin", symbol = "BTC", decimals = 8u)
+
+    private val sessions = MutableStateFlow(mockSession(wallet = wallet))
+    private val eth = mockAssetData(asset = ethereum)
+    private val btc = mockAssetData(asset = bitcoin)
+    private val results = MutableStateFlow(listOf(eth, btc))
+
+    private fun tokenList(selectType: GemSelectAssetType = GemSelectAssetType.Manage): SelectAssetViewModel {
+        val session = mockk<GetSession> { every { this@mockk.invoke() } returns sessions }
+        val query = mockk<AssetsQuery> {
+            every { this@mockk(any(), any(), any(), any(), any()) } answers {
+                val filters = arg<Set<AssetsQueryFilter>>(3)
+                val ids = filters.chainsOrAssets()?.assetIds
+                val chains = filters.chains()
+                val limit = arg<Int>(4)
+                results.map { items ->
+                    items.filter { (ids == null || it.asset.id.toIdentifier() in ids) && (chains.isEmpty() || it.asset.id.chain in chains) }.take(limit)
+                }
+            }
+        }
+        val service = mockk<GemAssetSelectionServiceInterface>(relaxed = true) {
+            every { flow(any()) } returns selectType.flow()
+            every { walletFlow(any(), any()) } returns GemSelectAssetWalletFlow(flow = selectType.flow(), chains = emptyList(), showsAddToken = false, showsChainFilter = false, emptyState = mockGemEmptyState())
+        }
+        val recents = mockk<RecentActivityQuery> { every { this@mockk(any(), any(), any(), any()) } returns flowOf(emptyList()) }
+        return SelectAssetViewModel(selectType, emptyList(), session, query, recents, service, dispatcher, mockk(relaxed = true)).also { models.add(it) }
+    }
+
+    @Test
+    fun `a switch updates in place until manage tokens reopens`() = runTest(dispatcher) {
+        val model = tokenList()
+        advanceUntilIdle()
+
+        results.value = listOf(btc.copy(metadata = mockAssetMetaData(isBalanceEnabled = true)), eth)
+        advanceUntilIdle()
+
+        assertEquals(listOf(ethereum.id, bitcoin.id), model.sections.value.unpinned.map { it.id })
+        assertEquals(GemAssetItemTrailing.Toggle(true), model.sections.value.unpinned.last().row.trailing)
+        val reopened = tokenList()
+        advanceUntilIdle()
+        assertEquals(listOf(bitcoin.id, ethereum.id), reopened.sections.value.unpinned.map { it.id })
+    }
+
+    @Test
+    fun `turning off a pinned token keeps its section without restoring its pin`() = runTest(dispatcher) {
+        results.value = listOf(eth.copy(metadata = mockAssetMetaData(isBalanceEnabled = true, isPinned = true)), btc)
+        val model = tokenList()
+        advanceUntilIdle()
+
+        results.value = listOf(btc, eth)
+        advanceUntilIdle()
+
+        val row = model.sections.value.pinned.single()
+        assertEquals(ethereum.id, row.id)
+        assertFalse(row.pinned)
+        assertFalse(row.balanceEnabled)
+    }
+
+    @Test
+    fun `a disabled token below the result limit keeps its row with fresh data`() = runTest(dispatcher) {
+        val tokens = (1..100).map { mockAssetData(asset = mockAsset(id = mockAssetId(Chain.Ethereum, "0x$it"), type = AssetType.ERC20)) }
+        results.value = listOf(btc.copy(metadata = mockAssetMetaData(isBalanceEnabled = true))) + tokens
+        val model = tokenList()
+        advanceUntilIdle()
+
+        results.value = tokens + btc
+        advanceUntilIdle()
+
+        val rows = model.sections.value.unpinned
+        assertEquals(100, rows.size)
+        assertEquals(bitcoin.id, rows.first().id)
+        assertFalse(rows.first().balanceEnabled)
+    }
+
+    @Test
+    fun `new tokens append and tokens outside the filter disappear`() = runTest(dispatcher) {
+        results.value = listOf(eth)
+        val model = tokenList()
+        advanceUntilIdle()
+
+        results.value = listOf(btc, eth)
+        advanceUntilIdle()
+        assertEquals(listOf(ethereum.id, bitcoin.id), model.sections.value.unpinned.map { it.id })
+
+        model.onChainFilter(Chain.Bitcoin)
+        advanceUntilIdle()
+        assertEquals(listOf(bitcoin.id), model.sections.value.unpinned.map { it.id })
+        model.onClearFilters()
+        advanceUntilIdle()
+        assertEquals(listOf(bitcoin.id, ethereum.id), model.sections.value.unpinned.map { it.id })
+    }
+
+    @Test
+    fun `another wallet starts with its own order`() = runTest(dispatcher) {
+        val model = tokenList()
+        advanceUntilIdle()
+        results.value = listOf(btc, eth)
+        advanceUntilIdle()
+
+        sessions.value = mockSession(wallet = wallet.copy(id = WalletId("multicoin_0xdef")))
+        advanceUntilIdle()
+        assertEquals(listOf(bitcoin.id, ethereum.id), model.sections.value.unpinned.map { it.id })
+    }
+
+    @Test
+    fun `search results and other pickers follow ranking updates`() = runTest(dispatcher) {
+        val manage = tokenList()
+        val send = tokenList(GemSelectAssetType.Send)
+        advanceUntilIdle()
+        manage.queryState.setTextAndPlaceCursorAtEnd("coin")
+        Snapshot.sendApplyNotifications()
+        advanceUntilIdle()
+
+        results.value = listOf(btc, eth)
+        advanceUntilIdle()
+
+        assertEquals(listOf(bitcoin.id, ethereum.id), manage.sections.value.unpinned.map { it.id })
+        assertEquals(listOf(bitcoin.id, ethereum.id), send.sections.value.unpinned.map { it.id })
+    }
 
     private fun sendFlow(): GemSelectAssetFlow = mockk(relaxed = true) {
         every { action } returns GemAssetAction.SEND
