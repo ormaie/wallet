@@ -1185,22 +1185,6 @@ fun mockGemAuthenticationPreview(
     message = message,
 )
 
-fun mockGemAutocloseDraft(
-    takeProfit: uniffi.gemstone.GemAutocloseDraftField = mockGemAutocloseDraftField(),
-    stopLoss: uniffi.gemstone.GemAutocloseDraftField = mockGemAutocloseDraftField(),
-) = uniffi.gemstone.GemAutocloseDraft(
-    takeProfit = takeProfit,
-    stopLoss = stopLoss,
-)
-
-fun mockGemAutocloseDraftField(
-    value: String? = null,
-    isEdited: Boolean = false,
-) = uniffi.gemstone.GemAutocloseDraftField(
-    value = value,
-    isEdited = isEdited,
-)
-
 fun mockGemChainRow(
     chain: String = com.wallet.core.primitives.Chain.Bitcoin.string,
     title: String = "",
@@ -1677,14 +1661,6 @@ fun mockGemHeaderButtonAction(): uniffi.gemstone.GemHeaderButtonAction = uniffi.
 
 fun mockGemInfoTopic(): uniffi.gemstone.GemInfoTopic = uniffi.gemstone.GemInfoTopic.RegionUnavailable(country = "")
 
-fun mockGemLeverageSelection(
-    options: List<uniffi.gemstone.GemPickerOption> = emptyList(),
-    selected: uniffi.gemstone.GemPickerOption = mockGemPickerOption(),
-) = uniffi.gemstone.GemLeverageSelection(
-    options = options,
-    selected = selected,
-)
-
 fun mockGemLocalizedText(): uniffi.gemstone.GemLocalizedText = uniffi.gemstone.GemLocalizedText.WalletDefaultName(index = 0)
 
 fun mockGemNetworkFeeScreen(
@@ -1769,68 +1745,6 @@ fun mockGemPaymentRecipient(
 ) = uniffi.gemstone.GemPaymentRecipient(
     recipient = recipient,
     amount = amount,
-)
-
-fun mockGemPerpetualAmountSession(
-    action: uniffi.gemstone.GemPerpetualPositionAction = mockGemPerpetualPositionAction(),
-    leverage: uniffi.gemstone.GemLeverageSelection? = null,
-    takeProfitPercent: UByte = 0u,
-    stopLossPercent: UByte = 0u,
-    autoclose: uniffi.gemstone.GemAutocloseDraft = mockGemAutocloseDraft(),
-    format: uniffi.gemstone.GemNumberFormat = mockGemNumberFormat(),
-) = uniffi.gemstone.GemPerpetualAmountSession(
-    action = action,
-    leverage = leverage,
-    takeProfitPercent = takeProfitPercent,
-    stopLossPercent = stopLossPercent,
-    autoclose = autoclose,
-    format = format,
-)
-
-fun mockGemPerpetualDetails(
-    title: String = "",
-    sections: List<uniffi.gemstone.GemPerpetualSection> = emptyList(),
-    modifyButtons: List<uniffi.gemstone.GemPerpetualButtonRow> = emptyList(),
-    position: uniffi.gemstone.PerpetualPosition? = null,
-    positionRow: uniffi.gemstone.GemPerpetualPositionRow? = null,
-    associatedAssets: List<uniffi.gemstone.GemPerpetualAssociatedAssetRow> = emptyList(),
-) = uniffi.gemstone.GemPerpetualDetails(
-    title = title,
-    sections = sections,
-    modifyButtons = modifyButtons,
-    position = position,
-    positionRow = positionRow,
-    associatedAssets = associatedAssets,
-)
-
-fun mockGemPerpetualPositionAction(): uniffi.gemstone.GemPerpetualPositionAction = uniffi.gemstone.GemPerpetualPositionAction.Open(data = mockGemPerpetualTransferData())
-
-fun mockGemPerpetualTransferData(
-    provider: uniffi.gemstone.PerpetualProvider = uniffi.gemstone.PerpetualProvider.HYPERCORE,
-    direction: uniffi.gemstone.PerpetualDirection = uniffi.gemstone.PerpetualDirection.SHORT,
-    asset: uniffi.gemstone.Asset = mockAsset().toGem(),
-    baseAsset: uniffi.gemstone.Asset = mockAsset().toGem(),
-    assetIndex: Int = 0,
-    price: Double = 0.0,
-    leverage: UByte = 0u,
-    marginType: uniffi.gemstone.PerpetualMarginType = uniffi.gemstone.PerpetualMarginType.CROSS,
-) = uniffi.gemstone.GemPerpetualTransferData(
-    provider = provider,
-    direction = direction,
-    asset = asset,
-    baseAsset = baseAsset,
-    assetIndex = assetIndex,
-    price = price,
-    leverage = leverage,
-    marginType = marginType,
-)
-
-fun mockGemPickerOption(
-    value: UByte = 0u,
-    label: uniffi.gemstone.GemLocalizedText = mockGemLocalizedText(),
-) = uniffi.gemstone.GemPickerOption(
-    value = value,
-    label = label,
 )
 
 fun mockGemPrecision(): uniffi.gemstone.GemPrecision = uniffi.gemstone.GemPrecision.Fraction(min = 0, max = 0)
@@ -2245,7 +2159,6 @@ fun mockGemWalletHomeViewState(
     walletRow: uniffi.gemstone.GemWalletRow = mockGemWalletRow(),
     header: uniffi.gemstone.GemValueHeader = mockGemValueHeader(),
     showCollections: Boolean = false,
-    showsPerpetuals: Boolean = false,
     banner: uniffi.gemstone.GemWalletBanner? = null,
     pinnedAssetIds: List<String> = emptyList(),
     assetIds: List<String> = emptyList(),
@@ -2253,7 +2166,6 @@ fun mockGemWalletHomeViewState(
     walletRow = walletRow,
     header = header,
     showCollections = showCollections,
-    showsPerpetuals = showsPerpetuals,
     banner = banner,
     pinnedAssetIds = pinnedAssetIds,
     assetIds = assetIds,
@@ -2287,12 +2199,10 @@ fun mockGemWalletSearchResultsView(
     state: uniffi.gemstone.GemWalletSearchState = mockGemWalletSearchState(),
     pinnedAssetIds: List<String> = emptyList(),
     assetIds: List<String> = emptyList(),
-    perpetuals: List<uniffi.gemstone.GemPerpetualMarketItem> = emptyList(),
 ) = uniffi.gemstone.GemWalletSearchResultsView(
     state = state,
     pinnedAssetIds = pinnedAssetIds,
     assetIds = assetIds,
-    perpetuals = perpetuals,
 )
 
 fun mockGemWalletSearchState(
@@ -2300,8 +2210,6 @@ fun mockGemWalletSearchState(
     showsRecents: Boolean = false,
     showsPinned: Boolean = false,
     showsAssets: Boolean = false,
-    showsPinnedPerpetuals: Boolean = false,
-    showsPerpetuals: Boolean = false,
     showsLists: Boolean = false,
     showsNfts: Boolean = false,
 ) = uniffi.gemstone.GemWalletSearchState(
@@ -2309,8 +2217,6 @@ fun mockGemWalletSearchState(
     showsRecents = showsRecents,
     showsPinned = showsPinned,
     showsAssets = showsAssets,
-    showsPinnedPerpetuals = showsPinnedPerpetuals,
-    showsPerpetuals = showsPerpetuals,
     showsLists = showsLists,
     showsNfts = showsNfts,
 )
@@ -2320,9 +2226,6 @@ fun mockGemWalletSearchView(
     pinnedAssetIds: List<String> = emptyList(),
     assetIds: List<String> = emptyList(),
     hasMoreAssets: Boolean = false,
-    pinnedPerpetuals: List<uniffi.gemstone.GemPerpetualMarketItem> = emptyList(),
-    perpetuals: List<uniffi.gemstone.GemPerpetualMarketItem> = emptyList(),
-    hasMorePerpetuals: Boolean = false,
     lists: List<uniffi.gemstone.GemSearchListRow> = emptyList(),
     nfts: List<uniffi.gemstone.GemNftEntry> = emptyList(),
     hasMoreNfts: Boolean = false,
@@ -2332,9 +2235,6 @@ fun mockGemWalletSearchView(
     pinnedAssetIds = pinnedAssetIds,
     assetIds = assetIds,
     hasMoreAssets = hasMoreAssets,
-    pinnedPerpetuals = pinnedPerpetuals,
-    perpetuals = perpetuals,
-    hasMorePerpetuals = hasMorePerpetuals,
     lists = lists,
     nfts = nfts,
     hasMoreNfts = hasMoreNfts,

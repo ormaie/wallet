@@ -5,7 +5,7 @@ pub(crate) mod testkit;
 
 use std::sync::Arc;
 
-use primitives::{AssetId, PerpetualAccountMode, WalletId};
+use primitives::{AssetId, WalletId};
 
 use strum::AsRefStr;
 
@@ -27,7 +27,6 @@ enum WalletPreferenceKey {
     CompleteInitialLoadAssets,
     CompleteInitialLoadTransactions,
     CompleteInitialWalletConfiguration,
-    PerpetualAccountMode,
     QrSignerXfp,
 }
 
@@ -45,13 +44,6 @@ impl GemWalletPreferencesService {
 }
 
 impl GemWalletPreferencesService {
-    pub fn get_perpetual_account_mode(&self, wallet_id: WalletId) -> PerpetualAccountMode {
-        match self.store.get(wallet_id, WalletPreferenceKey::PerpetualAccountMode.as_ref().to_string()).as_deref() {
-            Some("unified") => PerpetualAccountMode::Unified,
-            _ => PerpetualAccountMode::Standard,
-        }
-    }
-
     pub fn get_assets_timestamp(&self, wallet_id: WalletId) -> u64 {
         self.get_timestamp(wallet_id, WalletPreferenceKey::AssetsTimestamp)
     }
@@ -111,18 +103,8 @@ impl GemWalletPreferencesService {
         Ok(())
     }
 
-    pub fn set_perpetual_account_mode(&self, wallet_id: WalletId, mode: PerpetualAccountMode) -> Result<(), GemServiceError> {
-        let value = match mode {
-            PerpetualAccountMode::Standard => "standard",
-            PerpetualAccountMode::Unified => "unified",
-        };
-        self.set_value(wallet_id, WalletPreferenceKey::PerpetualAccountMode.as_ref().to_string(), value.to_string())
-    }
-
     pub fn is_qr_signer(&self, wallet_id: WalletId) -> bool {
-        self.store
-            .get(wallet_id, WalletPreferenceKey::QrSignerXfp.as_ref().to_string())
-            .is_some_and(|value| !value.is_empty())
+        self.store.get(wallet_id, WalletPreferenceKey::QrSignerXfp.as_ref().to_string()).is_some_and(|value| !value.is_empty())
     }
 
     pub fn qr_signer_xfp(&self, wallet_id: WalletId) -> Option<String> {
@@ -207,10 +189,6 @@ mod tests {
         assert_eq!(steps.map(|step| service.is_initial_load_completed(wallet.clone(), step)), [true; 2]);
         assert!(service.is_wallet_configuration_completed(wallet.clone()));
         assert!(!service.is_wallet_configuration_completed(other.clone()));
-
-        service.set_perpetual_account_mode(wallet.clone(), PerpetualAccountMode::Unified).unwrap();
-        assert_eq!(service.get_perpetual_account_mode(wallet.clone()), PerpetualAccountMode::Unified);
-        assert_eq!(service.get_perpetual_account_mode(other), PerpetualAccountMode::Standard);
 
         assert!(!service.is_qr_signer(wallet.clone()));
         assert_eq!(service.qr_signer_xfp(wallet.clone()), None);

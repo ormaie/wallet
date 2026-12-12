@@ -12,7 +12,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gemwallet.android.domains.confirm.ConfirmTransferInput
 import com.gemwallet.android.features.stake.presents.ValidatorSelectScene
-import com.gemwallet.android.features.transfer.presents.amount.dialogs.AmountAutocloseSheet
 import com.gemwallet.android.features.transfer.viewmodels.amount.AmountViewModel
 import com.gemwallet.android.ui.components.animation.navigationSlideTransition
 import com.gemwallet.android.ui.components.screen.LoadingScene
@@ -37,7 +36,6 @@ fun AmountScreen(onCancel: () -> Unit, onConfirm: (ConfirmTransferInput) -> Unit
     }
 
     var isSelectValidator by rememberSaveable { mutableStateOf(false) }
-    var showsAutoclose by rememberSaveable { mutableStateOf(false) }
     val canPickValidator = (uiState.extras as? GemAmountExtras.Validator)?.canSelect == true
     BackHandler(isSelectValidator && canPickValidator) { isSelectValidator = false }
 
@@ -91,23 +89,9 @@ fun AmountScreen(onCancel: () -> Unit, onConfirm: (ConfirmTransferInput) -> Unit
                         extras = uiState.extras,
                         onPickValidator = { isSelectValidator = true },
                         onSelectResource = viewModel::selectResource,
-                        onSelectLeverage = viewModel::selectLeverage,
-                        onOpenAutoclose = {
-                            viewModel.perpetualProvider?.onAutocloseOpened(viewModel.amount.text.toString())
-                            showsAutoclose = true
-                        },
                     )
                 },
             )
         }
-    }
-
-    viewModel.perpetualProvider?.let { perpetual ->
-        AmountAutocloseSheet(
-            isVisible = showsAutoclose,
-            provider = perpetual,
-            amount = viewModel.amount.text.toString(),
-            onDismiss = { showsAutoclose = false },
-        )
     }
 }

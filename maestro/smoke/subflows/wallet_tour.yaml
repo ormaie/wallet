@@ -20,7 +20,6 @@ appId: ${APP_ID}
 - runFlow: swap.yaml
 - runFlow: swap_pair.yaml
 - runFlow: stake.yaml
-- runFlow: perpetuals.yaml
 - runFlow: currency.yaml
 - runFlow: networks.yaml
 - runFlow: wallet_connect.yaml

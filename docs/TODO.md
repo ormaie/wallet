@@ -39,13 +39,11 @@ This map routes work to current owners. It groups existing ids rather than creat
 | Asset chart/market/alerts sections | `GemChartService`, `GemChartSession`, shared list renderer | — |
 | Receive, QR display, address details | `GemReceiveService`, `GemAddressDetailsService`, `GemCopy`, payment encoding | Retain existing native QR/share adapters |
 | Scanner, payment links, deep links and pushes | Existing payment decoder, `GemPaymentService`, push/navigation preparation | — |
-| Amount entry, fiat equivalent, amount extras | `GemAmountService`, `GemAmountRequest`, `GemAmountEntry`, `GemPerpetualAmountSession` | — |
+| Amount entry, fiat equivalent, amount extras | `GemAmountService`, `GemAmountRequest`, `GemAmountEntry` | — |
 | Confirmation, fees, simulation, acquisition | `GemConfirmTransferService`, `GemConfirmation`, `GemConfirmScreen`, shared headers/rows/info | — |
 | Swap, providers, slippage and swap details | `GemSwapQuoteService`, `GemSwapSession`, `GemSlippageSession` | — |
 | Activity, asset/position history, transaction details | `GemTransactionsService`, `GemTransactionDetailsService`, detail records, native indexed queries | — |
 | Buy/sell quotes, provider opening, fiat history | `GemFiatQuoteService`, `GemFiatSession`, existing fiat transaction owner | — |
-| Perpetual market list/search/pins and balance | `GemPerpetualService`, market session/rows, native search indexes | — |
-| Perpetual position/details/candles/activity | `GemPerpetualDetailsService`, `GemCandleSession`, position rows, chart load rules | — |
 | Stake, validators, delegation and claim | `GemStakeService`, validator/delegation records, generated transfer input | preserve exact atomic values |
 | NFT root/collection/unverified, detail/report/avatar | `GemNftService`, `GemCollectibleService`, shared rich rows and avatar flow | — |
 | Price-alert list/target/auto-alert controls | `GemPriceAlertService`, alert session and existing notification port | — |
@@ -155,7 +153,6 @@ Findings from reviewing commits that nobody has accepted yet, and not all of the
 - **AUD497** **S** **A fiat provider's 4xx answers 200.** Since 1a047834de and fcb9b66b1c a provider 4xx becomes `ApiError::ok` ([`error.rs`](../core/apps/api/src/error.rs)), so a Transak webhook whose token refresh gets a 4xx returns 200 and Transak never retries it.
 - **AUD498** **S** **`GET /v1/config` fails when the country is unknown.** Without Cloudflare's country header, a failed IP lookup fails the whole response, not just its features ([`config_client.rs`](../core/crates/services/src/app/config_client.rs), 1c48adc169, 7891a02533), and the required `features` field breaks the cached config older apps decode.
 - **AUD501** **S** **THORChain vault addresses fail on one bad Zcash TEX address.** `get_vault_addresses` ([`swapper.rs`](../core/crates/swapper/src/swapper.rs)) fails as a whole when one TEX address doesn't parse (d1c16e81aa). Wallet-critical.
-- **BD508** **S** **Perpetual chart markers differ in colour** (477993aef7).
   - **iOS:** [`CandlestickCanvas.swift`](../ios/Packages/PrimitivesComponents/Sources/Views/CandlestickCanvas.swift) draws the ring and arrow in `Colors.white`.
   - **Android:** [`GemCandlestickChart.kt`](../android/ui/src/main/kotlin/com/gemwallet/android/ui/components/chart/GemCandlestickChart.kt) draws the ring in `colorScheme.surface`.
   - **Expected:** needs a decision (design).

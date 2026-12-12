@@ -203,10 +203,6 @@ settings_price_alerts_title = Faɗakarwar Farashin
 settings_hide_balance = Boye Ma'auni
 settings_disable_value = A kashe %@
 settings_preferences_title = Abubuwan da ake so
-settings_preferences_perpetual_default_leverage = Tsohuwar Leverage
-settings_preferences_perpetual_default_margin = Margin na asali
-settings_preferences_perpetual_default_take_profit = Take Profit na asali
-settings_preferences_perpetual_default_stop_loss = Stop Loss na asali
 settings_appearance_title = Kamanni
 settings_appearance_system = Tsarin
 settings_appearance_light = Haske
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = Wannan haɗin ya fito daga tushen da ba a 
 errors_no_data_available = Babu bayanai samuwa
 errors_dust_threshold_short = Cibiyar sadarwa tana la'akari da wannan adadin ƙura - kuɗin ya fi girma fiye da adadin kanta.
 errors_swap_minimum_amount = Mafi ƙarancin adadin ciniki shine %@. Da fatan a shigar da adadin da ya fi girma.
-errors_perpetual_trigger_price_lower = Farashin kunnawa ya kamata ya zama ƙasa da farashin kasuwa
-errors_perpetual_trigger_price_higher = Farashin kunnawa ya kamata ya zama sama da farashin kasuwa
 errors_network_error = Kuskuren hanyar sadarwa: %@
 errors_network_offline = Da alama haɗin intanet ɗin ya katse.
 errors_no_internet_connection = Babu haɗin intanet
@@ -526,8 +520,6 @@ banner_asset_status_title = Dukiyar da ake tuhuma
 banner_asset_status_description = Alamar na iya zama mara lafiya ko yaudara. Ci gaba kawai idan kun amince da shi sosai.
 banner_onboarding_title = Walat ɗin ku yana shirye
 banner_onboarding_description = Sayi ko Karɓar crypto don farawa
-banner_perpetuals_title = Ciniki Perpetuals akan Hyperliquid
-banner_perpetuals_description = Ajiye, kasuwanci, da samun riba tare da Hyperliquid perpetuals
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = Wannan ciniki yana buƙatar 
 info_insufficient_balance_title = Rashin Isasshen Ma'auni
 info_balance_required_description = Wannan ciniki yana buƙatar %@, amma %@ kawai ake da shi. Kuna buƙatar ƙarin %@ don ci gaba.
 info_account_minimum_balance_title = Mafi ƙarancin ma'auni
-info_perpetual_funding_payments_title = Biyan Kuɗi
-info_perpetual_funding_payments_description = Biyan kuɗi kuɗi ne na lokaci-lokaci tsakanin ƴan kasuwa don kiyaye farashin kwangila na dindindin kusa da ainihin ƙimar kadara. Kudi mai kyau yana nufin matsayi mai tsawo yana biyan gajerun matsayi, yayin da kudade mara kyau yana nufin gajeren matsayi yana biyan matsayi mai tsawo.
-info_perpetual_liquidation_price_title = Farashin Liquidation
-info_perpetual_liquidation_price_description = Farashin ruwa shine matakin farashin wanda za'a rufe matsayin ku ta atomatik don hana ƙarin asara. Lokacin da farashin kasuwa ya kai wannan matakin, ana share matsayin ku kuma kuna rasa margin ɗin ku.
-info_perpetual_open_interest_title = Buɗe Sha'awa
-info_perpetual_open_interest_description = Buɗaɗɗen sha'awa tana wakiltar jimillar ƙimar duk wasu fitattun kwangiloli na dindindin waɗanda ba a daidaita su ba. Yana ba da haske game da ayyukan kasuwa da yawan ruwa.
 info_no_quote_description = Ba za a iya dawo da ƙididdiga don nau'in alamar da aka zaɓa ba, maiyuwa saboda ƙarancin ƙima, ƙarancin ruwa, ko iyakan fasaha.
 info_stake_reserved_title = An tanada don Kudin hanyar sadarwa
 info_stake_reserved_description = Ƙananan kuɗi yana tsayawa a cikin walat ɗin ku don biyan kuɗi don ayyuka kamar cirewa ko neman lada.
 info_stake_apr_description = Yawan Kashi na shekara-shekara (APR) shine ƙimar lada na shekara don tara kuɗin cryptocurrency.
 info_stake_frozen_required_title = Daskare TRX don saka hannun jari
 info_stake_frozen_required_description = Saka hannun jari a TRON yana da matakai biyu. Da farko ka daskare TRX, sannan ka saka shi don samun lada.
-info_perpetual_auto_close_description = Rufe matsayinka ta atomatik a saita matakan farashi. Ɗauki makullin riba a cikin riba, Dakatar da Asara yana iyakance asara.
 info_fully_diluted_valuation_title = Kimantawa Mai Cikakken Nauyi
 info_fully_diluted_valuation_description = Darajar kasuwa ta ka'ida idan duk tsabar kudi suna yawo. An ƙididdige shi azaman farashi da aka ninka ta hanyar mafi girman wadata.
 info_circulating_supply_description = Adadin tsabar kuɗi da ake da su a kasuwa a yanzu haka.
 info_total_supply_description = Jimillar tsabar kuɗin da ke akwai, gami da tsabar kuɗi da aka kulle ko aka ajiye.
 info_max_supply_title = Matsakaicin Wadata
 info_max_supply_description = Matsakaicin adadin tsabar kuɗi da za su wanzu.
-info_perpetual_funding_apr_title = Tallafin APR
-info_perpetual_funding_apr_description = Matsakaicin adadin shekara-shekara wanda masu doguwa ke biyan masu gajere (idan mara kyau, masu gajere suna biyan masu doguwa). Babu wasu kudade da ke da alaƙa da kudade, wanda shine canja wuri tsakanin-tsara tsakanin masu amfani don tura farashin zuwa farashin tabo.
 info_minimum_amount_title = Mafi ƙarancin kuɗi
 info_minimum_amount_description = A kan hanyar sadarwar %@, mafi ƙarancin adadin wannan ma'amala shi ne %@.
 info_swap_minimum_amount_description = %@ yana buƙatar aƙalla %@, amma adadin shine %@. Ƙara shi da %@ don ci gaba.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = Yarda da Ci gaba
 # Perpetual
 
 perpetual_positions = Matsayi
-perpetual_size = Girman
-perpetual_margin = Margin
 perpetual_position = Matsayi
 perpetual_close_position = Rufe matsayi
 perpetual_pnl = PnL
 perpetual_long = Doguwa
 perpetual_short = Gajere
-perpetual_entry_price = Farashin Shiga
 perpetual_modify = Gyara
-perpetual_reduce_position = Rage Matsayi
-perpetual_increase_position = Ƙara Matsayi
 perpetual_open_direction = Bude %@
 perpetual_close_direction = Rufe %@
-perpetual_leverage = Leverage
-perpetual_auto_close = Rufe atomatik
-perpetual_auto_close_take_profit = Ci riba
-perpetual_market_price = Farashin Kasuwa
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = Ƙara %@
 perpetual_reduce_direction = Rage %@
-perpetual_auto_close_expected_profit = Ribar da ake tsammani
-perpetual_auto_close_expected_loss = Asarar da ake tsammani
 perpetual_modify_position = Gyara Matsayi
-perpetual_auto_close_stop_loss = Dakatar da asara
 perpetual_value = darajar
-perpetual_unrealized_pnl = PnL mara Gaskiya
 perpetual_volume = Ƙarar girma
-perpetual_all_time_pnl = PnL na Duk Lokaci
-perpetual_margin_usage = Amfani da Margin
-perpetual_account_leverage = Leverage na Asusu
-perpetual_margin_cross = Cross
-perpetual_margin_isolated = Ware
-
-# Perpetuals
-
-perpetuals_title = Perpetuals
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = Yi cinikin Perpetuals
-perpetuals_markets = Kasuwanni
-perpetuals_empty_state_no_markets_found = Babu kasuwanni da aka samu
 
 # Rewards
 

@@ -203,10 +203,6 @@ settings_price_alerts_title = هشدارهای قیمت
 settings_hide_balance = مخفی کردن موجودی
 settings_disable_value = غیرفعال کردن %@
 settings_preferences_title = تنظیمات برگزیده
-settings_preferences_perpetual_default_leverage = اهرم پیش‌فرض
-settings_preferences_perpetual_default_margin = حاشیه پیش‌فرض
-settings_preferences_perpetual_default_take_profit = حد سود پیشفرض
-settings_preferences_perpetual_default_stop_loss = حد ضرر پیشفرض
 settings_appearance_title = ظاهر
 settings_appearance_system = سیستم
 settings_appearance_light = روشن
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = این اتصال از یک منبع غی�
 errors_no_data_available = داده‌ای موجود نیست
 errors_dust_threshold_short = شبکه این مبلغ را داست (dust) در نظر می‌گیرد - کارمزد آن از خود مبلغ بیشتر است.
 errors_swap_minimum_amount = حداقل مبلغ معامله %@ است. لطفاً مبلغ بیشتری وارد کنید.
-errors_perpetual_trigger_price_lower = قیمت فعالسازی باید کمتر از قیمت بازار باشد
-errors_perpetual_trigger_price_higher = قیمت فعالسازی باید بیشتر از قیمت بازار باشد
 errors_network_error = خطای شبکه: %@
 errors_network_offline = به نظر می‌رسد اتصال اینترنت آفلاین است.
 errors_no_internet_connection = اتصال اینترنت برقرار نیست
@@ -526,8 +520,6 @@ banner_asset_status_title = دارایی مشکوک
 banner_asset_status_description = رمز ممکن است ناامن یا گمراه کننده باشد. فقط در صورت اعتماد کامل به آن ادامه دهید.
 banner_onboarding_title = کیف پول شما آماده است
 banner_onboarding_description = برای شروع، کریپتو بخرید یا دریافت کنید
-banner_perpetuals_title = معامله Perpetuals در Hyperliquid
-banner_perpetuals_description = با Hyperliquid perpetuals سپرده گذاری کنید، تجارت کنید و کسب درآمد کنید
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = این تراکنش برای
 info_insufficient_balance_title = موجودی ناکافی
 info_balance_required_description = این تراکنش به %@ نیاز دارد، اما فقط %@ در دسترس است. برای ادامه به %@ بیشتر نیاز دارید.
 info_account_minimum_balance_title = حداقل موجودی
-info_perpetual_funding_payments_title = پرداخت های مالی
-info_perpetual_funding_payments_description = پرداخت های تامین مالی، پرداخت های دوره ای بین معامله گران است تا قیمت قرارداد دائمی را نزدیک به قیمت لحظه ای دارایی پایه نگه دارند. تامین مالی مثبت به این معنی است که موقعیت‌های لانگ به موقعیت‌های شورت پرداخت می‌کنند، در حالی که تامین مالی منفی به معنای پرداخت موقعیت‌های شورت به موقعیت‌های لانگ است.
-info_perpetual_liquidation_price_title = قیمت انحلال
-info_perpetual_liquidation_price_description = قیمت انحلال سطح قیمتی است که در آن موقعیت شما به طور خودکار بسته می شود تا از زیان بیشتر جلوگیری شود. هنگامی که قیمت بازار به این سطح می رسد، موقعیت شما منحل می شود و حاشیه خود را از دست می دهید.
-info_perpetual_open_interest_title = بهره باز
-info_perpetual_open_interest_description = بهره باز نشان دهنده ارزش کل تمام قراردادهای دائمی معوق است که تسویه نشده است. بینشی در مورد فعالیت بازار و نقدینگی ارائه می دهد.
 info_no_quote_description = امکان ارائه قیمت برای جفت توکن انتخاب شده وجود ندارد، احتمالاً به دلیل مبلغ کم، کمبود نقدینگی یا محدودیت‌های فنی.
 info_stake_reserved_title = برای هزینه شبکه رزرو شده است
 info_stake_reserved_description = مقدار کمی در کیف پول شما باقی می‌ماند تا هزینه‌های عملیاتی مانند لغو استیک یا دریافت پاداش را پوشش دهد.
 info_stake_apr_description = نرخ درصد سالانه (APR) نرخ پاداش سالانه برای سپرده‌گذاری ارز دیجیتال شما است.
 info_stake_frozen_required_title = برای استیک، TRX را فریز کنید
 info_stake_frozen_required_description = استیکینگ در TRON دو مرحله دارد. ابتدا TRX را فریز کنید، سپس آن را استیک کنید تا پاداش بگیرید.
-info_perpetual_auto_close_description = موقعیت خود را به طور خودکار در سطوح قیمت تعیین شده ببندید. برداشت سود، سود را قفل می‌کند، و توقف ضرر، ضرر را محدود می‌کند.
 info_fully_diluted_valuation_title = ارزش‌گذاری کاملاً رقیق‌شده
 info_fully_diluted_valuation_description = ارزش بازار فرضی در صورتی که همه کوین‌ها در گردش باشند. این ارزش از حاصل ضرب قیمت در حداکثر عرضه محاسبه می‌شود.
 info_circulating_supply_description = تعداد کوین‌های موجود و قابل معامله در بازار.
 info_total_supply_description = تعداد کل سکه‌های موجود، شامل سکه‌های قفل‌شده یا رزرو شده.
 info_max_supply_title = حداکثر عرضه
 info_max_supply_description = حداکثر تعداد سکه‌هایی که تا به حال وجود خواهد داشت.
-info_perpetual_funding_apr_title = نرخ سالانه تأمین مالی (APR)
-info_perpetual_funding_apr_description = نرخ سالانه ای که در آن لانگ ها به شورت پرداخت می کنند (اگر منفی باشد، شورت ها به لانگ پرداخت می کنند). هیچ کارمزدی در ارتباط با تامین مالی وجود ندارد، که انتقالی همتا به همتا بین کاربران است تا قیمت ها را به سمت قیمت لحظه ای سوق دهد.
 info_minimum_amount_title = حداقل مقدار
 info_minimum_amount_description = در شبکه %@، حداقل مبلغ برای این تراکنش %@ است.
 info_swap_minimum_amount_description = %@ حداقل به %@ نیاز دارد، اما مبلغ %@ است. برای ادامه آن را %@ افزایش دهید.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = موافقت کنید و ادامه دهید
 # Perpetual
 
 perpetual_positions = موقعیت‌ها
-perpetual_size = اندازه
-perpetual_margin = حاشیه
 perpetual_position = موقعیت
 perpetual_close_position = بستن موقعیت
 perpetual_pnl = PnL
 perpetual_long = لانگ
 perpetual_short = شورت
-perpetual_entry_price = قیمت ورودی
 perpetual_modify = اصلاح
-perpetual_reduce_position = کاهش موقعیت
-perpetual_increase_position = افزایش موقعیت
 perpetual_open_direction = باز کردن %@
 perpetual_close_direction = بستن %@
-perpetual_leverage = اهرم مالی
-perpetual_auto_close = بستن خودکار
-perpetual_auto_close_take_profit = سود ببرید
-perpetual_market_price = قیمت بازار
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = افزایش %@
 perpetual_reduce_direction = کاهش %@
-perpetual_auto_close_expected_profit = سود مورد انتظار
-perpetual_auto_close_expected_loss = ضرر مورد انتظار
 perpetual_modify_position = تغییر موقعیت
-perpetual_auto_close_stop_loss = حد ضرر
 perpetual_value = ارزش
-perpetual_unrealized_pnl = سود و زیان تحقق نیافته
 perpetual_volume = حجم
-perpetual_all_time_pnl = سود و زیان تمام وقت
-perpetual_margin_usage = استفاده از مارجین
-perpetual_account_leverage = اهرم حساب
-perpetual_margin_cross = کراس
-perpetual_margin_isolated = جدا شده
-
-# Perpetuals
-
-perpetuals_title = Perpetuals
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = معامله Perpetuals
-perpetuals_markets = بازارها
-perpetuals_empty_state_no_markets_found = هیچ بازاری یافت نشد
 
 # Rewards
 

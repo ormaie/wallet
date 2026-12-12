@@ -15,32 +15,16 @@ import java.util.Locale
 import kotlin.math.abs
 
 @Immutable
-internal data class FormattedChartHeader(
-    val valueText: String,
-    val valueTone: GemValueTone,
-    val secondaryValueText: String?,
-    val changeText: String?,
-    val changeTone: GemValueTone?,
-)
+internal data class FormattedChartHeader(val valueText: String, val valueTone: GemValueTone, val secondaryValueText: String?, val changeText: String?, val changeTone: GemValueTone?)
 
 @Immutable
-internal data class FormattedChartSelection(
-    val header: FormattedChartHeader,
-    val date: String,
-)
+internal data class FormattedChartSelection(val header: FormattedChartHeader, val date: String)
 
 @Immutable
-internal data class FormattedTooltipCell(
-    val row: GemCandleTooltipRow,
-    val valueText: String,
-    val tone: GemValueTone,
-)
+internal data class FormattedTooltipCell(val row: GemCandleTooltipRow, val valueText: String, val tone: GemValueTone)
 
 @Immutable
-internal data class FormattedCandleTooltip(
-    val cells: List<FormattedTooltipCell>,
-    val dividerAfter: Int,
-)
+internal data class FormattedCandleTooltip(val cells: List<FormattedTooltipCell>, val dividerAfter: Int)
 
 internal fun GemChartHeader.format(locale: Locale = Locale.getDefault()): FormattedChartHeader = FormattedChartHeader(
     valueText = value.text(locale),
@@ -114,12 +98,7 @@ private fun upperBound(dates: LongArray, value: Long, fromIndex: Int = 0, toInde
 }
 
 @Stable
-internal class LineChartSelectionCache(
-    private val data: GemChartData,
-    private val dateFormatter: SectionDateFormatter,
-    private val zoneId: ZoneId,
-    private val locale: Locale,
-) {
+internal class LineChartSelectionCache(private val data: GemChartData, private val dateFormatter: SectionDateFormatter, private val zoneId: ZoneId, private val locale: Locale) {
     private val dates = LongArray(data.values.size) { index -> data.values[index].date }
     private val selections = HashMap<Int, FormattedChartSelection?>()
     val defaultHeader: FormattedChartHeader? = data.header?.format(locale)
@@ -148,16 +127,10 @@ internal class LineChartSelectionCache(
 }
 
 @Stable
-internal class CandleChartSelectionCache(
-    private val chart: GemCandleChart,
-    private val dateFormatter: SectionDateFormatter? = null,
-    private val zoneId: ZoneId = ZoneId.systemDefault(),
-    private val locale: Locale = Locale.getDefault(),
-) {
+internal class CandleChartSelectionCache(private val chart: GemCandleChart, private val dateFormatter: SectionDateFormatter? = null, private val zoneId: ZoneId = ZoneId.systemDefault(), private val locale: Locale = Locale.getDefault()) {
     private val dates = LongArray(chart.candles.size) { index -> chart.candles[index].date }
     private val minimalLayout = chart.layout.copy(
         levels = emptyList(),
-        lines = emptyList(),
         tones = emptyList(),
     )
     private val selections = HashMap<Int, FormattedChartSelection?>()
@@ -198,7 +171,6 @@ internal class CandleChartSelectionCache(
             candles = listOf(candle),
             layout = minimalLayout,
             xTicks = emptyList(),
-            markers = emptyList(),
         )
     }
 }

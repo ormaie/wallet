@@ -203,10 +203,6 @@ settings_price_alerts_title = تنبيهات الأسعار
 settings_hide_balance = إخفاء الرصيد
 settings_disable_value = تعطيل %@
 settings_preferences_title = التفضيلات
-settings_preferences_perpetual_default_leverage = الرافعة المالية الافتراضية
-settings_preferences_perpetual_default_margin = الهامش الافتراضي
-settings_preferences_perpetual_default_take_profit = جني الأرباح الافتراضي
-settings_preferences_perpetual_default_stop_loss = إيقاف الخسارة الافتراضي
 settings_appearance_title = المظهر
 settings_appearance_system = النظام
 settings_appearance_light = فاتح
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = يأتي هذا الاتصال من مصد
 errors_no_data_available = لا توجد بيانات متاحة
 errors_dust_threshold_short = تعتبر الشبكة هذه الكمية مجرد غبار، حيث أن الرسوم أعلى من الكمية نفسها.
 errors_swap_minimum_amount = الحد الأدنى لمبلغ التداول هو %@. يرجى إدخال مبلغ أعلى.
-errors_perpetual_trigger_price_lower = يجب أن يكون سعر التفعيل أقل من سعر السوق
-errors_perpetual_trigger_price_higher = يجب أن يكون سعر التفعيل أعلى من سعر السوق
 errors_network_error = خطأ في الشبكة: %@
 errors_network_offline = يبدو أن الاتصال بالإنترنت غير متاح.
 errors_no_internet_connection = لا يوجد اتصال بالإنترنت
@@ -526,8 +520,6 @@ banner_asset_status_title = الأصول المشبوهة
 banner_asset_status_description = قد يكون الرمز غير آمن أو مضللاً. تابع فقط إذا كنت تثق به تمامًا.
 banner_onboarding_title = محفظتك جاهزة
 banner_onboarding_description = قم بشراء أو استلام العملات المشفرة للبدء
-banner_perpetuals_title = تداول العقود الدائمة على Hyperliquid
-banner_perpetuals_description = قم بالإيداع والتداول وكسب المال مع Hyperliquid الدائم
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = تتطلب هذه المعا
 info_insufficient_balance_title = رصيد غير كاف
 info_balance_required_description = تتطلب هذه المعاملة %@، ولكن المتاح هو %@ فقط. تحتاج إلى %@ إضافية للمتابعة.
 info_account_minimum_balance_title = الحد الأدنى للرصيد
-info_perpetual_funding_payments_title = مدفوعات التمويل
-info_perpetual_funding_payments_description = مدفوعات التمويل هي دفعات دورية بين المتداولين لإبقاء سعر العقد الدائم قريبًا من السعر الفوري للأصل الأساسي. التمويل الإيجابي يعني أن المراكز الطويلة تدفع المراكز القصيرة، في حين أن التمويل السلبي يعني أن المراكز القصيرة تدفع المراكز الطويلة.
-info_perpetual_liquidation_price_title = سعر التصفية
-info_perpetual_liquidation_price_description = سعر التصفية هو مستوى السعر الذي سيتم عنده إغلاق مركزك تلقائيًا لمنع المزيد من الخسائر. عندما يصل سعر السوق إلى هذا المستوى، تتم تصفية مركزك وتفقد الهامش الخاص بك.
-info_perpetual_open_interest_title = الاهتمام المفتوح
-info_perpetual_open_interest_description = تمثل الفائدة المفتوحة القيمة الإجمالية لجميع العقود الدائمة القائمة التي لم يتم تسويتها. ويوفر نظرة ثاقبة لنشاط السوق والسيولة.
 info_no_quote_description = تعذر إرجاع عرض الأسعار لزوج الرمز المميز المحدد، ربما بسبب انخفاض المبلغ، أو نقص السيولة، أو القيود الفنية.
 info_stake_reserved_title = محجوز لرسوم الشبكة
 info_stake_reserved_description = يبقى مبلغ صغير في محفظتك لتغطية رسوم عمليات مثل إلغاء التخزين أو المطالبة بالمكافآت.
 info_stake_apr_description = معدل النسبة السنوية (APR) هو معدل المكافأة السنوي لتخزين عملتك المشفرة.
 info_stake_frozen_required_title = جمّد TRX للتخزين
 info_stake_frozen_required_description = يتم التخزين على TRON عبر خطوتين. جمّد TRX أولاً، ثم قم بتخزينه لكسب المكافآت.
-info_perpetual_auto_close_description = أغلق مركزك تلقائيًا عند مستويات الأسعار المحددة. جني الأرباح يُثبّت الأرباح، ووقف الخسارة يحدّ من الخسائر.
 info_fully_diluted_valuation_title = التقييم المخفف بالكامل
 info_fully_diluted_valuation_description = القيمة السوقية النظرية في حال تداول جميع العملات. تُحسب بضرب السعر في الحد الأقصى للعرض.
 info_circulating_supply_description = عدد العملات المتاحة حاليًا والمتداولة في السوق.
 info_total_supply_description = إجمالي عدد العملات المعدنية الموجودة، بما في ذلك العملات المعدنية المقفلة أو المحجوزة.
 info_max_supply_title = أقصى إمداد
 info_max_supply_description = الحد الأقصى لعدد العملات المعدنية التي ستوجد على الإطلاق.
-info_perpetual_funding_apr_title = APR التمويل
-info_perpetual_funding_apr_description = المعدل السنوي الذي تدفع به صفقات الشراء صفقات البيع (إذا كانت سلبية، تدفع صفقات البيع صفقات شراء). لا توجد رسوم مرتبطة بالتمويل، وهو عبارة عن تحويل من نظير إلى نظير بين المستخدمين لدفع الأسعار نحو السعر الفوري.
 info_minimum_amount_title = الحد الأدنى للمبلغ
 info_minimum_amount_description = على شبكة %@، الحد الأدنى لمبلغ هذه المعاملة هو %@.
 info_swap_minimum_amount_description = يتطلب %@ حداً أدنى قدره %@، لكن المبلغ هو %@. زِد المبلغ بمقدار %@ للمتابعة.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = الموافقة والمتابعة
 # Perpetual
 
 perpetual_positions = المراكز
-perpetual_size = الحجم
-perpetual_margin = هامِش
 perpetual_position = المركز
 perpetual_close_position = إغلاق المركز
 perpetual_pnl = PnL
 perpetual_long = طويل
 perpetual_short = قصير
-perpetual_entry_price = سعر الدخول
 perpetual_modify = تعديل
-perpetual_reduce_position = تقليل المركز
-perpetual_increase_position = زيادة المركز
 perpetual_open_direction = افتح %@
 perpetual_close_direction = إغلاق %@
-perpetual_leverage = الرافعة المالية
-perpetual_auto_close = إغلاق تلقائي
-perpetual_auto_close_take_profit = جني الأرباح
-perpetual_market_price = سعر السوق
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = زيادة %@
 perpetual_reduce_direction = تقليل %@
-perpetual_auto_close_expected_profit = الربح المتوقع
-perpetual_auto_close_expected_loss = الخسارة المتوقعة
 perpetual_modify_position = تعديل المركز
-perpetual_auto_close_stop_loss = وقف الخسارة
 perpetual_value = قيمة
-perpetual_unrealized_pnl = الأرباح والخسائر غير المحققة
 perpetual_volume = حجم التداول
-perpetual_all_time_pnl = إجمالي الربح والخسارة على مر الزمن
-perpetual_margin_usage = استخدام الهامش
-perpetual_account_leverage = الرافعة المالية للحساب
-perpetual_margin_cross = متقاطع
-perpetual_margin_isolated = معزول
-
-# Perpetuals
-
-perpetuals_title = العقود الدائمة
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = تداول العقود الدائمة
-perpetuals_markets = الأسواق
-perpetuals_empty_state_no_markets_found = لم يتم العثور على الأسواق
 
 # Rewards
 

@@ -13,7 +13,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import uniffi.gemstone.GemDeveloperService
 import uniffi.gemstone.GemDeveloperServiceInterface
-import uniffi.gemstone.GemPerpetualService
 import uniffi.gemstone.GemPreferencesService
 import uniffi.gemstone.GemTransactionStateService
 import uniffi.gemstone.GemTransactionsService
@@ -34,7 +33,6 @@ object DeveloperModule {
         walletPreferencesService: GemWalletPreferencesService,
         transactionStateService: GemTransactionStateService,
         transactionsService: GemTransactionsService,
-        perpetualService: GemPerpetualService,
         developerStore: GemstoneDeveloperStore,
     ): GemDeveloperServiceInterface = GemDeveloperService(
         platform,
@@ -42,7 +40,6 @@ object DeveloperModule {
         walletPreferencesService,
         transactionStateService,
         transactionsService,
-        perpetualService,
         developerStore,
     )
 }

@@ -8,6 +8,7 @@ use crate::models::list::{GemListRow, GemListRowTitle};
 use crate::percentage::GemPercentageStyle;
 use crate::precision::GemCurrencyStyle;
 use crate::services::localization::GemLocalizedText;
+use gem_hypercore::models::metadata::perpetual_coin;
 use num_bigint::BigUint;
 use number_formatter::{BigNumberFormatter, ValueStyle};
 use primitives::currency::Currency;
@@ -103,7 +104,7 @@ pub fn balance_requests(accounts: &[Account], asset_ids: &[AssetId]) -> Vec<Bala
         .iter()
         .filter_map(|account| {
             let chain = account.chain;
-            let chain_asset_ids: Vec<&AssetId> = asset_ids.iter().filter(|asset_id| asset_id.chain == chain).collect();
+            let chain_asset_ids: Vec<&AssetId> = asset_ids.iter().filter(|asset_id| asset_id.chain == chain && perpetual_coin(asset_id).is_none()).collect();
             if chain_asset_ids.is_empty() {
                 return None;
             }
@@ -190,8 +191,8 @@ pub fn pinned_configuration(pinned: bool) -> GemAssetConfiguration {
     GemAssetConfiguration { is_enabled: None, is_pinned: Some(pinned) }
 }
 
-pub fn exclude_native_mirrors(asset_ids: Vec<AssetId>) -> Vec<AssetId> {
-    asset_ids.into_iter().filter(|asset_id| !asset_id.is_native_mirror()).collect()
+pub fn enableable_asset_ids(asset_ids: Vec<AssetId>) -> Vec<AssetId> {
+    asset_ids.into_iter().filter(|asset_id| !asset_id.is_native_mirror() && perpetual_coin(asset_id).is_none()).collect()
 }
 
 #[cfg(test)]
@@ -389,10 +390,26 @@ mod tests {
     }
 
     #[test]
-    fn test_exclude_native_mirrors() {
-        let arc = AssetId::from_chain(Chain::Arc);
+    fn test_wallet_cannot_enable_a_duplicate_native_token_or_perpetual_collateral() {
+        use primitives::asset_constants::{HYPERCORE_PERPETUAL_USDC_ASSET_ID, HYPERCORE_SPOT_USDC_ASSET_ID};
 
-        assert_eq!(exclude_native_mirrors(vec![arc.clone(), ARC_USDC_ASSET_ID.clone()]), vec![arc]);
+        let arc = AssetId::from_chain(Chain::Arc);
+        let spot = HYPERCORE_SPOT_USDC_ASSET_ID.clone();
+
+        assert_eq!(enableable_asset_ids(vec![arc.clone(), ARC_USDC_ASSET_ID.clone(), spot.clone(), HYPERCORE_PERPETUAL_USDC_ASSET_ID.clone()]), vec![arc, spot]);
+    }
+
+    #[test]
+    fn test_balance_refresh_skips_perpetual_collateral() {
+        use primitives::asset_constants::{HYPERCORE_PERPETUAL_USDC_ASSET_ID, HYPERCORE_SPOT_USDC_ASSET_ID};
+
+        let accounts = [Account::mock(Chain::HyperCore, "address")];
+        let collateral = HYPERCORE_PERPETUAL_USDC_ASSET_ID.clone();
+        let spot = HYPERCORE_SPOT_USDC_ASSET_ID.clone();
+        assert!(balance_requests(&accounts, std::slice::from_ref(&collateral)).is_empty());
+        let requests = balance_requests(&accounts, &[collateral, spot.clone()]);
+        assert_eq!(requests.len(), 1);
+        assert_eq!(requests[0].token_ids, [spot]);
     }
 
     #[test]

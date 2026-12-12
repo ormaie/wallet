@@ -12,7 +12,6 @@ import com.wallet.core.primitives.AssetId
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import uniffi.gemstone.GemAmountRequest
-import uniffi.gemstone.GemAmountTransfer
 import uniffi.gemstone.GemPaymentRecipient
 import uniffi.gemstone.GemPaymentServiceInterface
 import uniffi.gemstone.GemPaymentStep
@@ -31,7 +30,7 @@ class SendPaymentViewModel @Inject constructor(private val paymentService: GemPa
                 .onSuccess { step ->
                     when (step) {
                         is GemPaymentStep.Confirm -> confirmAction(ConfirmTransferInput(step.transfer))
-                        is GemPaymentStep.Amount -> amountAction(assetId, GemAmountRequest.Transfer(GemAmountTransfer.Send(step.payment)))
+                        is GemPaymentStep.Amount -> amountAction(assetId, GemAmountRequest.Transfer(step.payment))
                         is GemPaymentStep.Recipient -> recipientAction(assetId, step.payment)
                     }
                 }

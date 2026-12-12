@@ -1,35 +1,22 @@
 use std::str::FromStr;
 
-use crate::services::perpetual::autoclose_validator::AutocloseEstimator;
 use num_bigint::{BigInt, BigUint};
-use primitives::{Asset, Currency, EarnType, TpslType};
+use primitives::{Asset, Currency, EarnType};
 
-use super::model::{
-    GemAmountEarnType, GemAmountEntry, GemAmountError, GemAmountInput, GemAmountInputType, GemAmountMaxEntry, GemAmountPerpetualPosition, GemAmountStakeType, GemAmountTitle, GemAmountTransfer, GemAmountType, GemLeverageSelection,
-    GemPerpetualAutoclose,
-};
-use crate::config::perpetual_config::{MIN_DEPOSIT_AMOUNT, MIN_WITHDRAW_AMOUNT, leverage_options, select_leverage};
+use super::model::{GemAmountEarnType, GemAmountEntry, GemAmountError, GemAmountInput, GemAmountInputType, GemAmountMaxEntry, GemAmountStakeType, GemAmountTitle, GemAmountType};
 use crate::formatted_number::GemFormattedNumber;
 use crate::models::custom_types::GemBigInt;
-use crate::perpetual::GemPerpetual;
+use crate::payment::GemPaymentRecipient;
 use crate::precision::GemCurrencyStyle;
 use crate::services::assets::icon::asset_icon;
 use crate::services::balance::{GemAssetBalance, GemBalanceRequirement};
-use crate::services::error::GemServiceError;
 use crate::services::localization::GemLocalizedText;
-use crate::services::perpetual::GemPerpetualPositionAction;
-use crate::services::perpetual::rules::{margin_amount_value, reduce_minimum_value};
-use crate::services::settings::rules::{GemPickerOption, leverage_option};
 use crate::services::stake::model::GemStakeAmountInput;
 use crate::services::stake::rules as stake_rules;
+use crate::services::transfer::GemTransferData;
 use crate::services::transfer::rules as transfer_rules;
-use crate::services::transfer::{GemRecipient, GemTransferData};
-use gem_hypercore::perpetual_formatter::PerpetualFormatter;
 use number_formatter::{BigNumberFormatter, CryptoFiatConverter, ValueStyle};
-use primitives::PerpetualProvider;
 use primitives::TransactionInputType;
-
-const USDC_SYMBOL: &str = "USDC";
 
 #[uniffi::export]
 impl GemAmountType {
@@ -51,10 +38,7 @@ impl GemAmountType {
         };
         let is_max = value.as_ref() == Some(&input.max_value);
         GemAmountEntry {
-            equivalent: match self {
-                Self::Perpetual { .. } => equivalent(value.as_ref(), asset, Some(1.0), input_type, Currency::USD),
-                Self::Transfer | Self::Deposit | Self::Withdraw | Self::Stake { .. } | Self::Earn { .. } => equivalent(value.as_ref(), asset, price, input_type, currency),
-            },
+            equivalent: equivalent(value.as_ref(), asset, price, input_type, currency),
             is_max,
             reserved_fee: input.reserved_fee.as_ref().filter(|_| is_max).map(|fee| GemLocalizedText::ReservedFees {
                 fee: GemFormattedNumber::asset_amount(fee, asset, ValueStyle::Auto),
@@ -145,24 +129,6 @@ fn valid_price(price: Option<f64>) -> Option<f64> {
     price.filter(|price| *price > 0.0)
 }
 
-pub fn perpetual_amount_type(action: &GemPerpetualPositionAction, leverage: u8) -> GemAmountType {
-    let data = action.data();
-    GemAmountType::Perpetual {
-        position: match action {
-            GemPerpetualPositionAction::Open { .. } => GemAmountPerpetualPosition::Open,
-            GemPerpetualPositionAction::Increase { .. } => GemAmountPerpetualPosition::Increase,
-            GemPerpetualPositionAction::Reduce { position, .. } => GemAmountPerpetualPosition::Reduce {
-                available: margin_amount_value(position),
-                minimum: reduce_minimum_value(position, data.price, data.asset.decimals),
-            },
-        },
-        direction: data.direction.clone(),
-        price: data.price,
-        leverage,
-        size_decimals: data.asset.decimals,
-    }
-}
-
 pub fn stake_amount_type(input: &GemStakeAmountInput) -> GemAmountType {
     let stake_type = match input {
         GemStakeAmountInput::Stake { .. } => GemAmountStakeType::Stake,
@@ -192,8 +158,6 @@ pub fn earn_amount_type(earn_type: EarnType) -> GemAmountType {
 pub fn amount_title(amount_type: &GemAmountType) -> GemAmountTitle {
     match amount_type {
         GemAmountType::Transfer => GemAmountTitle::Send,
-        GemAmountType::Deposit => GemAmountTitle::Deposit,
-        GemAmountType::Withdraw => GemAmountTitle::Withdraw,
         GemAmountType::Stake { stake_type } => match stake_type {
             GemAmountStakeType::Stake => GemAmountTitle::Stake,
             GemAmountStakeType::Unstake { .. } => GemAmountTitle::Unstake,
@@ -207,76 +171,36 @@ pub fn amount_title(amount_type: &GemAmountType) -> GemAmountTitle {
             GemAmountEarnType::Deposit => GemAmountTitle::Deposit,
             GemAmountEarnType::Withdraw { .. } => GemAmountTitle::Withdraw,
         },
-        GemAmountType::Perpetual { position, direction, .. } => match position {
-            GemAmountPerpetualPosition::Open => GemAmountTitle::PerpetualOpen { direction: direction.clone() },
-            GemAmountPerpetualPosition::Increase => GemAmountTitle::PerpetualIncrease { direction: direction.clone() },
-            GemAmountPerpetualPosition::Reduce { .. } => GemAmountTitle::PerpetualReduce { direction: direction.clone() },
-        },
     }
 }
 
-pub fn transfer_amount_type(transfer: &GemAmountTransfer) -> GemAmountType {
-    match transfer {
-        GemAmountTransfer::Send { .. } => GemAmountType::Transfer,
-        GemAmountTransfer::Deposit => GemAmountType::Deposit,
-        GemAmountTransfer::Withdraw => GemAmountType::Withdraw,
-    }
-}
-
-pub fn transfer_display_asset(transfer: &GemAmountTransfer, asset: Asset) -> Asset {
-    match transfer {
-        GemAmountTransfer::Withdraw => GemPerpetual::new(PerpetualProvider::Hypercore).deposit_asset(),
-        GemAmountTransfer::Send { .. } | GemAmountTransfer::Deposit => asset,
-    }
-}
-
-pub fn transfer_input(transfer: &GemAmountTransfer, asset: &Asset, balance: &GemAssetBalance) -> GemAmountInput {
-    let input = transfer_amount_type(transfer).input(asset, balance);
-    let requested = match transfer {
-        GemAmountTransfer::Send { payment } => payment.amount.as_deref().and_then(|amount| BigNumberFormatter::value_from_amount(amount, asset.decimals).ok()),
-        GemAmountTransfer::Deposit | GemAmountTransfer::Withdraw => None,
-    };
+pub fn transfer_input(payment: &GemPaymentRecipient, asset: &Asset, balance: &GemAssetBalance) -> GemAmountInput {
+    let input = GemAmountType::Transfer.input(asset, balance);
+    let requested = payment.amount.as_deref().and_then(|amount| BigNumberFormatter::value_from_amount(amount, asset.decimals).ok());
     let prefill = requested.and_then(|value| GemBigInt::from_str(&value).ok()).map(|value| GemAmountMaxEntry {
         input_type: GemAmountInputType::Asset,
         value,
     });
     GemAmountInput {
-        icon: asset_icon(&transfer_display_asset(transfer, asset.clone()).id),
+        icon: asset_icon(&asset.id),
         prefill: prefill.or_else(|| input.prefill.clone()),
         ..input
     }
 }
 
-pub fn transfer_data(asset: Asset, transfer: GemAmountTransfer, owner: Option<GemRecipient>, value: GemBigInt, use_max_amount: bool) -> Result<GemTransferData, GemServiceError> {
-    let (input_type, recipient) = match transfer {
-        GemAmountTransfer::Send { payment } => (TransactionInputType::Transfer { asset }, payment.recipient),
-        GemAmountTransfer::Deposit => {
-            let owner = owner.ok_or_else(|| GemServiceError::NotFound {
-                msg: format!("no {} account to deposit to", asset.chain()),
-            })?;
-            let recipient = GemPerpetual::new(PerpetualProvider::Hypercore).deposit_recipient(&asset, owner)?;
-            (TransactionInputType::Deposit { asset }, recipient)
-        }
-        GemAmountTransfer::Withdraw => {
-            let owner = owner.ok_or_else(|| GemServiceError::NotFound {
-                msg: format!("no {} account to withdraw to", asset.chain()),
-            })?;
-            (TransactionInputType::Withdrawal { asset }, owner)
-        }
-    };
-    Ok(GemTransferData {
-        input_type,
-        recipient,
+pub fn transfer_data(asset: Asset, payment: GemPaymentRecipient, value: GemBigInt, use_max_amount: bool) -> GemTransferData {
+    GemTransferData {
+        input_type: TransactionInputType::Transfer { asset },
+        recipient: payment.recipient,
         value,
         use_max_amount,
-    })
+    }
 }
 
 impl GemAmountType {
     fn available_value(&self, asset: &Asset, balance: &GemAssetBalance) -> BigInt {
         match self {
-            Self::Transfer | Self::Deposit => BigInt::from(balance.available.clone()),
-            Self::Withdraw => BigInt::from(balance.withdrawable.clone()),
+            Self::Transfer => BigInt::from(balance.available.clone()),
             Self::Stake { stake_type } => match stake_type {
                 GemAmountStakeType::Stake if stake_rules::uses_freeze(asset.chain()) => transfer_rules::tron_stake_available(asset, balance),
                 GemAmountStakeType::Stake | GemAmountStakeType::Freeze { .. } => BigInt::from(balance.available.clone()),
@@ -288,33 +212,7 @@ impl GemAmountType {
                 GemAmountEarnType::Deposit => BigInt::from(balance.available.clone()),
                 GemAmountEarnType::Withdraw { delegation } => BigInt::from(delegation.base.balance.clone()),
             },
-            Self::Perpetual { position, .. } => match position {
-                GemAmountPerpetualPosition::Open | GemAmountPerpetualPosition::Increase => BigInt::from(balance.available.clone()),
-                GemAmountPerpetualPosition::Reduce { available, .. } => BigInt::from(available.clone()),
-            },
         }
-    }
-}
-
-pub fn perpetual_leverage_selection(max_leverage: u8, preferred_leverage: u8) -> Option<GemLeverageSelection> {
-    let options = leverage_options(max_leverage);
-    let selected = select_leverage(preferred_leverage, &options);
-    let options: Vec<GemPickerOption> = options.into_iter().map(leverage_option).collect();
-    let selected = options.iter().find(|option| option.value == selected)?.clone();
-    Some(GemLeverageSelection { options, selected })
-}
-
-pub fn perpetual_autoclose(action: &GemPerpetualPositionAction, leverage: u8, take_profit_percent: u8, stop_loss_percent: u8, decimal_separator: &str) -> GemPerpetualAutoclose {
-    if !action.shows_autoclose() {
-        return GemPerpetualAutoclose { take_profit: None, stop_loss: None };
-    }
-    let data = action.data();
-    let estimator = AutocloseEstimator::for_open(data.price, 0.0, leverage, data.direction.clone());
-    let perpetual = GemPerpetual::new(data.provider.clone());
-    let target = |percent: u8, trigger_type: TpslType| (percent > 0).then(|| perpetual.format_input_price(estimator.target_price_from_roe(i32::from(percent), trigger_type), data.asset.decimals, decimal_separator.to_string()));
-    GemPerpetualAutoclose {
-        take_profit: target(take_profit_percent, TpslType::TakeProfit),
-        stop_loss: target(stop_loss_percent, TpslType::StopLoss),
     }
 }
 
@@ -341,19 +239,10 @@ fn minimum_value(amount_type: &GemAmountType, asset: &Asset) -> BigInt {
     let stake_config = asset.chain().stake_config();
     match amount_type {
         GemAmountType::Transfer | GemAmountType::Earn { .. } => BigInt::from(0),
-        GemAmountType::Deposit if asset.id == GemPerpetual::new(PerpetualProvider::Hypercore).deposit_asset().id => BigInt::from(MIN_DEPOSIT_AMOUNT),
-        GemAmountType::Deposit => BigInt::from(0),
-        GemAmountType::Withdraw => usdc_minimum(asset, MIN_WITHDRAW_AMOUNT),
         GemAmountType::Stake { stake_type } => match stake_type {
             GemAmountStakeType::Stake | GemAmountStakeType::Freeze { .. } => stake_config.map(|config| BigInt::from(config.min_stake_amount)).unwrap_or_default(),
             GemAmountStakeType::Redelegate { .. } if stake_config.is_some_and(|config| config.redelegate_requires_minimum) => stake_config.map(|config| BigInt::from(config.min_stake_amount)).unwrap_or_default(),
             GemAmountStakeType::Withdraw { .. } | GemAmountStakeType::Redelegate { .. } | GemAmountStakeType::Unstake { .. } | GemAmountStakeType::Unfreeze { .. } | GemAmountStakeType::Rewards { .. } => BigInt::from(0),
-        },
-        GemAmountType::Perpetual {
-            position, price, leverage, size_decimals, ..
-        } => match position {
-            GemAmountPerpetualPosition::Open | GemAmountPerpetualPosition::Increase => BigInt::from(PerpetualFormatter::minimum_order_usd_amount(*price, *size_decimals, *leverage)),
-            GemAmountPerpetualPosition::Reduce { available, minimum } => BigInt::from(minimum.min(available).clone()),
         },
     }
 }
@@ -397,10 +286,6 @@ fn reserves_fee(amount_type: &GemAmountType, reserve: &BigInt, max_after_fee: &B
         } => reserve > &BigInt::from(0) && max_after_fee > minimum,
         _ => false,
     }
-}
-
-fn usdc_minimum(asset: &Asset, minimum: u64) -> BigInt {
-    if asset.symbol == USDC_SYMBOL { BigInt::from(minimum) } else { BigInt::from(0) }
 }
 
 const SEPARATORS: [char; 2] = ['.', ','];
@@ -525,21 +410,14 @@ fn without_leading_zeros(text: &str) -> String {
 mod tests {
 
     #[test]
-    fn test_a_request_answers_its_own_amount_type_and_display_asset() {
-        use super::super::model::{GemAmountRequest, GemAmountStakeType, GemAmountTransfer, GemAmountType};
+    fn test_a_stake_request_answers_its_amount_type() {
+        use super::super::model::{GemAmountRequest, GemAmountStakeType, GemAmountType};
         use crate::services::stake::model::GemStakeAmountInput;
-        use primitives::{Asset, Chain, DelegationValidator};
-
-        let usdc = Asset::from_chain(Chain::Arbitrum);
-        let deposit = GemAmountRequest::Transfer { transfer: GemAmountTransfer::Deposit };
-        assert_eq!(deposit.amount_type(), GemAmountType::Deposit);
-        assert_eq!(deposit.display_asset(usdc.clone()), super::transfer_display_asset(&GemAmountTransfer::Deposit, usdc.clone()));
-
+        use primitives::DelegationValidator;
         let stake = GemAmountRequest::Stake {
             input: GemStakeAmountInput::Stake { validator: DelegationValidator::mock() },
         };
         assert_eq!(stake.amount_type(), GemAmountType::Stake { stake_type: GemAmountStakeType::Stake });
-        assert_eq!(stake.display_asset(usdc.clone()), usdc, "only a transfer shows another asset");
     }
 
     #[test]
@@ -563,18 +441,6 @@ mod tests {
             }),
             GemAmountTitle::Rewards
         );
-        assert_eq!(
-            amount_title(&GemAmountType::Perpetual {
-                position: GemAmountPerpetualPosition::Increase,
-                direction: primitives::PerpetualDirection::Short,
-                price: 1.0,
-                leverage: 1,
-                size_decimals: 2,
-            }),
-            GemAmountTitle::PerpetualIncrease {
-                direction: primitives::PerpetualDirection::Short
-            }
-        );
     }
 
     #[test]
@@ -595,13 +461,10 @@ mod tests {
     use super::*;
     use crate::formatted_number::GemNumberUnit;
     use crate::models::custom_types::GemBigUint;
-    use crate::payment::GemPaymentRecipient;
-    use crate::services::perpetual::GemPerpetualTransferData;
+    use crate::services::transfer::GemRecipient;
     use primitives::Resource;
     use primitives::asset_balance::BalanceMetadata;
-    use primitives::contract_constants::HYPERLIQUID_ARBITRUM_DEPOSIT_ADDRESS;
-    use primitives::known_assets::{ARBITRUM_USDC, HYPERCORE_SPOT_USDC};
-    use primitives::{Chain, Delegation, DelegationBase, DelegationValidator, PerpetualDirection};
+    use primitives::{Chain, Delegation, DelegationBase, DelegationValidator};
 
     #[test]
     fn test_input_text_is_plain_digits_with_the_callers_separator() {
@@ -929,7 +792,7 @@ mod tests {
     }
 
     #[test]
-    fn test_earn_perpetual_and_deposit_sources() {
+    fn test_earn_balance_sources() {
         let ethereum = Asset::from_chain(Chain::Ethereum);
         assert_eq!(
             earn_amount_type(EarnType::Deposit(DelegationValidator::mock())).available_value(&ethereum, &GemAssetBalance::mock_with_available(11)),
@@ -938,68 +801,6 @@ mod tests {
         assert_eq!(
             earn_amount_type(EarnType::Withdraw(Delegation::mock_base(DelegationBase::mock_with_balance(33, 0)))).available_value(&ethereum, &GemAssetBalance::mock_with_available(11)),
             BigInt::from(33)
-        );
-        assert_eq!(GemAmountType::Deposit.available_value(&Asset::mock_hypercore_usdc(), &GemAssetBalance::mock_with_available(5)), BigInt::from(5));
-        assert_eq!(
-            GemAmountType::Withdraw.available_value(
-                &Asset::mock_hypercore_usdc(),
-                &GemAssetBalance {
-                    withdrawable: BigUint::from(7u32),
-                    ..GemAssetBalance::mock_with_available(5)
-                }
-            ),
-            BigInt::from(7)
-        );
-
-        assert_eq!(
-            minimum_value(
-                &GemAmountType::Perpetual {
-                    position: GemAmountPerpetualPosition::Open,
-                    direction: PerpetualDirection::Long,
-                    price: 4.0,
-                    leverage: 1,
-                    size_decimals: 0,
-                },
-                &Asset::mock_hypercore_usdc()
-            ),
-            BigInt::from(12_000_000)
-        );
-        assert_eq!(
-            minimum_value(
-                &GemAmountType::Perpetual {
-                    position: GemAmountPerpetualPosition::Open,
-                    direction: PerpetualDirection::Long,
-                    price: 4.0,
-                    leverage: 1,
-                    size_decimals: 1,
-                },
-                &Asset::mock_hypercore_usdc()
-            ),
-            BigInt::from(10_000_000)
-        );
-        assert_eq!(
-            minimum_value(
-                &GemAmountType::Perpetual {
-                    position: GemAmountPerpetualPosition::Open,
-                    direction: PerpetualDirection::Long,
-                    price: 4.0,
-                    leverage: 2,
-                    size_decimals: 0,
-                },
-                &Asset::mock_hypercore_usdc()
-            ),
-            BigInt::from(6_000_000)
-        );
-        assert_eq!(
-            GemAmountType::Perpetual {
-                position: GemAmountPerpetualPosition::Open,
-                direction: PerpetualDirection::Long,
-                price: 4.0,
-                leverage: 1,
-                size_decimals: 0,
-            }
-            .available_value(&Asset::mock_hypercore_usdc(), &GemAssetBalance::mock_with_available(9)),
-            BigInt::from(9)
         );
     }
 
@@ -1123,93 +924,6 @@ mod tests {
     }
 
     #[test]
-    fn test_perpetual_entry_is_in_dollars() {
-        let usdc = Asset::mock_hypercore_usdc();
-        let perpetual = GemAmountType::Perpetual {
-            position: GemAmountPerpetualPosition::Open,
-            direction: PerpetualDirection::Long,
-            price: 4.0,
-            leverage: 1,
-            size_decimals: 0,
-        };
-        let input = perpetual.input(&usdc, &GemAssetBalance::mock_with_available(100_000_000));
-
-        let entry = perpetual.entry(&usdc, &input, Some(0.89), GemAmountInputType::Asset, "10".to_string(), Currency::EUR);
-
-        assert_eq!(entry.equivalent, GemFormattedNumber::currency(10.0, Currency::USD, GemCurrencyStyle::Currency));
-    }
-
-    #[test]
-    fn test_perpetual_reduce_minimum_allows_only_the_full_small_position() {
-        for direction in [PerpetualDirection::Long, PerpetualDirection::Short] {
-            for leverage in [1, 3] {
-                let minimum = 10_170_000 / u64::from(leverage);
-                let available = 6_000_000 / u64::from(leverage);
-                let balance = GemAssetBalance::mock_with_available(100_000_000);
-                let check = |amount: &GemAmountType, value: BigInt| {
-                    validate(
-                        &Asset::mock_hypercore_usdc(),
-                        &value,
-                        &amount.available_value(&Asset::mock_hypercore_usdc(), &balance),
-                        &minimum_value(amount, &Asset::mock_hypercore_usdc()),
-                    )
-                };
-                let reduce = GemAmountType::Perpetual {
-                    position: GemAmountPerpetualPosition::Reduce {
-                        available: available.into(),
-                        minimum: minimum.into(),
-                    },
-                    direction: direction.clone(),
-                    price: 3390.0,
-                    leverage,
-                    size_decimals: 4,
-                };
-                assert_eq!(check(&reduce, available.into()), Ok(()));
-                assert_eq!(check(&reduce, BigInt::ZERO), Err(GemAmountError::Zero));
-                assert_eq!(check(&reduce, (-1).into()), Err(GemAmountError::Zero));
-                assert_eq!(
-                    check(&reduce, (available - 1).into()),
-                    Err(GemAmountError::BelowMinimum {
-                        asset: Asset::mock_hypercore_usdc(),
-                        minimum: available.into()
-                    })
-                );
-                assert_eq!(
-                    check(&reduce, (available + 1).into()),
-                    Err(GemAmountError::InsufficientBalance {
-                        asset: Asset::mock_hypercore_usdc(),
-                        requirement: GemBalanceRequirement::new((available + 1).into(), available.into())
-                    })
-                );
-                for position in [
-                    GemAmountPerpetualPosition::Open,
-                    GemAmountPerpetualPosition::Increase,
-                    GemAmountPerpetualPosition::Reduce {
-                        available: 20_000_000u64.into(),
-                        minimum: minimum.into(),
-                    },
-                ] {
-                    let amount = GemAmountType::Perpetual {
-                        position,
-                        direction: direction.clone(),
-                        price: 3390.0,
-                        leverage,
-                        size_decimals: 4,
-                    };
-                    assert_eq!(check(&amount, minimum.into()), Ok(()));
-                    assert_eq!(
-                        check(&amount, (minimum - 1).into()),
-                        Err(GemAmountError::BelowMinimum {
-                            asset: Asset::mock_hypercore_usdc(),
-                            minimum: minimum.into()
-                        })
-                    );
-                }
-            }
-        }
-    }
-
-    #[test]
     fn test_stake_withdraw_has_no_minimum() {
         let withdraw = GemAmountType::Stake {
             stake_type: GemAmountStakeType::Withdraw {
@@ -1218,64 +932,6 @@ mod tests {
         };
         assert_eq!(minimum_value(&withdraw, &Asset::mock_hypercore_usdc()), BigInt::ZERO);
         assert!(!withdraw.input(&Asset::mock_hypercore_usdc(), &GemAssetBalance::mock_with_available(1)).can_change_value);
-    }
-
-    #[test]
-    fn test_transfer_deposit_withdraw_rules() {
-        assert_eq!(minimum_value(&GemAmountType::Transfer, &Asset::from_chain(Chain::Ethereum)), BigInt::ZERO);
-        assert_eq!(minimum_value(&GemAmountType::Deposit, &ARBITRUM_USDC), BigInt::from(MIN_DEPOSIT_AMOUNT));
-        assert_eq!(minimum_value(&GemAmountType::Deposit, &HYPERCORE_SPOT_USDC), BigInt::ZERO, "the 5 USDC minimum is the Arbitrum bridge's");
-        assert_eq!(minimum_value(&GemAmountType::Withdraw, &Asset::mock_hypercore_usdc()), BigInt::from(MIN_WITHDRAW_AMOUNT));
-        assert_eq!(minimum_value(&GemAmountType::Deposit, &Asset::from_chain(Chain::Ethereum)), BigInt::ZERO);
-        assert_eq!(
-            GemAmountType::Withdraw.available_value(
-                &Asset::mock_hypercore_usdc(),
-                &GemAssetBalance {
-                    withdrawable: BigUint::from(7u32),
-                    ..GemAssetBalance::mock_with_available(1)
-                }
-            ),
-            BigInt::from(7)
-        );
-        assert_eq!(
-            GemAmountType::Perpetual {
-                position: GemAmountPerpetualPosition::Reduce {
-                    available: BigUint::from(42u32),
-                    minimum: BigUint::ZERO,
-                },
-                direction: PerpetualDirection::Long,
-                price: 1.0,
-                leverage: 1,
-                size_decimals: 0
-            }
-            .available_value(&Asset::mock_hypercore_usdc(), &GemAssetBalance::mock_with_available(1)),
-            BigInt::from(42)
-        );
-    }
-
-    #[test]
-    fn test_perpetual_autoclose_follows_the_preference_percents() {
-        let open = |direction: PerpetualDirection| GemPerpetualPositionAction::Open {
-            data: GemPerpetualTransferData {
-                direction,
-                ..GemPerpetualTransferData::mock()
-            },
-        };
-        let long = perpetual_autoclose(&open(PerpetualDirection::Long), 10, 50, 20, ",");
-        assert_eq!(long.take_profit.as_deref(), Some("105"));
-        assert_eq!(long.stop_loss.as_deref(), Some("98"));
-
-        let short = perpetual_autoclose(&open(PerpetualDirection::Short), 10, 50, 20, ",");
-        assert_eq!(short.take_profit.as_deref(), Some("95"));
-        assert_eq!(short.stop_loss.as_deref(), Some("102"));
-
-        let off = perpetual_autoclose(&open(PerpetualDirection::Long), 10, 0, 20, ".");
-        assert_eq!(off.take_profit, None);
-        assert_eq!(off.stop_loss.as_deref(), Some("98"));
-        let empty = GemPerpetualAutoclose { take_profit: None, stop_loss: None };
-        assert_eq!(perpetual_autoclose(&open(PerpetualDirection::Long), 10, 0, 0, "."), empty);
-        let increase = GemPerpetualPositionAction::Increase { data: GemPerpetualTransferData::mock() };
-        assert_eq!(perpetual_autoclose(&increase, 10, 50, 20, "."), empty, "only an open position takes defaults");
     }
 
     #[test]
@@ -1310,35 +966,7 @@ mod tests {
     #[test]
     fn test_only_a_transfer_switches_the_input_type() {
         assert!(GemAmountType::Transfer.can_switch_input_type());
-        assert!(!GemAmountType::Deposit.can_switch_input_type());
-        assert!(!GemAmountType::Withdraw.can_switch_input_type());
         assert!(!GemAmountType::Stake { stake_type: GemAmountStakeType::Stake }.can_switch_input_type());
-    }
-
-    #[test]
-    fn test_perpetual_open_amount_type_uses_the_selected_leverage() {
-        let data = crate::services::perpetual::GemPerpetualTransferData {
-            provider: PerpetualProvider::Hypercore,
-            direction: PerpetualDirection::Short,
-            asset: Asset::mock_hypercore_usdc(),
-            base_asset: Asset::mock_hypercore_usdc(),
-            asset_index: 1,
-            price: 120.5,
-            leverage: 3,
-            margin_type: primitives::PerpetualMarginType::Cross,
-        };
-
-        let open = perpetual_amount_type(&GemPerpetualPositionAction::Open { data }, 10);
-        assert_eq!(
-            open,
-            GemAmountType::Perpetual {
-                position: GemAmountPerpetualPosition::Open,
-                direction: PerpetualDirection::Short,
-                price: 120.5,
-                leverage: 10,
-                size_decimals: 6,
-            }
-        );
     }
 
     #[test]
@@ -1423,52 +1051,24 @@ mod tests {
     }
 
     #[test]
-    fn test_transfer_data_addresses_a_send_a_deposit_and_a_withdrawal() {
+    fn test_transfer_keeps_the_recipient() {
         let recipient = GemRecipient::named("to".into(), "friend".into());
-        let owner = GemRecipient::named("owner".into(), "wallet".into());
 
         let payment = GemPaymentRecipient {
             recipient: recipient.clone(),
             amount: Some("1.5".into()),
         };
-        let send = transfer_data(Asset::mock_hypercore_usdc(), GemAmountTransfer::Send { payment }, None, GemBigInt::from(1), false).unwrap();
+        let send = transfer_data(Asset::mock_hypercore_usdc(), payment, GemBigInt::from(1), false);
         assert!(matches!(send.input_type, TransactionInputType::Transfer { .. }));
         assert_eq!(send.recipient, recipient);
-
-        let deposit = transfer_data(ARBITRUM_USDC.clone(), GemAmountTransfer::Deposit, Some(owner.clone()), GemBigInt::from(2), true).unwrap();
-        assert!(matches!(deposit.input_type, TransactionInputType::Deposit { .. }));
-        assert_eq!(deposit.recipient.address, HYPERLIQUID_ARBITRUM_DEPOSIT_ADDRESS);
-        assert!(deposit.use_max_amount);
-        assert_eq!(transfer_data(HYPERCORE_SPOT_USDC.clone(), GemAmountTransfer::Deposit, Some(owner.clone()), GemBigInt::from(2), true).unwrap().recipient, owner);
-        assert!(transfer_data(Asset::mock_hypercore_usdc(), GemAmountTransfer::Deposit, Some(owner.clone()), GemBigInt::from(2), true).is_err());
-
-        let withdraw = transfer_data(Asset::mock_hypercore_usdc(), GemAmountTransfer::Withdraw, Some(owner.clone()), GemBigInt::from(3), false).unwrap();
-        assert!(matches!(withdraw.input_type, TransactionInputType::Withdrawal { .. }));
-        assert_eq!(withdraw.recipient, owner);
-
-        assert!(transfer_data(Asset::mock_hypercore_usdc(), GemAmountTransfer::Withdraw, None, GemBigInt::from(3), false).is_err());
     }
 
     #[test]
-    fn test_each_transfer_kind_names_its_amount_type_display_asset_and_prefill() {
-        let send = GemAmountTransfer::Send {
-            payment: GemPaymentRecipient {
-                recipient: GemRecipient::named("to".into(), "friend".into()),
-                amount: Some("2".into()),
-            },
+    fn test_transfer_prefills_the_payment_amount() {
+        let send = GemPaymentRecipient {
+            recipient: GemRecipient::named("to".into(), "friend".into()),
+            amount: Some("2".into()),
         };
-
-        assert_eq!(transfer_amount_type(&send), GemAmountType::Transfer);
-        assert_eq!(transfer_amount_type(&GemAmountTransfer::Deposit), GemAmountType::Deposit);
-        assert_eq!(transfer_amount_type(&GemAmountTransfer::Withdraw), GemAmountType::Withdraw);
-
-        assert_eq!(transfer_display_asset(&send, Asset::mock_hypercore_usdc()), Asset::mock_hypercore_usdc());
-        assert_eq!(transfer_display_asset(&GemAmountTransfer::Deposit, Asset::mock_hypercore_usdc()), Asset::mock_hypercore_usdc());
-        assert_eq!(
-            transfer_display_asset(&GemAmountTransfer::Withdraw, Asset::mock_hypercore_usdc()),
-            GemPerpetual::new(PerpetualProvider::Hypercore).deposit_asset()
-        );
-
         let balance = GemAssetBalance::mock();
         assert_eq!(
             transfer_input(&send, &Asset::mock_hypercore_usdc(), &balance).prefill,
@@ -1477,6 +1077,5 @@ mod tests {
                 value: GemBigInt::from(2_000_000),
             })
         );
-        assert_eq!(transfer_input(&GemAmountTransfer::Withdraw, &Asset::mock_hypercore_usdc(), &balance).prefill, None);
     }
 }

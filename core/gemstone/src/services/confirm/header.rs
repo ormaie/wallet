@@ -1,13 +1,12 @@
 use std::str::FromStr;
 
 use number_formatter::{BigNumberFormatter, ValueStyle};
-use primitives::{Asset, AssetPrice, Currency, DateTime, PerpetualProvider, SimulationResult, TransactionInputType};
+use primitives::{Asset, AssetPrice, Currency, DateTime, SimulationResult, TransactionInputType};
 
 use super::model::{GemConfirmLoad, GemConfirmPhase, GemConfirmScreen, GemSimulationValue, GemTransferAmountResult};
 use super::rules;
 use crate::config::image::GemImage;
 use crate::models::custom_types::{GemBigInt, GemBigUint};
-use crate::perpetual::GemPerpetual;
 use crate::services::assets::icon::asset_icon;
 use crate::services::assets::model::GemValueHeader;
 use crate::services::localization::GemLocalizedText;
@@ -74,10 +73,7 @@ fn transaction_header(transfer: &GemTransferData, load: Option<&GemConfirmLoad>,
 }
 
 fn header_asset(transfer: &GemTransferData) -> Asset {
-    match &transfer.input_type {
-        TransactionInputType::Withdrawal { .. } => GemPerpetual::new(PerpetualProvider::Hypercore).deposit_asset(),
-        _ => transfer.input_type.get_asset().clone(),
-    }
+    transfer.input_type.get_asset().clone()
 }
 
 fn amount(transfer: &GemTransferData, load: Option<&GemConfirmLoad>, prices: &[AssetPrice], currency: &Currency) -> GemTransactionAmount {
@@ -119,13 +115,13 @@ fn leg(asset: Asset, value: GemBigUint, prices: &[AssetPrice]) -> GemTransaction
 
 #[cfg(test)]
 mod tests {
-    use primitives::{ApprovalData, AssetId, Chain, NFTAsset, PaymentInvoice, PerpetualConfirmData, PerpetualDirection, PerpetualType, TransferDataExtra};
+    use primitives::{ApprovalData, NFTAsset, PaymentInvoice, TransferDataExtra};
 
     use super::super::error::GemConfirmError;
     use super::super::model::GemApprovalValue;
     use crate::formatted_number::{GemFormattedNumber, GemNumberDisplay, GemNumberNotation, GemNumberRounding, GemNumberUnit, GemValueTone};
     use crate::precision::GemPrecision;
-    use crate::services::assets::model::{GemRowText, GemValueHeaderIcon};
+    use crate::services::assets::model::GemRowText;
 
     use super::*;
 
@@ -173,42 +169,6 @@ mod tests {
             },
             "both apps show the approved asset, not one of them a bare symbol"
         );
-    }
-
-    #[test]
-    fn test_a_withdrawal_shows_the_asset_it_moves_rather_than_the_one_it_is_priced_in() {
-        let header = amount_header(header(&transfer(TransactionInputType::Withdrawal { asset: Asset::mock() }), None, None, Currency::USD, &ready()));
-
-        assert_eq!(
-            header.icon,
-            Some(GemValueHeaderIcon::Asset {
-                icon: asset_icon(&GemPerpetual::new(PerpetualProvider::Hypercore).deposit_asset().id)
-            })
-        );
-    }
-
-    #[test]
-    fn test_a_perpetual_shows_the_market_asset_rather_than_its_collateral() {
-        let market = Asset {
-            id: AssetId::from_token(Chain::HyperCore, "perpetual::BTC"),
-            symbol: "BTC".to_string(),
-            ..Asset::from_chain(Chain::HyperCore)
-        };
-        let header = header(
-            &transfer(TransactionInputType::Perpetual {
-                asset: market.clone(),
-                perpetual_type: PerpetualType::Open {
-                    data: PerpetualConfirmData::mock(PerpetualDirection::Long, 0, None, None),
-                },
-            }),
-            None,
-            None,
-            Currency::USD,
-            &ready(),
-        );
-
-        assert_eq!(header.header, GemTransactionHeader::symbol(&market));
-        assert_eq!(amount_header(header).title, GemLocalizedText::Text { text: "BTC".to_string() });
     }
 
     #[test]

@@ -33,9 +33,6 @@ import com.gemwallet.android.ui.navigation.routes.DelegationRoute
 import com.gemwallet.android.ui.navigation.routes.ExportPrivateKeyRoute
 import com.gemwallet.android.ui.navigation.routes.ExportWalletRoute
 import com.gemwallet.android.ui.navigation.routes.PaymentSelectRoute
-import com.gemwallet.android.ui.navigation.routes.PerpetualDepositSelectRoute
-import com.gemwallet.android.ui.navigation.routes.PerpetualRoute
-import com.gemwallet.android.ui.navigation.routes.PerpetualsRoute
 import com.gemwallet.android.ui.navigation.routes.PriceAlertSelectRoute
 import com.gemwallet.android.ui.navigation.routes.PriceAlertsRoute
 import com.gemwallet.android.ui.navigation.routes.PrivateKeyAccountsRoute
@@ -80,12 +77,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import uniffi.gemstone.GemAmountRequest
-import uniffi.gemstone.GemAmountTransfer
-import uniffi.gemstone.GemAssetDestination
 import uniffi.gemstone.GemDeeplinkService
 import uniffi.gemstone.GemNavigationServiceInterface
 import uniffi.gemstone.GemNavigationTab
 import uniffi.gemstone.GemNavigationTarget
+import uniffi.gemstone.GemPaymentRecipient
+import uniffi.gemstone.GemRecipient
 import uniffi.gemstone.GemServiceException
 import uniffi.gemstone.GemWalletImportKind
 import uniffi.gemstone.GemWalletSecretKind
@@ -94,8 +91,8 @@ import uniffi.gemstone.WalletConnectLink
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WalletNavigatorTest {
-    private val depositRoute = AmountRoute(mockAssetId(Chain.HyperCore), GemAmountRequest.Transfer(GemAmountTransfer.Deposit))
-    private val withdrawRoute = AmountRoute(mockAssetId(Chain.HyperCore), GemAmountRequest.Transfer(GemAmountTransfer.Withdraw))
+    private val amountRoute = AmountRoute(mockAssetId(Chain.HyperCore), GemAmountRequest.Transfer(GemPaymentRecipient(GemRecipient(address = "to"), null)))
+    private val otherAmountRoute = AmountRoute(mockAssetId(Chain.HyperCore), GemAmountRequest.Transfer(GemPaymentRecipient(GemRecipient(address = "other"), null)))
 
     @Before
     fun setUp() {
@@ -168,7 +165,7 @@ class WalletNavigatorTest {
             }
             coEvery { openAsset(opened.toIdentifier()) } answers {
                 callingThreads += Thread.currentThread().name
-                GemNavigationTarget.Asset(GemAssetDestination.Asset(mockAsset(id = mockAssetId(chain = Chain.Tron)).toGem()), walletId = null)
+                GemNavigationTarget.Asset(mockAsset(id = mockAssetId(chain = Chain.Tron)).toGem(), walletId = null)
             }
         }
         val navigator = navigatorWith(WalletRootRoute, navigationService = navigationService, scope = this)
@@ -201,24 +198,6 @@ class WalletNavigatorTest {
 
         navigator.openTransactionSwap(from, to).join()
         assertEquals(listOf(WalletRootRoute, SwapPairRoute(from, null)), navigator.backStack.toList())
-    }
-
-    @Test
-    fun openAsset_opensAPerpetualOnlyWhereCoreShowsPerpetuals() = runTest {
-        val assetId = mockAssetId(Chain.HyperCore)
-        val navigationService = mockk<GemNavigationServiceInterface> {
-            coEvery { openAsset(assetId.toIdentifier()) } returnsMany listOf(
-                GemNavigationTarget.None,
-                GemNavigationTarget.Asset(GemAssetDestination.Perpetual(mockAsset(id = assetId).toGem()), walletId = null),
-            )
-        }
-        val navigator = navigatorWith(WalletRootRoute, navigationService = navigationService, scope = this)
-
-        navigator.openAsset(assetId).join()
-        assertEquals(listOf(WalletRootRoute), navigator.backStack.toList())
-
-        navigator.openAsset(assetId).join()
-        assertEquals(listOf(WalletRootRoute, PerpetualRoute(assetId)), navigator.backStack.toList())
     }
 
     @Test
@@ -303,7 +282,7 @@ class WalletNavigatorTest {
         val navigator = navigatorWith(
             WalletRootRoute,
             AssetRoute(mockAssetId(Chain.Solana)),
-            depositRoute,
+            amountRoute,
         )
         val route = AssetRoute(mockAssetId(Chain.Ethereum))
 
@@ -410,7 +389,7 @@ class WalletNavigatorTest {
 
         val restored = listOf<NavKey>(
             AssetRoute(assetId),
-            depositRoute,
+            amountRoute,
         ).dropNonRestorableRoutes(WalletRootRoute)
 
         assertEquals(listOf(WalletRootRoute), restored)
@@ -431,8 +410,8 @@ class WalletNavigatorTest {
             ExportPrivateKeyRoute(walletId, Chain.Ethereum),
             CreateWalletRoute,
             RecipientRoute(assetId),
-            depositRoute,
-            withdrawRoute,
+            amountRoute,
+            otherAmountRoute,
             ConfirmTransferRoute("confirm"),
         ).dropNonRestorableRoutes(WalletRootRoute)
 
@@ -527,7 +506,7 @@ class WalletNavigatorTest {
             WalletsRoute,
             AssetRoute(assetId),
             RecipientRoute(assetId),
-            depositRoute,
+            amountRoute,
             ConfirmTransferRoute("confirm"),
         )
 
@@ -552,7 +531,7 @@ class WalletNavigatorTest {
             AssetRoute(previousAssetId),
             AssetRoute(stakeAssetId),
             StakeRoute(stakeAssetId),
-            depositRoute,
+            amountRoute,
             ConfirmTransferRoute("confirm"),
         )
 
@@ -576,7 +555,7 @@ class WalletNavigatorTest {
             AssetRoute(assetId),
             StakeRoute(assetId),
             DelegationRoute(validatorId = "validator", delegationId = "delegation"),
-            depositRoute,
+            amountRoute,
             ConfirmTransferRoute("confirm"),
         )
 
@@ -622,7 +601,7 @@ class WalletNavigatorTest {
             WalletRootRoute,
             AssetRoute(assetId),
             RecipientRoute(assetId),
-            depositRoute,
+            amountRoute,
             ConfirmTransferRoute("confirm"),
             SwapPairRoute(from = null, to = feeAssetId),
             ConfirmTransferRoute("swap"),
@@ -635,26 +614,11 @@ class WalletNavigatorTest {
                 WalletRootRoute,
                 AssetRoute(assetId),
                 RecipientRoute(assetId),
-                depositRoute,
+                amountRoute,
                 ConfirmTransferRoute("confirm"),
             ),
             navigator.backStack.toList(),
         )
-    }
-
-    @Test
-    fun popConfirmFlow_popsPerpetualDepositFlowToPerpetuals() {
-        val navigator = navigatorWith(
-            WalletRootRoute,
-            PerpetualsRoute,
-            PerpetualDepositSelectRoute,
-            depositRoute,
-            ConfirmTransferRoute("confirm"),
-        )
-
-        navigator.popConfirmFlow()
-
-        assertEquals(listOf(WalletRootRoute, PerpetualsRoute), navigator.backStack.toList())
     }
 
     @Test

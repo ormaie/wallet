@@ -379,14 +379,6 @@ settings_hide_balance = Hide Balance
 settings_disable_value = Disable %@
 # Used in Settings screens for the preferences title.
 settings_preferences_title = Preferences
-# Settings > Preferences > Perpetuals row for the default leverage used when opening a perpetual position.
-settings_preferences_perpetual_default_leverage = Default Leverage
-# Settings > Preferences > Perpetuals row for the default margin type (isolated or cross) used when opening a perpetual position.
-settings_preferences_perpetual_default_margin = Default Margin
-# Settings > Preferences > Perpetuals row for the default take-profit percentage on new perpetual positions.
-settings_preferences_perpetual_default_take_profit = Default Take Profit
-# Settings > Preferences > Perpetuals row for the default stop-loss percentage on new perpetual positions.
-settings_preferences_perpetual_default_stop_loss = Default Stop Loss
 # Settings > Preferences row that opens the app appearance (theme) picker.
 settings_appearance_title = Appearance
 # Settings > Preferences > Appearance option that follows the device theme.
@@ -501,10 +493,6 @@ errors_no_data_available = No data available
 errors_dust_threshold_short = The network considers this amount dust - the fee is higher than the amount itself.
 # Used in error cards and validation UI for the swap minimum amount label. Contains 1 string placeholder.
 errors_swap_minimum_amount = Minimum trade amount is %@. Please enter a higher amount.
-# Perpetual order validation when a take-profit or stop-loss trigger must be below market price.
-errors_perpetual_trigger_price_lower = Trigger price should be lower than market price
-# Perpetual order validation when a take-profit or stop-loss trigger must be above market price.
-errors_perpetual_trigger_price_higher = Trigger price should be higher than market price
 # Used in error cards and validation UI for the network error label. Contains 1 string placeholder.
 errors_network_error = Network error: %@
 # Used in error cards and validation UI for the network offline label.
@@ -959,10 +947,6 @@ banner_asset_status_description = Token may be unsafe or misleading. Proceed onl
 banner_onboarding_title = Your wallet is ready
 # Used in promotional banners for the onboarding description.
 banner_onboarding_description = Buy or Receive crypto to get started
-# Used in promotional banners for the perpetuals title.
-banner_perpetuals_title = Trade Perpetuals on Hyperliquid
-# Used in promotional banners for the perpetuals description.
-banner_perpetuals_description = Deposit, trade, and earn with Hyperliquid perpetuals
 
 # Filter
 
@@ -1111,18 +1095,6 @@ info_insufficient_balance_title = Insufficient Balance
 info_balance_required_description = This transaction requires %@, but only %@ is available. You need %@ more to continue.
 # Used in Info bottom sheets for the account minimum balance title.
 info_account_minimum_balance_title = Minimum balance
-# Used in Info bottom sheets for the perpetual funding payments title.
-info_perpetual_funding_payments_title = Funding Payments
-# Used in Info bottom sheets for the perpetual funding payments description.
-info_perpetual_funding_payments_description = Funding payments are periodic payments between traders to keep the perpetual contract price close to the underlying asset's spot price. Positive funding means long positions pay short positions, while negative funding means short positions pay long positions.
-# Used in Info bottom sheets for the perpetual liquidation price title.
-info_perpetual_liquidation_price_title = Liquidation Price
-# Used in Info bottom sheets for the perpetual liquidation price description.
-info_perpetual_liquidation_price_description = The liquidation price is the price level at which your position will be automatically closed to prevent further losses. When the market price reaches this level, your position is liquidated and you lose your margin.
-# Used in Info bottom sheets for the perpetual open interest title.
-info_perpetual_open_interest_title = Open Interest
-# Used in Info bottom sheets for the perpetual open interest description.
-info_perpetual_open_interest_description = Open interest represents the total value of all outstanding perpetual contracts that have not been settled. It provides insight into market activity and liquidity.
 # Used in Info bottom sheets for the no quote description.
 info_no_quote_description = Unable to return a quote for the selected token pair, possibly due to low amount, lack of liquidity, or technical limitations.
 # Used in Info bottom sheets for the stake reserved title.
@@ -1135,8 +1107,6 @@ info_stake_apr_description = Annual Percentage Rate (APR) is the yearly reward r
 info_stake_frozen_required_title = Freeze TRX to Stake
 # Used in Info bottom sheets explaining why the stake action is disabled on TRON until funds are frozen.
 info_stake_frozen_required_description = Staking on TRON takes two steps. First freeze TRX, then stake it to earn rewards.
-# Used in Info bottom sheets for the perpetual auto close description.
-info_perpetual_auto_close_description = Automatically close your position at set price levels. Take Profit locks in gains, Stop Loss limits losses.
 # Used in Info bottom sheets for the fully diluted valuation title.
 info_fully_diluted_valuation_title = Fully Diluted Valuation
 # Used in Info bottom sheets for the fully diluted valuation description.
@@ -1149,10 +1119,6 @@ info_total_supply_description = The total number of coins that exist, including 
 info_max_supply_title = Max Supply
 # Used in Info bottom sheets for the max supply description.
 info_max_supply_description = The maximum number of coins that will ever exist.
-# Used in Info bottom sheets for the perpetual funding apr title.
-info_perpetual_funding_apr_title = Funding APR
-# Used in Info bottom sheets for the perpetual funding apr description.
-info_perpetual_funding_apr_description = The annualized rate at which longs pay shorts (if negative, shorts pay longs). There are no fees associated with funding, which is a peer-to-peer transfer between users to push prices towards the spot price.
 # Used in Info bottom sheets for the minimum amount title.
 info_minimum_amount_title = Minimum Amount
 # Transfer minimum amount info sheet. First %@ is the network name, second %@ is the minimum amount.
@@ -1253,10 +1219,6 @@ onboarding_accept_terms_continue = Agree and Continue
 
 # Used in perpetual trading and position screens for the positions label.
 perpetual_positions = Positions
-# Used in perpetual trading and position screens for the size label.
-perpetual_size = Size
-# Used in perpetual trading and position screens for the margin label.
-perpetual_margin = Margin
 # Used in perpetual trading and position screens for the position label.
 perpetual_position = Position
 # Used in perpetual trading and position screens for the close position label.
@@ -1267,71 +1229,22 @@ perpetual_pnl = PnL
 perpetual_long = Long
 # Used in perpetual trading and position screens for the short label.
 perpetual_short = Short
-# Used in perpetual trading and position screens for the entry price label.
-perpetual_entry_price = Entry Price
 # Used in perpetual trading and position screens for the modify label.
 perpetual_modify = Modify
-# Used in perpetual trading and position screens for the reduce position label.
-perpetual_reduce_position = Reduce Position
-# Used in perpetual trading and position screens for the increase position label.
-perpetual_increase_position = Increase Position
 # Used in perpetual trading and position screens for the open direction label. Contains 1 string placeholder.
 perpetual_open_direction = Open %@
 # Used in perpetual trading and position screens for the close direction label. Contains 1 string placeholder.
 perpetual_close_direction = Close %@
-# Used in perpetual trading and position screens for the leverage label.
-perpetual_leverage = Leverage
-# Used in perpetual trading and position screens for the auto close label.
-perpetual_auto_close = Auto Close
-# Used in perpetual trading and position screens for the auto close take profit label.
-perpetual_auto_close_take_profit = Take profit
-# Used in perpetual trading and position screens for the market price label.
-perpetual_market_price = Market Price
-# Perpetual position and chart abbreviation for take profit.
-perpetual_take_profit = TP
-# Perpetual position and chart abbreviation for stop loss.
-perpetual_stop_loss = SL
-# Perpetual chart marker abbreviation for liquidation price.
-perpetual_liquidation = Liq
 # Used in perpetual trading and position screens for the increase direction label. Contains 1 string placeholder.
 perpetual_increase_direction = Increase %@
 # Used in perpetual trading and position screens for the reduce direction label. Contains 1 string placeholder.
 perpetual_reduce_direction = Reduce %@
-# Used in perpetual trading and position screens for the auto close expected profit label.
-perpetual_auto_close_expected_profit = Expected profit
-# Used in perpetual trading and position screens for the auto close expected loss label.
-perpetual_auto_close_expected_loss = Expected loss
 # Used in perpetual trading and position screens for the modify position label.
 perpetual_modify_position = Modify Position
-# Used in perpetual trading and position screens for the auto close stop loss label.
-perpetual_auto_close_stop_loss = Stop loss
 # Used in perpetual trading and position screens for the value label.
 perpetual_value = Value
-# Used in perpetual trading and position screens for the unrealized pnl label.
-perpetual_unrealized_pnl = Unrealized PnL
 # Used in perpetual trading and position screens for the volume label.
 perpetual_volume = Volume
-# Used in perpetual trading and position screens for the all time pnl label.
-perpetual_all_time_pnl = All Time PnL
-# Used in perpetual trading and position screens for the margin usage label.
-perpetual_margin_usage = Margin Usage
-# Used in perpetual trading and position screens for the account leverage label.
-perpetual_account_leverage = Account Leverage
-# Used in perpetual trading and position screens for the margin cross label.
-perpetual_margin_cross = Cross
-# Used in perpetual trading and position screens for the margin isolated label.
-perpetual_margin_isolated = Isolated
-
-# Perpetuals
-
-# Used in Perpetuals market list and positions screens as a title.
-perpetuals_title = Perpetuals
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = Trade Perpetuals
-# Used in Perpetuals market list and positions screens for the markets label.
-perpetuals_markets = Markets
-# Used in Perpetuals market list and positions screens for the empty state no markets found label.
-perpetuals_empty_state_no_markets_found = No markets found
 
 # Rewards
 

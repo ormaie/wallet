@@ -203,10 +203,6 @@ settings_price_alerts_title = 가격 알림
 settings_hide_balance = 잔액 숨기기
 settings_disable_value = %@ 비활성화
 settings_preferences_title = 환경 설정
-settings_preferences_perpetual_default_leverage = 기본 레버리지
-settings_preferences_perpetual_default_margin = 기본 마진 모드
-settings_preferences_perpetual_default_take_profit = 기본 이익 실현
-settings_preferences_perpetual_default_stop_loss = 기본 손절매
 settings_appearance_title = 화면 모드
 settings_appearance_system = 시스템
 settings_appearance_light = 라이트
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = 이 연결은 신뢰할 수 없는 출처�
 errors_no_data_available = 사용 가능한 데이터가 없습니다
 errors_dust_threshold_short = 네트워크는 이 금액을 먼지로 간주합니다. 수수료가 금액 자체보다 높기 때문입니다.
 errors_swap_minimum_amount = 최소 거래 금액은 %@입니다. 더 높은 금액을 입력해 주세요.
-errors_perpetual_trigger_price_lower = 트리거 가격은 시장 가격보다 낮아야 합니다
-errors_perpetual_trigger_price_higher = 트리거 가격은 시장 가격보다 높아야 합니다
 errors_network_error = 네트워크 오류: %@
 errors_network_offline = 인터넷 연결이 끊긴 것 같습니다.
 errors_no_internet_connection = 인터넷 연결 없음
@@ -526,8 +520,6 @@ banner_asset_status_title = 의심스러운 자산
 banner_asset_status_description = 토큰은 안전하지 않거나 오해의 소지가 있을 수 있습니다. 완전히 신뢰하는 경우에만 진행하세요.
 banner_onboarding_title = 지갑이 준비되었습니다
 banner_onboarding_description = 시작하려면 암호화폐를 구매하거나 받으세요
-banner_perpetuals_title = Hyperliquid에서 무기한 거래
-banner_perpetuals_description = Hyperliquid 무기한 선물로 입금, 거래하고 수익을 올리세요
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = 이 거래에는 %2$@ 네트
 info_insufficient_balance_title = 잔액이 부족합니다
 info_balance_required_description = 이 거래에는 %@이 필요하지만 사용할 수 있는 금액은 %@뿐입니다. 계속하려면 %@이 더 필요합니다.
 info_account_minimum_balance_title = 최소 잔액
-info_perpetual_funding_payments_title = 펀딩 지급
-info_perpetual_funding_payments_description = 펀딩 지급은 무기한 계약 가격을 기초 자산의 현물 가격에 가깝게 유지하기 위해 거래자 간에 정기적으로 지급하는 것입니다. 포지티브 펀딩은 롱 포지션이 숏 포지션에 돈을 지불한다는 의미이고, 네거티브 펀딩은 숏 포지션이 롱 포지션에 돈을 지불한다는 의미입니다.
-info_perpetual_liquidation_price_title = 청산 가격
-info_perpetual_liquidation_price_description = 청산 가격은 추가 손실을 방지하기 위해 귀하의 포지션이 자동으로 청산되는 가격 수준입니다. 시장 가격이 이 수준에 도달하면 귀하의 포지션은 청산되고 증거금을 잃게 됩니다.
-info_perpetual_open_interest_title = 미결제약정
-info_perpetual_open_interest_description = 미결제약정은 아직 결제되지 않은 모든 미결제 무기한 계약의 총 가치를 나타냅니다. 이는 시장 활동과 유동성에 대한 통찰력을 제공합니다.
 info_no_quote_description = 선택된 토큰 쌍에 대한 견적을 반환할 수 없습니다. 금액이 부족하거나, 유동성이 부족하거나, 기술적 한계가 있을 수 있습니다.
 info_stake_reserved_title = 네트워크 수수료로 예약됨
 info_stake_reserved_description = 스테이킹 해제나 보상 수령 등의 수수료를 충당하기 위해 소액이 지갑에 남아 있습니다.
 info_stake_apr_description = 연이율(APR)은 암호화폐를 스테이킹할 때 매년 지급되는 보상률입니다.
 info_stake_frozen_required_title = 스테이킹하려면 TRX를 동결하세요
 info_stake_frozen_required_description = TRON 스테이킹은 두 단계로 진행됩니다. 먼저 TRX를 동결한 다음, 스테이킹하여 보상을 받으세요.
-info_perpetual_auto_close_description = 설정된 가격 수준에서 자동으로 포지션을 종료합니다. 이익 실현(Take Profit)은 수익을 확정하고, 손절매(Stop Loss)는 손실을 제한합니다.
 info_fully_diluted_valuation_title = 완전 희석 평가
 info_fully_diluted_valuation_description = 모든 코인이 유통될 경우의 이론적인 시장 가치. 가격에 최대 공급량을 곱하여 계산합니다.
 info_circulating_supply_description = 현재 시장에서 거래되고 있는 코인의 총 수량입니다.
 info_total_supply_description = 잠겨 있거나 예약된 코인을 포함하여 존재하는 전체 코인 수입니다.
 info_max_supply_title = 최대 공급
 info_max_supply_description = 세상에 존재할 수 있는 코인의 최대 개수.
-info_perpetual_funding_apr_title = 펀딩 APR
-info_perpetual_funding_apr_description = 매수자가 매도자에게 지급하는 연간 비율입니다(음수인 경우 매도자가 매수자에게 지급). 펀딩은 가격을 현물 가격에 가깝게 맞추기 위한 사용자 간 P2P(Peer-to-Peer) 전송이며, 관련 수수료는 없습니다.
 info_minimum_amount_title = 최소 금액
 info_minimum_amount_description = %@ 네트워크에서 이 거래의 최소 금액은 %@입니다.
 info_swap_minimum_amount_description = %@에는 최소 %@이 필요하지만 금액은 %@입니다. 계속하려면 %@을 늘리세요.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = 동의하고 계속
 # Perpetual
 
 perpetual_positions = 포지션
-perpetual_size = 크기
-perpetual_margin = 마진
 perpetual_position = 포지션
 perpetual_close_position = 포지션 종료
 perpetual_pnl = PnL
 perpetual_long = 롱
 perpetual_short = 숏
-perpetual_entry_price = 진입 가격
 perpetual_modify = 수정
-perpetual_reduce_position = 포지션 축소
-perpetual_increase_position = 포지션 확대
 perpetual_open_direction = %@ 진입
 perpetual_close_direction = %@ 종료
-perpetual_leverage = 레버리지
-perpetual_auto_close = 자동 종료
-perpetual_auto_close_take_profit = 이익 실현
-perpetual_market_price = 시장 가격
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = %@ 확대
 perpetual_reduce_direction = %@ 축소
-perpetual_auto_close_expected_profit = 예상 이익
-perpetual_auto_close_expected_loss = 예상 손실
 perpetual_modify_position = 포지션 수정
-perpetual_auto_close_stop_loss = 손절매
 perpetual_value = 값
-perpetual_unrealized_pnl = 미실현 손익
 perpetual_volume = 거래량
-perpetual_all_time_pnl = 전체 기간 PnL
-perpetual_margin_usage = 마진 사용
-perpetual_account_leverage = 계정 레버리지
-perpetual_margin_cross = 크로스
-perpetual_margin_isolated = 격리
-
-# Perpetuals
-
-perpetuals_title = 무기한 선물
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = 무기한 선물 거래
-perpetuals_markets = 시장
-perpetuals_empty_state_no_markets_found = 시장을 찾을 수 없습니다
 
 # Rewards
 

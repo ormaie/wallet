@@ -47,7 +47,6 @@ import uniffi.gemstone.GemNavigationService
 import uniffi.gemstone.GemNavigationServiceInterface
 import uniffi.gemstone.GemNftService
 import uniffi.gemstone.GemNotificationService
-import uniffi.gemstone.GemPerpetualService
 import uniffi.gemstone.GemPortfolioStore
 import uniffi.gemstone.GemPreferencesService
 import uniffi.gemstone.GemPriceAlertService
@@ -98,7 +97,6 @@ object AssetsModule {
         balanceService: GemBalanceService,
         transactionsService: GemTransactionsService,
         nftService: GemNftService,
-        perpetualService: GemPerpetualService,
         fiatService: GemFiatService,
         notificationService: GemNotificationService,
         supportService: GemSupportService,
@@ -112,7 +110,6 @@ object AssetsModule {
         balanceService,
         transactionsService,
         nftService,
-        perpetualService,
         fiatService,
         notificationService,
         supportService,
@@ -229,8 +226,7 @@ object AssetsModule {
 
     @Provides
     @Singleton
-    fun provideGemNavigationService(assets: GemAssetsService, balance: GemBalanceService, preferences: GemPreferencesService, session: GemWalletSessionService): GemNavigationService =
-        GemNavigationService(assets, balance, preferences, session)
+    fun provideGemNavigationService(assets: GemAssetsService, balance: GemBalanceService, session: GemWalletSessionService): GemNavigationService = GemNavigationService(assets, balance, session)
 
     @Provides
     fun provideGemNavigationServiceInterface(service: GemNavigationService): GemNavigationServiceInterface = service

@@ -33,7 +33,7 @@ flowchart LR
 | A Uniswap, Pancake, OKX or Across swap fails on the network, such as when the price moves past the slippage limit | a Failed swap of its two assets, not a contract call; the received side shows the least the swap would have accepted | nothing moved, so the swap request is all the network keeps |
 | An Ethereum stake or unstake fails on the network | a Failed Stake or Unstake of the amount sent, not a contract call | the user sent a staking action, and that is what they look for |
 | The user taps a swap's header or Swap Again | Swap opens only where the asset screen offers it: nothing in a watch-only wallet or for an asset that cannot be swapped | the details follow the same rule as a link |
-| The user taps a perpetual's header | the market opens only where the wallet screen shows Perpetuals | |
+| 用户查看永续合约历史记录 | 历史记录归入「其他」，详情提供只读信息 | 钱包已移除合约交易入口 |
 | The wallet switches while details are open, such as a push for another wallet | the details stay on the wallet they were opened for | an open details screen never blanks or swaps |
 | A transaction is deleted while its details are open | the details keep showing it | an open details screen never blanks or swaps |
 | A transaction push is tapped | its details open at once; until the wallet has the transaction, a loader shows while it comes from Gem's server | the wallet shows only what its history or Gem's server holds, never what a push carries |
@@ -80,7 +80,6 @@ A settled transaction pushes to every device subscribed to the wallet. A failed 
 | Earn deposit | 🔒 Stake 10 USDC<br>To Yo | ❌ Stake: Failed |
 | Freeze, Unfreeze | Freeze 10 TRX, Unfreeze 10 TRX | ❌ Freeze: Failed, ❌ Unfreeze: Failed |
 | Contract call | 💸 Sent: 0.5 SOL<br>To JUP6…TaV4 | ❌ Smart Contract: Failed |
-| Perpetual open, close | 📈 Long BTC<br>Entered at $65,000 🚀; 📉 Short BTC<br>You made $12 💰 | no push; only filled Hyperliquid orders are recorded |
-| Asset activation, perpetual modify | no push | no push |
+| Asset activation | no push | no push |
 
 The second line is the push body; a failed swap, approval, stake action or contract call has none. A failed transfer says Transfer rather than Sent, because nothing was sent.

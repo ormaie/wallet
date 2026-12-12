@@ -16,7 +16,6 @@ class UserConfig(private val preferencesService: GemPreferencesServiceInterface)
     override fun developEnabled(enabled: Boolean) = preferencesService.setDeveloperEnabled(enabled)
 
     private val hideBalancesState = MutableStateFlow(preferencesService.isHideBalanceEnabled())
-    private val perpetualEnabledState = MutableStateFlow(preferencesService.isPerpetualEnabled())
     private val appearanceState = MutableStateFlow(preferencesService.getAppearance().toPrimitives())
 
     override fun isHideBalances(): Flow<Boolean> = hideBalancesState
@@ -24,13 +23,6 @@ class UserConfig(private val preferencesService: GemPreferencesServiceInterface)
     override fun hideBalances() {
         preferencesService.setHideBalanceEnabled(!preferencesService.isHideBalanceEnabled())
         hideBalancesState.value = preferencesService.isHideBalanceEnabled()
-    }
-
-    override fun isPerpetualEnabled(): Flow<Boolean> = perpetualEnabledState
-
-    override fun setPerpetualEnabled(enabled: Boolean) {
-        preferencesService.setPerpetualEnabled(enabled)
-        perpetualEnabledState.value = preferencesService.isPerpetualEnabled()
     }
 
     override fun appearance(): Flow<Appearance> = appearanceState
@@ -50,7 +42,6 @@ class UserConfig(private val preferencesService: GemPreferencesServiceInterface)
 
     private fun reload() {
         hideBalancesState.value = preferencesService.isHideBalanceEnabled()
-        perpetualEnabledState.value = preferencesService.isPerpetualEnabled()
         appearanceState.value = preferencesService.getAppearance().toPrimitives()
     }
 

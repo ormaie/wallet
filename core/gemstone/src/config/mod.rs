@@ -4,7 +4,6 @@ pub mod fee_config;
 pub mod fiat_config;
 pub mod image;
 pub mod node;
-pub mod perpetual_config;
 pub mod public;
 pub mod rewards;
 pub mod search_config;

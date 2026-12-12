@@ -27,7 +27,7 @@ impl GemRecentActivityService {
     }
 
     pub async fn add_recent(&self, action: GemAssetAction, asset: Asset) -> Result<(), GemServiceError> {
-        let Some(activity_type) = action.recent_activity_type(&asset) else {
+        let Some(activity_type) = action.recent_activity_type() else {
             return Ok(());
         };
         let wallet_id = self.session.current_wallet_id()?;

@@ -13,7 +13,6 @@ import com.gemwallet.android.ext.requireChain
 import com.gemwallet.android.ext.toPrimitives
 import com.gemwallet.android.model.text
 import com.gemwallet.android.ui.R
-import com.gemwallet.android.ui.components.perpetual.title
 import com.gemwallet.android.ui.models.name.AddressInputError
 import com.wallet.core.primitives.Appearance
 import com.wallet.core.primitives.ChartPeriod
@@ -21,16 +20,13 @@ import com.wallet.core.primitives.ConnectionStatus
 import com.wallet.core.primitives.FeeUnitType
 import com.wallet.core.primitives.FiatQuoteType
 import com.wallet.core.primitives.PerpetualDirection
-import com.wallet.core.primitives.PortfolioType
 import com.wallet.core.primitives.QRScanType
 import com.wallet.core.primitives.ReportReason
 import com.wallet.core.primitives.Resource
 import com.wallet.core.primitives.ScanReceiveMode
-import com.wallet.core.primitives.TpslType
 import com.wallet.core.primitives.TransactionState
 import com.wallet.core.primitives.WalletSource
 import uniffi.gemstone.AddressType
-import uniffi.gemstone.AutocloseValidation
 import uniffi.gemstone.DelegationState
 import uniffi.gemstone.FeeOption
 import uniffi.gemstone.GemAcquireAssetFlow
@@ -84,12 +80,6 @@ import uniffi.gemstone.GemNftList
 import uniffi.gemstone.GemNodeCheckRow
 import uniffi.gemstone.GemNodeRowTitle
 import uniffi.gemstone.GemNodeSubtitle
-import uniffi.gemstone.GemPerpetualButton
-import uniffi.gemstone.GemPerpetualChartLineKind
-import uniffi.gemstone.GemPerpetualConfirmedAction
-import uniffi.gemstone.GemPerpetualMarketSection
-import uniffi.gemstone.GemPerpetualSection
-import uniffi.gemstone.GemPositionChange
 import uniffi.gemstone.GemPriceAlertLabel
 import uniffi.gemstone.GemPriceAlertPrompt
 import uniffi.gemstone.GemPrivateKeyScope
@@ -113,15 +103,12 @@ import uniffi.gemstone.GemTransactionRowSubtitle
 import uniffi.gemstone.GemTransactionStateTone
 import uniffi.gemstone.GemTransactionTitle
 import uniffi.gemstone.GemTransactionsFilterSummary
-import uniffi.gemstone.GemTriggerOrder
 import uniffi.gemstone.GemWalletConnectFailure
 import uniffi.gemstone.GemWalletImportKind
 import uniffi.gemstone.GemWalletSecretKind
 import uniffi.gemstone.GemWalletSubtitle
 import uniffi.gemstone.LinkType
 import uniffi.gemstone.PaymentStatus
-import uniffi.gemstone.PerpetualMarginType
-import uniffi.gemstone.PortfolioChartType
 import uniffi.gemstone.StakeProviderType
 import java.util.Locale
 import uniffi.gemstone.PriceChangeCalculator as GemPriceChangeCalculator
@@ -212,14 +199,6 @@ fun GemLocalizedText.string(context: Context): String = when (this) {
 
     GemLocalizedText.InvalidTokenId -> context.getString(R.string.errors_token_invalid_id)
 
-    is GemLocalizedText.TriggerOrder -> "${context.getString(order.stringRes())}: ${price?.text() ?: EMPTY_VALUE}"
-
-    is GemLocalizedText.ChartLine -> "${context.getString(kind.stringRes())} | ${price.text()}"
-
-    GemLocalizedText.ExpectedProfit -> context.getString(R.string.perpetual_auto_close_expected_profit)
-
-    GemLocalizedText.ExpectedLoss -> context.getString(R.string.perpetual_auto_close_expected_loss)
-
     is GemLocalizedText.ShowSecret -> context.getString(R.string.common_show, context.getString(kind.stringRes()))
 
     is GemLocalizedText.SecretKind -> context.getString(kind.stringRes())
@@ -252,13 +231,7 @@ fun GemLocalizedText.string(context: Context): String = when (this) {
 
     is GemLocalizedText.Pnl -> GemPriceChangeCalculator().use { it.pnlText(amount.text(), percent.text()) }
 
-    is GemLocalizedText.Margin -> "${amount.text()} (${context.getString(marginType.stringRes())})"
-
-    is GemLocalizedText.MarginType -> context.getString(marginType.stringRes())
-
     is GemLocalizedText.LockPeriod -> context.getString(period.stringRes())
-
-    is GemLocalizedText.Position -> "${context.getString(direction.toPrimitives().stringRes()).uppercase()} ${leverage.text()}"
 
     is GemLocalizedText.PriceAlertLabel -> context.getString(label.stringRes())
 
@@ -303,19 +276,6 @@ fun GemLocalizedText.string(context: Context): String = when (this) {
         StakeProviderType.EARN -> context.getString(R.string.common_earn)
     }
 
-    is GemLocalizedText.PositionChange -> when (change) {
-        GemPositionChange.INCREASE -> context.getString(R.string.perpetual_increase_direction, context.getString(direction.toPrimitives().stringRes()))
-        GemPositionChange.REDUCE -> context.getString(R.string.perpetual_reduce_direction, context.getString(direction.toPrimitives().stringRes()))
-    }
-
-    is GemLocalizedText.PerpetualConfirmed -> when (val action = action) {
-        is GemPerpetualConfirmedAction.Open -> context.getString(R.string.perpetual_open_direction, context.getString(action.direction.toPrimitives().stringRes()))
-        GemPerpetualConfirmedAction.Close -> context.getString(R.string.perpetual_close_position)
-        GemPerpetualConfirmedAction.Modify -> context.getString(R.string.perpetual_modify_position)
-        GemPerpetualConfirmedAction.Increase -> context.getString(R.string.perpetual_increase_position)
-        GemPerpetualConfirmedAction.Reduce -> context.getString(R.string.perpetual_reduce_position)
-    }
-
     is GemLocalizedText.FeeRate -> when (unit) {
         uniffi.gemstone.FeeUnitType.SAT_VB -> "${rate.text()} ${context.getString(R.string.fee_rate_satvB)}"
         uniffi.gemstone.FeeUnitType.GWEI -> "${rate.text()} ${context.getString(R.string.fee_rate_gwei)}"
@@ -353,11 +313,6 @@ fun GemInfoTitle.string(context: Context): String = when (this) {
     GemInfoTitle.Pending -> context.getString(R.string.stake_pending)
     GemInfoTitle.StakeFrozenRequired -> context.getString(R.string.info_stake_frozen_required_title)
     GemInfoTitle.Unstake -> context.getString(R.string.transfer_unstake_title)
-    GemInfoTitle.FundingApr -> context.getString(R.string.info_perpetual_funding_apr_title)
-    GemInfoTitle.FundingPayments -> context.getString(R.string.info_perpetual_funding_payments_title)
-    GemInfoTitle.LiquidationPrice -> context.getString(R.string.info_perpetual_liquidation_price_title)
-    GemInfoTitle.OpenInterest -> context.getString(R.string.info_perpetual_open_interest_title)
-    GemInfoTitle.AutoClose -> context.getString(R.string.perpetual_auto_close)
     GemInfoTitle.MaliciousTransaction -> context.getString(R.string.errors_scan_transaction_malicious_title)
     GemInfoTitle.Warning -> context.getString(R.string.common_warning)
     GemInfoTitle.TransferError -> context.getString(R.string.errors_transfer_error)
@@ -434,16 +389,6 @@ fun GemInfoDescription.string(context: Context): String = when (this) {
 
     is GemInfoDescription.AvailableIn -> context.getString(R.string.common_available_in, remaining.formatDuration().bold())
 
-    GemInfoDescription.FundingApr -> context.getString(R.string.info_perpetual_funding_apr_description)
-
-    GemInfoDescription.FundingPayments -> context.getString(R.string.info_perpetual_funding_payments_description)
-
-    GemInfoDescription.LiquidationPrice -> context.getString(R.string.info_perpetual_liquidation_price_description)
-
-    GemInfoDescription.OpenInterest -> context.getString(R.string.info_perpetual_open_interest_description)
-
-    GemInfoDescription.AutoClose -> context.getString(R.string.info_perpetual_auto_close_description)
-
     GemInfoDescription.MaliciousTransaction -> context.getString(R.string.errors_scan_transaction_malicious_description)
 
     is GemInfoDescription.MemoRequired -> context.getString(R.string.errors_scan_transaction_memo_required, symbol.bold())
@@ -471,14 +416,6 @@ fun GemFiatAmountError.string(context: Context): String = when (this) {
 fun GemNodeRowTitle.string(context: Context): String = text(context.getString(R.string.nodes_gem_wallet_node))
 
 fun GemRowText.string(context: Context): String = text.string(context)
-
-@StringRes
-fun AutocloseValidation.stringRes(): Int? = when (this) {
-    AutocloseValidation.VALID -> null
-    AutocloseValidation.INVALID_AMOUNT -> R.string.errors_invalid_amount
-    AutocloseValidation.TRIGGER_MUST_BE_HIGHER -> R.string.errors_perpetual_trigger_price_higher
-    AutocloseValidation.TRIGGER_MUST_BE_LOWER -> R.string.errors_perpetual_trigger_price_lower
-}
 
 @StringRes
 fun GemFiatTransactionBadge.stringRes(): Int = when (this) {
@@ -538,6 +475,9 @@ fun PerpetualDirection.stringRes(): Int = when (this) {
     PerpetualDirection.Short -> R.string.perpetual_short
 }
 
+@Composable
+private fun uniffi.gemstone.PerpetualDirection.title(): String = stringResource(toPrimitives().stringRes())
+
 @StringRes
 fun uniffi.gemstone.VerificationStatus.labelRes(): Int = when (this) {
     uniffi.gemstone.VerificationStatus.VERIFIED -> R.string.asset_verification_verified
@@ -586,8 +526,6 @@ fun GemHeaderButtonKind.stringRes(): Int = when (this) {
     GemHeaderButtonKind.RECEIVE -> R.string.wallet_receive
     GemHeaderButtonKind.BUY -> R.string.wallet_buy
     GemHeaderButtonKind.SWAP -> R.string.wallet_swap
-    GemHeaderButtonKind.DEPOSIT -> R.string.wallet_deposit
-    GemHeaderButtonKind.WITHDRAW -> R.string.wallet_withdraw
     GemHeaderButtonKind.MORE -> R.string.wallet_more
 }
 
@@ -613,12 +551,6 @@ fun FeeOption.stringRes(): Int = when (this) {
 }
 
 @StringRes
-fun GemTriggerOrder.stringRes(): Int = when (this) {
-    GemTriggerOrder.TAKE_PROFIT -> R.string.perpetual_take_profit
-    GemTriggerOrder.STOP_LOSS -> R.string.perpetual_stop_loss
-}
-
-@StringRes
 fun AddressType.stringRes(): Int = when (this) {
     AddressType.ADDRESS -> R.string.common_address
     AddressType.CONTRACT -> R.string.asset_contract
@@ -626,12 +558,6 @@ fun AddressType.stringRes(): Int = when (this) {
     AddressType.VALIDATOR -> R.string.stake_validator
     AddressType.CONTACT -> R.string.contacts_contact
     AddressType.INTERNAL_WALLET -> R.string.common_wallet
-}
-
-@StringRes
-fun PerpetualMarginType.stringRes(): Int = when (this) {
-    PerpetualMarginType.CROSS -> R.string.perpetual_margin_cross
-    PerpetualMarginType.ISOLATED -> R.string.perpetual_margin_isolated
 }
 
 @StringRes
@@ -675,18 +601,6 @@ fun GemSwapProgressStep.stringRes(): Int? = when (this) {
 }
 
 @StringRes
-fun PortfolioChartType.stringRes(): Int = when (this) {
-    PortfolioChartType.VALUE -> R.string.perpetual_value
-    PortfolioChartType.PNL -> R.string.perpetual_pnl
-}
-
-@StringRes
-fun PortfolioType.stringRes(): Int = when (this) {
-    PortfolioType.Wallet -> R.string.wallet_portfolio_title
-    PortfolioType.Perpetuals -> R.string.perpetuals_title
-}
-
-@StringRes
 fun GemSelectAssetTitle.stringRes(): Int = when (this) {
     GemSelectAssetTitle.SEND -> R.string.wallet_send
     GemSelectAssetTitle.PAY_WITH -> R.string.transfer_pay_with
@@ -697,8 +611,6 @@ fun GemSelectAssetTitle.stringRes(): Int = when (this) {
     GemSelectAssetTitle.SWAP_RECEIVE -> R.string.swap_you_receive
     GemSelectAssetTitle.MANAGE_TOKEN_LIST -> R.string.wallet_manage_token_list
     GemSelectAssetTitle.SELECT_ASSET -> R.string.assets_select_asset
-    GemSelectAssetTitle.DEPOSIT -> R.string.wallet_deposit
-    GemSelectAssetTitle.WITHDRAW -> R.string.wallet_withdraw
     GemSelectAssetTitle.SEARCH -> R.string.assets_select_asset
 }
 
@@ -766,39 +678,6 @@ fun GemNftList.stringRes(): Int = when (this) {
     -> R.string.nft_collections
 
     GemNftList.UNVERIFIED -> R.string.asset_verification_unverified
-}
-
-@StringRes
-fun GemPerpetualSection.stringRes(): Int = when (this) {
-    is GemPerpetualSection.Position -> R.string.perpetual_position
-    is GemPerpetualSection.Info -> R.string.common_info
-}
-
-@StringRes
-fun GemPerpetualButton.stringRes(): Int = when (this) {
-    GemPerpetualButton.LONG -> R.string.perpetual_long
-    GemPerpetualButton.SHORT -> R.string.perpetual_short
-    GemPerpetualButton.MODIFY -> R.string.perpetual_modify
-    GemPerpetualButton.CLOSE -> R.string.perpetual_close_position
-    GemPerpetualButton.INCREASE -> R.string.perpetual_increase_position
-    GemPerpetualButton.REDUCE -> R.string.perpetual_reduce_position
-    GemPerpetualButton.LEVERAGE -> R.string.perpetual_leverage
-}
-
-@StringRes
-fun GemPerpetualMarketSection.stringRes(): Int? = when (this) {
-    GemPerpetualMarketSection.POSITIONS -> R.string.perpetual_positions
-    GemPerpetualMarketSection.PINNED -> R.string.common_pinned
-    GemPerpetualMarketSection.MARKETS -> R.string.perpetuals_markets
-    GemPerpetualMarketSection.HEADER, GemPerpetualMarketSection.RECENTS -> null
-}
-
-@StringRes
-fun GemPerpetualChartLineKind.stringRes(): Int = when (this) {
-    GemPerpetualChartLineKind.ENTRY -> R.string.charts_entry
-    GemPerpetualChartLineKind.LIQUIDATION -> R.string.perpetual_liquidation
-    GemPerpetualChartLineKind.STOP_LOSS -> R.string.perpetual_stop_loss
-    GemPerpetualChartLineKind.TAKE_PROFIT -> R.string.perpetual_take_profit
 }
 
 @StringRes
@@ -884,7 +763,6 @@ fun GemTransactionFilter.getLabel() = when (this) {
     GemTransactionFilter.SWAPS -> R.string.wallet_swap
     GemTransactionFilter.STAKE -> R.string.wallet_stake
     GemTransactionFilter.SMART_CONTRACT -> R.string.transfer_smart_contract_title
-    GemTransactionFilter.PERPETUALS -> R.string.perpetuals_title
     GemTransactionFilter.OTHERS -> R.string.transfer_other_title
 }
 
@@ -988,14 +866,7 @@ fun GemListRowTitle.text(context: Context): String = when (this) {
     GemListRowTitle.APPEARANCE -> context.getString(R.string.settings_appearance_title)
     GemListRowTitle.NETWORKS -> context.getString(R.string.settings_networks_title)
     GemListRowTitle.CONTACTS -> context.getString(R.string.contacts_title)
-    GemListRowTitle.PERPETUALS -> context.getString(R.string.perpetuals_title)
-    GemListRowTitle.PERPETUAL_LEVERAGE -> context.getString(R.string.settings_preferences_perpetual_default_leverage)
-    GemListRowTitle.PERPETUAL_TAKE_PROFIT -> context.getString(R.string.settings_preferences_perpetual_default_take_profit)
-    GemListRowTitle.PERPETUAL_MARGIN_TYPE -> context.getString(R.string.settings_preferences_perpetual_default_margin)
-    GemListRowTitle.PERPETUAL_STOP_LOSS -> context.getString(R.string.settings_preferences_perpetual_default_stop_loss)
     GemListRowTitle.DAILY_VOLUME -> context.getString(R.string.markets_daily_volume)
-    GemListRowTitle.OPEN_INTEREST -> context.getString(R.string.info_perpetual_open_interest_title)
-    GemListRowTitle.FUNDING_APR -> context.getString(R.string.info_perpetual_funding_apr_title)
     GemListRowTitle.STAKE_APR -> context.getString(R.string.stake_apr, "")
     GemListRowTitle.LOCK_TIME -> context.getString(R.string.stake_lock_time)
     GemListRowTitle.MINIMUM_AMOUNT -> context.getString(R.string.stake_minimum_amount)
@@ -1024,27 +895,13 @@ fun GemListRowTitle.text(context: Context): String = when (this) {
     GemListRowTitle.SYMBOL -> context.getString(R.string.asset_symbol)
     GemListRowTitle.DECIMALS -> context.getString(R.string.asset_decimals)
     GemListRowTitle.TYPE -> context.getString(R.string.common_type)
-    GemListRowTitle.AUTO_CLOSE -> context.getString(R.string.perpetual_auto_close)
-    GemListRowTitle.SIZE -> context.getString(R.string.perpetual_size)
-    GemListRowTitle.POSITION -> context.getString(R.string.perpetual_position)
-    GemListRowTitle.LEVERAGE -> context.getString(R.string.perpetual_leverage)
     GemListRowTitle.DETAILS -> context.getString(R.string.common_details)
     GemListRowTitle.SLIPPAGE -> context.getString(R.string.swap_slippage)
-    GemListRowTitle.UNREALIZED_PNL -> context.getString(R.string.perpetual_unrealized_pnl)
-    GemListRowTitle.ACCOUNT_LEVERAGE -> context.getString(R.string.perpetual_account_leverage)
-    GemListRowTitle.MARGIN_USAGE -> context.getString(R.string.perpetual_margin_usage)
-    GemListRowTitle.ALL_TIME_PNL -> context.getString(R.string.perpetual_all_time_pnl)
-    GemListRowTitle.VOLUME -> context.getString(R.string.perpetual_volume)
     GemListRowTitle.PRICE_IMPACT -> context.getString(R.string.swap_price_impact)
     GemListRowTitle.MINIMUM_RECEIVE -> context.getString(R.string.swap_min_receive)
     GemListRowTitle.ESTIMATED_TIME -> context.getString(R.string.swap_estimated_time_title)
     GemListRowTitle.ESTIMATED_CONFIRMATION -> context.getString(R.string.transaction_estimated_confirmation)
-    GemListRowTitle.MARKET_PRICE -> context.getString(R.string.perpetual_market_price)
     GemListRowTitle.RATE -> context.getString(R.string.buy_rate)
-    GemListRowTitle.ENTRY_PRICE -> context.getString(R.string.perpetual_entry_price)
-    GemListRowTitle.LIQUIDATION_PRICE -> context.getString(R.string.info_perpetual_liquidation_price_title)
-    GemListRowTitle.MARGIN -> context.getString(R.string.perpetual_margin)
-    GemListRowTitle.FUNDING_PAYMENTS -> context.getString(R.string.info_perpetual_funding_payments_title)
     GemListRowTitle.MARKET_CAP -> context.getString(R.string.asset_market_cap)
     GemListRowTitle.FULLY_DILUTED_VALUATION -> context.getString(R.string.info_fully_diluted_valuation_title)
     GemListRowTitle.TRADING_VOLUME -> context.getString(R.string.asset_trading_volume)
@@ -1129,7 +986,6 @@ fun GemConfirmErrorDisplay.text(context: Context): String = when (this) {
 
 fun GemSubmitMessage.text(context: Context): String = when (this) {
     is GemSubmitMessage.Warning -> text.text(context)
-    is GemSubmitMessage.Confirmed -> text.string(context)
 }
 
 fun GemReceiveWarning.text(context: Context): String = when (this) {
@@ -1165,18 +1021,15 @@ fun GemSwapErrorDisplay.text(context: Context): String = when (this) {
 }
 
 fun GemAmountTitle.text(context: Context): String = when (this) {
-    GemAmountTitle.Send -> context.getString(R.string.transfer_send_title)
-    GemAmountTitle.Deposit -> context.getString(R.string.wallet_deposit)
-    GemAmountTitle.Withdraw -> context.getString(R.string.wallet_withdraw)
-    GemAmountTitle.Stake -> context.getString(R.string.transfer_stake_title)
-    GemAmountTitle.Unstake -> context.getString(R.string.transfer_unstake_title)
-    GemAmountTitle.Redelegate -> context.getString(R.string.transfer_redelegate_title)
-    GemAmountTitle.Rewards -> context.getString(R.string.transfer_claim_rewards_title)
-    GemAmountTitle.Freeze -> context.getString(R.string.transfer_freeze_title)
-    GemAmountTitle.Unfreeze -> context.getString(R.string.transfer_unfreeze_title)
-    is GemAmountTitle.PerpetualOpen -> context.getString(direction.toPrimitives().stringRes())
-    is GemAmountTitle.PerpetualIncrease -> context.getString(R.string.perpetual_increase_direction, context.getString(direction.toPrimitives().stringRes()))
-    is GemAmountTitle.PerpetualReduce -> context.getString(R.string.perpetual_reduce_direction, context.getString(direction.toPrimitives().stringRes()))
+    GemAmountTitle.SEND -> context.getString(R.string.transfer_send_title)
+    GemAmountTitle.DEPOSIT -> context.getString(R.string.wallet_deposit)
+    GemAmountTitle.WITHDRAW -> context.getString(R.string.wallet_withdraw)
+    GemAmountTitle.STAKE -> context.getString(R.string.transfer_stake_title)
+    GemAmountTitle.UNSTAKE -> context.getString(R.string.transfer_unstake_title)
+    GemAmountTitle.REDELEGATE -> context.getString(R.string.transfer_redelegate_title)
+    GemAmountTitle.REWARDS -> context.getString(R.string.transfer_claim_rewards_title)
+    GemAmountTitle.FREEZE -> context.getString(R.string.transfer_freeze_title)
+    GemAmountTitle.UNFREEZE -> context.getString(R.string.transfer_unfreeze_title)
 }
 
 fun GemAmountErrorDisplay.text(context: Context): String = when (this) {
@@ -1288,12 +1141,6 @@ fun GemSecurityReminderItem.titleRes(): Int = when (this) {
 }
 
 @StringRes
-fun TpslType.autocloseRes(): Int = when (this) {
-    TpslType.TakeProfit -> R.string.perpetual_auto_close_take_profit
-    TpslType.StopLoss -> R.string.perpetual_auto_close_stop_loss
-}
-
-@StringRes
 fun GemSecurityReminderKind.introRes(): Int = when (this) {
     GemSecurityReminderKind.PHRASE -> R.string.onboarding_security_create_wallet_intro_title
     GemSecurityReminderKind.PRIVATE_KEY -> R.string.private_key_reminder_intro
@@ -1344,7 +1191,6 @@ fun GemEmptyStateText.text(context: Context, symbol: String): String = when (thi
     GemEmptyStateText.SEARCH_ACTIVITY_TITLE -> context.getString(R.string.activity_state_empty_search_title)
     GemEmptyStateText.SEARCH_ACTIVITY_DESCRIPTION -> context.getString(R.string.activity_state_empty_search_description)
     GemEmptyStateText.SEARCH_NETWORKS_TITLE -> context.getString(R.string.networks_state_empty_search_title)
-    GemEmptyStateText.SEARCH_PERPETUALS_TITLE -> context.getString(R.string.perpetuals_empty_state_no_markets_found)
     GemEmptyStateText.REWARDS_TITLE -> context.getString(R.string.rewards_state_empty_title)
     GemEmptyStateText.REWARDS_DESCRIPTION -> context.getString(R.string.rewards_state_empty_description)
     GemEmptyStateText.SUPPORT_TITLE -> context.getString(R.string.support_state_empty_title)
@@ -1388,7 +1234,6 @@ fun bannerTitle(context: Context, title: GemBannerTitle): String = when (title) 
     GemBannerTitle.ActivateAsset -> context.getString(R.string.transfer_activate_asset_title)
     GemBannerTitle.SuspiciousAsset -> context.getString(R.string.banner_asset_status_title)
     GemBannerTitle.Onboarding -> context.getString(R.string.banner_onboarding_title)
-    GemBannerTitle.TradePerpetuals -> context.getString(R.string.banner_perpetuals_title)
 }
 
 fun bannerDescription(context: Context, description: GemBannerDescription): String = when (description) {
@@ -1411,8 +1256,6 @@ fun bannerDescription(context: Context, description: GemBannerDescription): Stri
     GemBannerDescription.SuspiciousAsset -> context.getString(R.string.banner_asset_status_description)
 
     GemBannerDescription.Onboarding -> context.getString(R.string.banner_onboarding_description)
-
-    GemBannerDescription.TradePerpetuals -> context.getString(R.string.banner_perpetuals_description)
 }
 
 @StringRes
@@ -1486,9 +1329,9 @@ fun GemConfirmTitle.string(): String = when (this) {
     GemConfirmTitle.Freeze -> stringResource(R.string.transfer_freeze_title)
     GemConfirmTitle.Unfreeze -> stringResource(R.string.transfer_unfreeze_title)
     GemConfirmTitle.ActivateAsset -> stringResource(R.string.transfer_activate_asset_title)
-    is GemConfirmTitle.PerpetualOpen -> direction.toPrimitives().title()
-    is GemConfirmTitle.PerpetualIncrease -> stringResource(R.string.perpetual_increase_direction, direction.toPrimitives().title())
-    is GemConfirmTitle.PerpetualReduce -> stringResource(R.string.perpetual_reduce_direction, direction.toPrimitives().title())
+    is GemConfirmTitle.PerpetualOpen -> direction.title()
+    is GemConfirmTitle.PerpetualIncrease -> stringResource(R.string.perpetual_increase_direction, direction.title())
+    is GemConfirmTitle.PerpetualReduce -> stringResource(R.string.perpetual_reduce_direction, direction.title())
     GemConfirmTitle.PerpetualClose -> stringResource(R.string.perpetual_close_position)
     GemConfirmTitle.PerpetualModify -> stringResource(R.string.perpetual_modify_position)
 }

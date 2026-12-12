@@ -6,8 +6,7 @@ pub(crate) mod testkit;
 
 use std::sync::Arc;
 
-use primitives::perpetual::PerpetualSearchData;
-use primitives::{AssetBasic, Wallet};
+use primitives::{AssetBasic, AssetType, Wallet};
 
 pub use model::GemSearchScope;
 pub use store::GemSearchStore;
@@ -16,7 +15,6 @@ use crate::api::{GemApiClient, GemApiError};
 use crate::services::assets::{GemAssetsService, rules as assets_rules};
 use crate::services::balance::GemBalanceService;
 use crate::services::error::GemServiceError;
-use crate::services::perpetual::GemPerpetualService;
 use crate::services::price::GemPriceService;
 
 #[derive(uniffi::Object)]
@@ -25,22 +23,14 @@ pub struct GemSearchService {
     assets: Arc<GemAssetsService>,
     balance: Arc<GemBalanceService>,
     price: Arc<GemPriceService>,
-    perpetuals: Arc<GemPerpetualService>,
     store: Arc<dyn GemSearchStore>,
 }
 
 #[uniffi::export]
 impl GemSearchService {
     #[uniffi::constructor]
-    pub fn new(api: Arc<GemApiClient>, assets: Arc<GemAssetsService>, balance: Arc<GemBalanceService>, price: Arc<GemPriceService>, perpetuals: Arc<GemPerpetualService>, store: Arc<dyn GemSearchStore>) -> Self {
-        Self {
-            api,
-            assets,
-            balance,
-            price,
-            perpetuals,
-            store,
-        }
+    pub fn new(api: Arc<GemApiClient>, assets: Arc<GemAssetsService>, balance: Arc<GemBalanceService>, price: Arc<GemPriceService>, store: Arc<dyn GemSearchStore>) -> Self {
+        Self { api, assets, balance, price, store }
     }
 }
 
@@ -56,14 +46,13 @@ impl GemSearchService {
             self.assets.search_tokens(query.clone(), scope.token_chains(&wallet_chains)),
         );
         let response = response.map_err(GemApiError::from)?;
-        let assets = assets_rules::merge_assets(response.assets, tokens?);
+        let assets = assets_rules::merge_assets(response.assets, tokens?).into_iter().filter(is_wallet_asset).collect::<Vec<_>>();
         let key = scope.search_key(query);
         self.save_assets(&wallet, &assets, &key).await?;
-        self.save_perpetuals(&response.perpetuals, &key).await?;
         if scope.stores_lists() {
             self.store.set_lists(key, response.lists).await?;
         }
-        Ok(!assets.is_empty() || !response.perpetuals.is_empty())
+        Ok(!assets.is_empty())
     }
 
     pub async fn search_assets(&self, wallet: Wallet, query: String) -> Result<Vec<AssetBasic>, GemServiceError> {
@@ -73,7 +62,7 @@ impl GemSearchService {
             self.api.client.get_search_assets(query.clone(), wallet_chains.clone()),
             self.assets.search_tokens(query.clone(), scope.token_chains(&wallet_chains)),
         );
-        let assets = assets_rules::merge_assets(assets.map_err(GemApiError::from)?, tokens?);
+        let assets = assets_rules::merge_assets(assets.map_err(GemApiError::from)?, tokens?).into_iter().filter(is_wallet_asset).collect::<Vec<_>>();
         self.save_assets(&wallet, &assets, &scope.search_key(query)).await?;
         Ok(assets)
     }
@@ -85,19 +74,17 @@ impl GemSearchService {
         self.balance.add_missing_balances(wallet.id.clone(), asset_ids.clone()).await?;
         self.store.set_assets(key.to_string(), asset_ids).await
     }
+}
 
-    async fn save_perpetuals(&self, perpetuals: &[PerpetualSearchData], key: &str) -> Result<(), GemServiceError> {
-        self.perpetuals.save_missing_markets(rules::perpetual_data(perpetuals)).await?;
-        self.store.set_perpetuals(key.to_string(), rules::perpetual_ids(perpetuals)).await
-    }
+fn is_wallet_asset(asset: &AssetBasic) -> bool {
+    asset.asset.asset_type != AssetType::PERPETUAL
 }
 
 #[cfg(test)]
 mod tests {
     use futures::executor::block_on;
     use primitives::asset_constants::{ETHEREUM_USDT_ASSET_ID, NEAR_USDT_ASSET_ID, NEAR_USDT_TOKEN_ID};
-    use primitives::perpetual::Perpetual;
-    use primitives::{AssetList, Chain, PerpetualId, PerpetualProvider};
+    use primitives::{AssetList, Chain};
 
     use super::testkit::SearchTestkit;
     use super::*;
@@ -116,7 +103,7 @@ mod tests {
     }
 
     #[test]
-    fn test_search_saves_assets_perpetuals_and_lists_under_the_query() {
+    fn test_search_saves_assets_and_lists_under_the_query() {
         block_on(async {
             let testkit = SearchTestkit::with_bodies(&[("/v1/search?", USDT_SEARCH_RESPONSE)]);
             let usdt = ETHEREUM_USDT_ASSET_ID.clone();
@@ -128,7 +115,6 @@ mod tests {
             assert_eq!(testkit.prices.prices.lock().unwrap().len(), 1);
             assert_eq!(*testkit.balances.added_balances.lock().unwrap(), vec![(testkit.wallet.id.clone(), vec![usdt.clone()], false)]);
             assert_eq!(*testkit.store.assets.lock().unwrap(), vec![("usdt".to_string(), vec![usdt])]);
-            assert_eq!(*testkit.store.perpetuals.lock().unwrap(), vec![("usdt".to_string(), vec![])]);
             assert_eq!(*testkit.store.lists.lock().unwrap(), vec![("usdt".to_string(), vec![AssetList::mock(12)])]);
         })
     }
@@ -163,25 +149,10 @@ mod tests {
     }
 
     #[test]
-    fn test_a_search_keeps_the_stored_market_of_a_perpetual_and_saves_a_missing_one() {
+    fn test_market_only_results_do_not_populate_wallet_search() {
         block_on(async {
             let testkit = SearchTestkit::with_bodies(&[("/v1/search?", include_str!("../../../../crates/gem_api/testdata/search_btc_eth_perpetuals.json"))]);
-            let btc = Perpetual {
-                price_percent_change_24h: -0.44,
-                ..Perpetual::mock()
-            };
-            let eth = Perpetual {
-                id: PerpetualId::new(PerpetualProvider::Hypercore, "ETH"),
-                name: "ETH".to_string(),
-                ..Perpetual::mock()
-            };
-            *testkit.perpetual_store.stored.lock().unwrap() = vec![btc.clone()];
-
-            assert!(testkit.service.search(testkit.wallet.clone(), "btc".to_string(), GemSearchScope::All).await.unwrap());
-
-            let written: Vec<Perpetual> = testkit.perpetual_store.perpetual_writes.lock().unwrap().iter().flatten().map(|data| data.perpetual.clone()).collect();
-            assert_eq!(written, vec![eth.clone()], "the stored BTC keeps its live 24h change; only the missing ETH is saved so it can be opened");
-            assert_eq!(*testkit.store.perpetuals.lock().unwrap(), vec![("btc".to_string(), vec![btc.id, eth.id])]);
+            assert!(!testkit.service.search(testkit.wallet.clone(), "btc".into(), GemSearchScope::All).await.unwrap());
         })
     }
 

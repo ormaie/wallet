@@ -203,10 +203,6 @@ settings_price_alerts_title = התראות על מחירים
 settings_hide_balance = הסתר יתרה
 settings_disable_value = השבת %@
 settings_preferences_title = העדפות
-settings_preferences_perpetual_default_leverage = מינוף ברירת מחדל
-settings_preferences_perpetual_default_margin = מרג'ין כברירת מחדל
-settings_preferences_perpetual_default_take_profit = Take Profit כברירת מחדל
-settings_preferences_perpetual_default_stop_loss = Stop Loss כברירת מחדל
 settings_appearance_title = מראה
 settings_appearance_system = מערכת
 settings_appearance_light = בהיר
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = קשר זה מגיע ממקור לא אמ�
 errors_no_data_available = אין נתונים זמינים
 errors_dust_threshold_short = הרשת מחשיבה את הכמות הזו כאבק - העמלה גבוהה יותר מהכמות עצמה.
 errors_swap_minimum_amount = סכום המסחר המינימלי הוא %@. אנא הזן סכום גבוה יותר.
-errors_perpetual_trigger_price_lower = מחיר ההפעלה צריך להיות נמוך ממחיר השוק
-errors_perpetual_trigger_price_higher = מחיר ההפעלה צריך להיות גבוה ממחיר השוק
 errors_network_error = שגיאת רשת: %@
 errors_network_offline = נראה שחיבור האינטרנט אינו מקוון.
 errors_no_internet_connection = אין חיבור לאינטרנט
@@ -526,8 +520,6 @@ banner_asset_status_title = נכס חשוד
 banner_asset_status_description = האסימון עשוי להיות לא בטוח או מטעה. המשך רק אם אתה סומך עליו לחלוטין.
 banner_onboarding_title = הארנק שלך מוכן
 banner_onboarding_description = קנה או קבל קריפטו כדי להתחיל
-banner_perpetuals_title = מסחר ב-Perpetuals ב-Hyperliquid
-banner_perpetuals_description = הפקד, סחר והרוויח עם Hyperliquid Perpetuals
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = העסקה הזו דורשת
 info_insufficient_balance_title = יתרה לא מספקת
 info_balance_required_description = העסקה הזו דורשת %@, אבל רק %@ זמינים. נדרשים עוד %@ כדי להמשיך.
 info_account_minimum_balance_title = יתרה מינימלית
-info_perpetual_funding_payments_title = מימון תשלומים
-info_perpetual_funding_payments_description = תשלומי מימון הם תשלומים תקופתיים בין סוחרים כדי לשמור על מחיר החוזה התמידי קרוב למחיר הספוט של נכס הבסיס. מימון חיובי פירושו שפוזיציות ארוכות משלמות פוזיציות שורט, בעוד מימון שלילי פירושו פוזיציות שורט משלמות פוזיציות לונג.
-info_perpetual_liquidation_price_title = מחיר פירוק
-info_perpetual_liquidation_price_description = מחיר הפירוק הוא רמת המחיר שבה הפוזיציה שלך תיסגר אוטומטית כדי למנוע הפסדים נוספים. כאשר מחיר השוק מגיע לרמה זו, הפוזיציה שלך מחוסלת ואתה מאבד את המרווח שלך.
-info_perpetual_open_interest_title = עניין פתוח
-info_perpetual_open_interest_description = פוזיציות פתוחות מייצגות את הערך הכולל של כל החוזים התמידיים שטרם הוסדרו. הוא מספק תובנות לגבי פעילות השוק והנזילות.
 info_no_quote_description = לא ניתן להחזיר הצעת מחיר עבור זוג האסימונים שנבחר, כנראה עקב סכום נמוך, חוסר נזילות או מגבלות טכניות.
 info_stake_reserved_title = שמור עבור דמי רשת
 info_stake_reserved_description = סכום קטן נשאר בארנק שלך כדי לכסות עמלות עבור פעולות כמו ביטול הפקדה או תביעת תגמולים.
 info_stake_apr_description = שיעור אחוז שנתי (APR) הוא שיעור התגמול השנתי עבור הפקדת מטבע הקריפטו שלך.
 info_stake_frozen_required_title = הקפא TRX כדי לבצע סטייקינג
 info_stake_frozen_required_description = סטייקינג ב-TRON נעשה בשני שלבים. תחילה הקפא TRX, ולאחר מכן בצע עליו סטייקינג כדי להרוויח תגמולים.
-info_perpetual_auto_close_description = סגור אוטומטית את הפוזיציה שלך ברמות מחיר קבועות. Take Profit נועל רווחים, Stop Loss מגביל הפסדים.
 info_fully_diluted_valuation_title = הערכה מדוללת לחלוטין
 info_fully_diluted_valuation_description = שווי השוק התיאורטי אם כל המטבעות היו במחזור. מחושב כמחיר כפול היצע מקסימלי.
 info_circulating_supply_description = מספר המטבעות הזמינים ונסחרים כעת בשוק.
 info_total_supply_description = המספר הכולל של מטבעות שקיימים, כולל מטבעות נעולים או שמורים.
 info_max_supply_title = אספקה מקסימלית
 info_max_supply_description = המספר המקסימלי של מטבעות שאי פעם יהיה קיים.
-info_perpetual_funding_apr_title = APR מימון
-info_perpetual_funding_apr_description = השיעור השנתי שבו לונג משלם שורט (אם שלילי, שורט משלם לונג). אין עמלות הקשורות למימון, שהוא העברה עמית לעמית בין משתמשים כדי לדחוף את המחירים לכיוון מחיר הספוט.
 info_minimum_amount_title = כמות מינימלית
 info_minimum_amount_description = ברשת %@, הסכום המינימלי לעסקה זו הוא %@.
 info_swap_minimum_amount_description = %@ דורש לפחות %@, אבל הסכום הוא %@. הגדילו אותו ב-%@ כדי להמשיך.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = מסכים והמשך
 # Perpetual
 
 perpetual_positions = פוזיציות
-perpetual_size = גודל
-perpetual_margin = מרג'ין
 perpetual_position = פוזיציה
 perpetual_close_position = סגירת פוזיציה
 perpetual_pnl = PnL
 perpetual_long = לונג
 perpetual_short = שורט
-perpetual_entry_price = מחיר כניסה
 perpetual_modify = שנה
-perpetual_reduce_position = הקטנת פוזיציה
-perpetual_increase_position = הגדלת פוזיציה
 perpetual_open_direction = פתח %@
 perpetual_close_direction = סגור %@
-perpetual_leverage = מינוף
-perpetual_auto_close = סגירה אוטומטית
-perpetual_auto_close_take_profit = קח רווח
-perpetual_market_price = מחיר שוק
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = הגדלה %@
 perpetual_reduce_direction = צמצום %@
-perpetual_auto_close_expected_profit = רווח צפוי
-perpetual_auto_close_expected_loss = הפסד צפוי
 perpetual_modify_position = שינוי פוזיציה
-perpetual_auto_close_stop_loss = עצירת הפסד
 perpetual_value = ערך
-perpetual_unrealized_pnl = רווח והפסד לא ממומשים
 perpetual_volume = נפח
-perpetual_all_time_pnl = כל הזמנים PnL
-perpetual_margin_usage = שימוש בשוליים
-perpetual_account_leverage = מינוף חשבון
-perpetual_margin_cross = מוצלב
-perpetual_margin_isolated = מבודד
-
-# Perpetuals
-
-perpetuals_title = Perpetuals
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = מסחר ב-Perpetuals
-perpetuals_markets = שווקים
-perpetuals_empty_state_no_markets_found = לא נמצאו שווקים
 
 # Rewards
 

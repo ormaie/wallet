@@ -13,7 +13,6 @@ use crate::services::assets::model::{GemAssetItemRow, GemFeeAmount, GemFeeText, 
 use crate::services::balance::GemAssetBalance;
 use crate::services::error_text::GemErrorText;
 use crate::services::localization::GemLocalizedText;
-use crate::services::perpetual::model::GemPerpetualConfirmDetails;
 use crate::services::simulation::{address_requests, named_payload_rows, payload_fields, payload_rows};
 use crate::services::swap::model::{GemSwapDetails, GemSwapPairSelection};
 use crate::services::transfer::GemTransferData;
@@ -121,7 +120,6 @@ impl GemSubmitResult {
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]
 pub enum GemSubmitMessage {
     Warning { text: GemErrorText },
-    Confirmed { text: GemLocalizedText },
 }
 
 #[derive(Debug, Clone)]
@@ -558,8 +556,6 @@ pub enum GemConfirmSection {
 #[allow(clippy::large_enum_variant)]
 pub enum GemConfirmDetails {
     Swap { details: GemSwapDetails },
-    Perpetual { details: GemPerpetualConfirmDetails },
-    PerpetualModify { row: GemListRow },
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]

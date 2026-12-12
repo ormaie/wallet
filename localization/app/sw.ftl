@@ -203,10 +203,6 @@ settings_price_alerts_title = Tahadhari za Bei
 settings_hide_balance = Ficha Salio
 settings_disable_value = Zima %@
 settings_preferences_title = Mapendeleo
-settings_preferences_perpetual_default_leverage = Uwiano wa Mtaji Chaguomsingi
-settings_preferences_perpetual_default_margin = Margin chaguomsingi
-settings_preferences_perpetual_default_take_profit = Take Profit chaguomsingi
-settings_preferences_perpetual_default_stop_loss = Stop Loss chaguomsingi
 settings_appearance_title = Muonekano
 settings_appearance_system = Mfumo
 settings_appearance_light = Nuru
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = Muunganisho huu unatoka kwa chanzo kisicho
 errors_no_data_available = Hakuna data inayopatikana
 errors_dust_threshold_short = Mtandao unazingatia kiasi hiki cha vumbi - ada ni kubwa kuliko kiasi yenyewe.
 errors_swap_minimum_amount = Kiwango cha chini cha biashara ni %@. Tafadhali weka kiasi cha juu zaidi.
-errors_perpetual_trigger_price_lower = Bei ya kichochezi inapaswa kuwa chini ya bei ya soko
-errors_perpetual_trigger_price_higher = Bei ya kichochezi inapaswa kuwa juu ya bei ya soko
 errors_network_error = Hitilafu ya mtandao: %@
 errors_network_offline = Muunganisho wa intaneti unaonekana kuwa nje ya mtandao.
 errors_no_internet_connection = Hakuna muunganisho wa intaneti
@@ -526,8 +520,6 @@ banner_asset_status_title = Mali Inayotiliwa Shaka
 banner_asset_status_description = Ishara inaweza kuwa si salama au inapotosha. Endelea tu ikiwa unaiamini kikamilifu.
 banner_onboarding_title = Pochi yako iko tayari
 banner_onboarding_description = Nunua au Upokee crypto ili kuanza
-banner_perpetuals_title = Biashara ya kudumu kwenye Hyperliquid
-banner_perpetuals_description = Weka, fanya biashara na upate pesa kwa kutumia Hyperliquid perpetals
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = Muamala huu unahitaji %@ kwa
 info_insufficient_balance_title = Salio halitoshi
 info_balance_required_description = Muamala huu unahitaji %@, lakini ni %@ pekee zinazopatikana. Unahitaji %@ zaidi ili kuendelea.
 info_account_minimum_balance_title = Salio la chini
-info_perpetual_funding_payments_title = Malipo ya Ufadhili
-info_perpetual_funding_payments_description = Malipo ya ufadhili ni malipo ya mara kwa mara kati ya wafanyabiashara ili kuweka bei ya kudumu ya mkataba karibu na bei ya msingi ya mali. Ufadhili mzuri unamaanisha nafasi ndefu kulipa nafasi fupi, wakati ufadhili hasi unamaanisha nafasi fupi kulipa nafasi ndefu.
-info_perpetual_liquidation_price_title = Bei ya Kufilisi
-info_perpetual_liquidation_price_description = Bei ya kufilisi ni kiwango cha bei ambapo nafasi yako itafungwa kiotomatiki ili kuzuia hasara zaidi. Wakati bei ya soko inafikia kiwango hiki, nafasi yako inafutwa na unapoteza kiasi chako.
-info_perpetual_open_interest_title = Riba Wazi
-info_perpetual_open_interest_description = Riba ya wazi inawakilisha jumla ya thamani ya kandarasi zote za kudumu ambazo hazijatatuliwa. Inatoa maarifa juu ya shughuli za soko na ukwasi.
 info_no_quote_description = Haikuweza kurejesha nukuu kwa jozi ya tokeni iliyochaguliwa, labda kwa sababu ya kiasi kidogo, ukosefu wa ukwasi, au vikwazo vya kiufundi.
 info_stake_reserved_title = Imehifadhiwa kwa Ada ya Mtandao
 info_stake_reserved_description = Kiasi kidogo husalia kwenye mkoba wako ili kulipia ada za shughuli kama vile kuondoa hisa au kudai zawadi.
 info_stake_apr_description = Kiwango cha Asilimia cha Mwaka (APR) ni kiwango cha tuzo cha kila mwaka cha kuweka sarafu yako ya cryptocurrency.
 info_stake_frozen_required_title = Gandisha TRX ili kuweka hisa
 info_stake_frozen_required_description = Kuweka hisa kwenye TRON huhusisha hatua mbili. Kwanza gandisha TRX, kisha uziweke hisa ili kupata zawadi.
-info_perpetual_auto_close_description = Funga nafasi yako kiotomatiki katika viwango vya bei vilivyowekwa. Take Profit hulinda faida, Stop Loss hupunguza hasara.
 info_fully_diluted_valuation_title = Thamani Iliyopunguzwa Kikamilifu
 info_fully_diluted_valuation_description = Thamani ya kinadharia ya soko ikiwa sarafu zote zilikuwa zikitumika. Imehesabiwa kama bei ikizidishwa na usambazaji wa juu zaidi.
 info_circulating_supply_description = Idadi ya sarafu zinazopatikana sasa na zinazouzwa sokoni.
 info_total_supply_description = Jumla ya sarafu zilizopo, ikijumuisha sarafu zilizofungwa au zilizohifadhiwa.
 info_max_supply_title = Ugavi wa Juu Zaidi
 info_max_supply_description = Idadi ya juu zaidi ya sarafu zitakazokuwepo.
-info_perpetual_funding_apr_title = Ufadhili wa APR
-info_perpetual_funding_apr_description = Kiwango cha kila mwaka ambacho nafasi ndefu hulipa nafasi fupi (ikiwa hasi, nafasi fupi hulipa nafasi ndefu). Hakuna ada zinazohusishwa na ufadhili, ambao ni uhamishaji kati ya watumiaji ili kusukuma bei kuelekea bei inayotarajiwa.
 info_minimum_amount_title = Kiasi cha Chini
 info_minimum_amount_description = Kwenye mtandao wa %@, kiasi cha chini kwa muamala huu ni %@.
 info_swap_minimum_amount_description = %@ inahitaji angalau %@, lakini kiasi ni %@. Ongeza %@ ili kuendelea.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = Kubali na Uendelee
 # Perpetual
 
 perpetual_positions = Nafasi
-perpetual_size = Ukubwa
-perpetual_margin = Margin
 perpetual_position = Nafasi
 perpetual_close_position = Funga Nafasi
 perpetual_pnl = PnL
 perpetual_long = Ndefu
 perpetual_short = Fupi
-perpetual_entry_price = Bei ya Kuingia
 perpetual_modify = Rekebisha
-perpetual_reduce_position = Punguza Nafasi
-perpetual_increase_position = Ongeza Nafasi
 perpetual_open_direction = Fungua %@
 perpetual_close_direction = Funga %@
-perpetual_leverage = Uwiano wa Mtaji
-perpetual_auto_close = Funga Kiotomatiki
-perpetual_auto_close_take_profit = Chukua faida
-perpetual_market_price = Bei ya Soko
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = Ongeza %@
 perpetual_reduce_direction = Punguza %@
-perpetual_auto_close_expected_profit = Faida inayotarajiwa
-perpetual_auto_close_expected_loss = Hasara inayotarajiwa
 perpetual_modify_position = Rekebisha Nafasi
-perpetual_auto_close_stop_loss = Acha hasara
 perpetual_value = Thamani
-perpetual_unrealized_pnl = PnL Isiyotekelezwa
 perpetual_volume = Kiasi
-perpetual_all_time_pnl = PnL ya Wakati Wote
-perpetual_margin_usage = Matumizi ya Margin
-perpetual_account_leverage = Uwiano wa Mtaji wa Akaunti
-perpetual_margin_cross = Cross
-perpetual_margin_isolated = Imetengwa
-
-# Perpetuals
-
-perpetuals_title = Perpetuals
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = Fanya biashara ya Perpetuals
-perpetuals_markets = Masoko
-perpetuals_empty_state_no_markets_found = Hakuna masoko yaliyopatikana
 
 # Rewards
 

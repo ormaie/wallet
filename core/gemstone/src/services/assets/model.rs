@@ -1,5 +1,4 @@
-use primitives::perpetual::PerpetualData;
-use primitives::{Asset, AssetData, AssetId, AssetProperties, AssetType, BalanceMetadata, Banner, BlockExplorerLink, Chain, Currency, NFTData, RecentActivityType, Wallet, WalletType};
+use primitives::{Asset, AssetData, AssetId, AssetProperties, BalanceMetadata, Banner, BlockExplorerLink, Chain, Currency, NFTData, RecentActivityType, Wallet, WalletType};
 
 use crate::config::image::GemImage;
 use crate::formatted_number::{GemFormattedNumber, GemValueTone};
@@ -11,9 +10,7 @@ use crate::services::banner::GemAssetBanner;
 use crate::services::empty_state::GemEmptyState;
 use crate::services::localization::GemLocalizedText;
 use crate::services::nft::model::GemNftEntry;
-use crate::services::perpetual::model::GemPerpetualMarketItem;
 use crate::services::price_alert::rules::GemPriceAlertToggle;
-use crate::services::search::GemSearchScope;
 use crate::services::swap::GemSwapPairSuggestion;
 use strum::{EnumIter, IntoEnumIterator};
 use swapper::AssetList as SwapAssetList;
@@ -53,8 +50,6 @@ pub enum GemSelectAssetType {
     Payment { asset_ids: Vec<AssetId> },
     Manage,
     PriceAlert,
-    Deposit,
-    Withdraw,
     WalletSearch,
     WalletSearchResults,
 }
@@ -209,8 +204,6 @@ pub enum GemSelectAssetTitle {
     SwapReceive,
     ManageTokenList,
     SelectAsset,
-    Deposit,
-    Withdraw,
     Search,
 }
 
@@ -235,7 +228,6 @@ pub struct GemSelectAssetFlow {
     pub popular_section: bool,
     pub balance_filter: bool,
     pub add_custom_token: bool,
-    pub display_asset: Option<Asset>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
@@ -370,127 +362,15 @@ impl GemAssetAction {
         }
     }
 
-    pub fn recent_activity_type(&self, asset: &Asset) -> Option<RecentActivityType> {
+    pub fn recent_activity_type(&self) -> Option<RecentActivityType> {
         match self {
-            Self::Open => Some(match asset.asset_type {
-                AssetType::PERPETUAL => RecentActivityType::Perpetual,
-                _ => RecentActivityType::Search,
-            }),
+            Self::Open => Some(RecentActivityType::Search),
             Self::Send => None,
             Self::Receive => Some(RecentActivityType::Receive),
             Self::Buy => Some(RecentActivityType::FiatBuy),
             Self::Sell => Some(RecentActivityType::FiatSell),
             Self::SwapPay | Self::SwapReceive => Some(RecentActivityType::SwapSelect),
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{Asset, AssetId, AssetType, GemAssetAction, GemAssetFilter, GemAssetSearchStep, GemAssetSectionKind, GemImage, GemSearchListRow, GemSelectAssetState, GemSelectAssetType, RecentActivityType};
-    use primitives::Chain;
-
-    #[test]
-    fn test_a_list_row_shows_its_asset_count_and_list_image() {
-        let list = primitives::AssetList {
-            id: "trending".to_string(),
-            name: "Trending".to_string(),
-            count: 12,
-        };
-        let row = GemSearchListRow::new(list.clone());
-
-        assert_eq!(row.list, list);
-        assert_eq!(row.subtitle, "12");
-        assert_eq!(row.image_url, GemImage::AssetList { list_id: "trending".to_string() }.url());
-    }
-
-    #[test]
-    fn test_a_search_runs_only_on_a_trimmed_query_a_network_flow_accepts() {
-        let network = GemSelectAssetType::Buy.flow();
-        assert!(network.network_search);
-        assert_eq!(network.search_step("  btc ".to_string()), GemAssetSearchStep::Search { query: "btc".to_string() });
-        assert_eq!(network.search_step("   ".to_string()), GemAssetSearchStep::Idle);
-        assert_eq!(network.search_step(String::new()), GemAssetSearchStep::Idle);
-
-        let local = GemSelectAssetType::Deposit.flow();
-        assert!(!local.network_search);
-        assert_eq!(local.search_step("btc".to_string()), GemAssetSearchStep::Idle);
-    }
-
-    #[test]
-    fn test_the_list_reads_as_loading_only_while_a_search_finds_nothing() {
-        let flow = GemSelectAssetType::Buy.flow();
-        let listed = vec![Chain::Tron.as_asset_id(), Chain::Cosmos.as_asset_id()];
-        assert_eq!(flow.view(listed.clone(), vec![], true).state, GemSelectAssetState::Idle);
-        assert_eq!(flow.view(listed, vec![], false).state, GemSelectAssetState::Idle);
-        assert_eq!(flow.view(vec![], vec![], true).state, GemSelectAssetState::Loading);
-        assert_eq!(flow.view(vec![], vec![], false).state, GemSelectAssetState::Empty);
-    }
-
-    #[test]
-    fn test_a_result_of_only_popular_or_pinned_rows_is_a_list() {
-        let flow = GemSelectAssetType::Buy.flow();
-        let popular = flow.view(vec![Chain::Bitcoin.as_asset_id()], vec![], false);
-        let pinned = flow.view(vec![Chain::Tron.as_asset_id()], vec![Chain::Tron.as_asset_id()], true);
-
-        assert_eq!(popular.state, GemSelectAssetState::Idle);
-        assert_eq!(popular.sections.iter().map(|section| section.kind).collect::<Vec<_>>(), vec![GemAssetSectionKind::Popular]);
-        assert_eq!(pinned.state, GemSelectAssetState::Idle);
-        assert_eq!(pinned.sections.iter().map(|section| section.kind).collect::<Vec<_>>(), vec![GemAssetSectionKind::Pinned]);
-    }
-
-    #[test]
-    fn test_a_flow_without_a_popular_section_lists_popular_assets_with_the_rest() {
-        let flow = GemSelectAssetType::Send.flow();
-        let view = flow.view(vec![Chain::Bitcoin.as_asset_id()], Vec::<AssetId>::new(), false);
-
-        assert_eq!(view.sections.iter().map(|section| section.kind).collect::<Vec<_>>(), vec![GemAssetSectionKind::Assets]);
-    }
-
-    #[test]
-    fn test_every_recorded_recent_type_is_shown_by_the_same_action() {
-        let asset = Asset::from_chain(Chain::Ethereum);
-        let perpetual = Asset {
-            asset_type: AssetType::PERPETUAL,
-            ..Asset::from_chain(Chain::HyperCore)
-        };
-        let actions = [
-            GemAssetAction::Open,
-            GemAssetAction::Send,
-            GemAssetAction::Receive,
-            GemAssetAction::Buy,
-            GemAssetAction::Sell,
-            GemAssetAction::SwapPay,
-            GemAssetAction::SwapReceive,
-        ];
-        for action in actions {
-            for asset in [&asset, &perpetual] {
-                if let Some(recorded) = action.recent_activity_type(asset) {
-                    assert!(action.recent_activity_types().contains(&recorded), "{action:?}");
-                }
-            }
-        }
-        assert_eq!(GemAssetAction::Send.recent_activity_type(&asset), None);
-        assert_eq!(GemAssetAction::Open.recent_activity_type(&perpetual), Some(RecentActivityType::Perpetual));
-        assert_eq!(GemAssetAction::Open.recent_activity_type(&asset), Some(RecentActivityType::Search));
-        assert!(!GemAssetAction::SwapPay.recent_activity_types().contains(&RecentActivityType::Receive));
-    }
-
-    #[test]
-    fn test_a_flow_reads_recents_only_of_the_types_its_action_records() {
-        assert_eq!(GemSelectAssetType::SwapPay.flow().recent_activity_types(), vec![RecentActivityType::SwapSelect, RecentActivityType::Swap]);
-        assert_eq!(GemSelectAssetType::WalletSearch.flow().recent_activity_types(), GemAssetAction::Open.recent_activity_types());
-        assert!(GemSelectAssetType::Manage.flow().recent_activity_types().is_empty(), "a flow without recents reads none");
-        assert!(GemSelectAssetType::WalletSearchResults.flow().recent_activity_types().is_empty(), "an action alone does not show recents");
-    }
-
-    #[test]
-    fn test_action_filters_gate_on_the_balance_each_action_can_spend() {
-        assert_eq!(GemAssetAction::Send.filters(), vec![GemAssetFilter::Enabled, GemAssetFilter::HasBalance]);
-        assert_eq!(GemAssetAction::SwapPay.filters(), vec![GemAssetFilter::Enabled, GemAssetFilter::Swappable, GemAssetFilter::HasAvailableBalance]);
-        assert_eq!(GemAssetAction::SwapReceive.filters(), vec![GemAssetFilter::Enabled, GemAssetFilter::Swappable]);
-        assert_eq!(GemAssetAction::Buy.filters(), vec![GemAssetFilter::Enabled, GemAssetFilter::Buyable]);
-        assert_eq!(GemAssetAction::Sell.filters(), vec![GemAssetFilter::Enabled, GemAssetFilter::Sellable]);
     }
 }
 
@@ -603,8 +483,6 @@ pub enum GemHeaderButtonKind {
     Receive,
     Buy,
     Swap,
-    Deposit,
-    Withdraw,
     More,
 }
 
@@ -613,8 +491,6 @@ pub struct WalletSearchCounts {
     pub recents: usize,
     pub pinned_assets: usize,
     pub assets: usize,
-    pub pinned_perpetuals: usize,
-    pub perpetuals: usize,
     pub lists: usize,
     pub nfts: usize,
 }
@@ -625,8 +501,6 @@ pub struct GemWalletSearchState {
     pub shows_recents: bool,
     pub shows_pinned: bool,
     pub shows_assets: bool,
-    pub shows_pinned_perpetuals: bool,
-    pub shows_perpetuals: bool,
     pub shows_lists: bool,
     pub shows_nfts: bool,
 }
@@ -639,7 +513,6 @@ pub struct GemWalletSearchInput {
     pub recents: usize,
     pub asset_ids: Vec<AssetId>,
     pub pinned_asset_ids: Vec<AssetId>,
-    pub perpetuals: Vec<PerpetualData>,
     pub lists: Vec<primitives::AssetList>,
     pub collections: Vec<NFTData>,
 }
@@ -650,9 +523,6 @@ pub struct GemWalletSearchView {
     pub pinned_asset_ids: Vec<AssetId>,
     pub asset_ids: Vec<AssetId>,
     pub has_more_assets: bool,
-    pub pinned_perpetuals: Vec<GemPerpetualMarketItem>,
-    pub perpetuals: Vec<GemPerpetualMarketItem>,
-    pub has_more_perpetuals: bool,
     pub lists: Vec<GemSearchListRow>,
     pub nfts: Vec<GemNftEntry>,
     pub has_more_nfts: bool,
@@ -661,12 +531,9 @@ pub struct GemWalletSearchView {
 
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct GemWalletSearchResultsInput {
-    pub wallet: Wallet,
-    pub scope: GemSearchScope,
     pub is_loading: bool,
     pub asset_ids: Vec<AssetId>,
     pub pinned_asset_ids: Vec<AssetId>,
-    pub perpetuals: Vec<PerpetualData>,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -674,7 +541,6 @@ pub struct GemWalletSearchResultsView {
     pub state: GemWalletSearchState,
     pub pinned_asset_ids: Vec<AssetId>,
     pub asset_ids: Vec<AssetId>,
-    pub perpetuals: Vec<GemPerpetualMarketItem>,
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
@@ -737,8 +603,6 @@ pub enum GemHeaderButtonAction {
     Receive { asset_id: Option<AssetId> },
     Buy { asset_id: Option<AssetId> },
     Swap { pay_asset_id: Option<AssetId>, receive_asset_id: Option<AssetId> },
-    Deposit,
-    Withdraw { asset: Asset },
     SendCollectible,
     CollectibleMenu,
 }
@@ -750,8 +614,6 @@ impl GemHeaderButtonAction {
             Self::Receive { .. } => GemHeaderButtonKind::Receive,
             Self::Buy { .. } => GemHeaderButtonKind::Buy,
             Self::Swap { .. } => GemHeaderButtonKind::Swap,
-            Self::Deposit => GemHeaderButtonKind::Deposit,
-            Self::Withdraw { .. } => GemHeaderButtonKind::Withdraw,
             Self::CollectibleMenu => GemHeaderButtonKind::More,
         }
     }

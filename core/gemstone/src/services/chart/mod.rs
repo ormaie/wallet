@@ -1,3 +1,4 @@
+mod candles;
 pub mod model;
 mod points;
 pub mod rules;

@@ -30,11 +30,6 @@ pub enum DocsUrl {
     NoQuotes,
     CustomNodeRefused,
     Staking(StakeChain),
-    PerpetualsFundingRate,
-    PerpetualsLiquidationPrice,
-    PerpetualsOpenInterest,
-    PerpetualsFundingPayments,
-    PerpetualsAutoclose,
     Dust,
     MigrateWallet,
 }
@@ -77,11 +72,6 @@ impl DocsUrl {
             Self::NoQuotes => "/troubleshoot/quote-error/",
             Self::CustomNodeRefused => "/troubleshoot/custom-node-refused/",
             Self::Staking(chain) => &format!("/defi/stake-{}/", Asset::from_chain(chain.chain()).symbol.to_lowercase()),
-            Self::PerpetualsFundingRate => "/defi/perps/funding-apr/",
-            Self::PerpetualsLiquidationPrice => "/defi/perps/liquidation-price/",
-            Self::PerpetualsOpenInterest => "/defi/perps/open-interest/",
-            Self::PerpetualsFundingPayments => "/defi/perps/funding-payment/",
-            Self::PerpetualsAutoclose => "/defi/perps/auto-close/",
             Self::Dust => "/blockchains/bitcoin/dust/",
             Self::MigrateWallet => "/guides/migrate-wallet/",
         };

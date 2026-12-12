@@ -15,7 +15,6 @@ pub enum GemEmptyStateKind {
     SearchAssets,
     SearchNetworks,
     SearchActivity,
-    SearchPerpetuals,
     Rewards,
     Support,
     SearchResults,
@@ -62,7 +61,6 @@ pub enum GemEmptyStateText {
     SearchActivityTitle,
     SearchActivityDescription,
     SearchNetworksTitle,
-    SearchPerpetualsTitle,
     RewardsTitle,
     RewardsDescription,
     SupportTitle,
@@ -191,12 +189,6 @@ pub(crate) fn screen_empty_state(kind: GemEmptyStateKind, is_view_only: bool, of
             description: Some(SearchActivityDescription),
             image: GemEmptyStateImage::Search,
             actions: offered(&[ClearFilters]),
-        },
-        SearchPerpetuals => GemEmptyState {
-            title: SearchPerpetualsTitle,
-            description: Some(SearchDescription),
-            image: GemEmptyStateImage::Search,
-            actions: vec![],
         },
         Rewards => GemEmptyState {
             title: RewardsTitle,

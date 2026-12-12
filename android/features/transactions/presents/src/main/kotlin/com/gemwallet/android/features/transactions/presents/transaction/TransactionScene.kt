@@ -40,14 +40,7 @@ import uniffi.gemstone.GemTransactionDetailRow
 import uniffi.gemstone.GemTransactionHeaderAction
 
 @Composable
-internal fun TransactionScene(
-    title: String,
-    sections: List<GemGroup>,
-    headerAction: GemTransactionHeaderAction?,
-    chain: Chain?,
-    isLoading: Boolean = false,
-    onAction: (TransactionAction) -> Unit,
-) {
+internal fun TransactionScene(title: String, sections: List<GemGroup>, headerAction: GemTransactionHeaderAction?, chain: Chain?, isLoading: Boolean = false, onAction: (TransactionAction) -> Unit) {
     val context = LocalContext.current
     Scene(
         title = title,
@@ -122,5 +115,4 @@ private fun GemTransactionHeaderAction.navigation(): TransactionAction.Navigatio
     is GemTransactionHeaderAction.Asset -> TransactionAction.OpenAsset(AssetId(assetId))
     is GemTransactionHeaderAction.Nft -> TransactionAction.OpenNft(NFTAssetId(assetId))
     is GemTransactionHeaderAction.Swap -> TransactionAction.OpenSwap(fromAssetId = AssetId(fromAssetId), toAssetId = AssetId(toAssetId))
-    is GemTransactionHeaderAction.Perpetual -> TransactionAction.OpenPerpetual(AssetId(assetId))
 }

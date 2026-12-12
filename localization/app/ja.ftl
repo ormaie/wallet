@@ -203,10 +203,6 @@ settings_price_alerts_title = 価格アラート
 settings_hide_balance = 残高を非表示
 settings_disable_value = %@を無効にする
 settings_preferences_title = 環境設定
-settings_preferences_perpetual_default_leverage = デフォルトレバレッジ
-settings_preferences_perpetual_default_margin = デフォルトマージンモード
-settings_preferences_perpetual_default_take_profit = デフォルト利益確定
-settings_preferences_perpetual_default_stop_loss = デフォルト損切り
 settings_appearance_title = 外観
 settings_appearance_system = システム
 settings_appearance_light = ライト
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = この接続は信頼できないソース
 errors_no_data_available = データなし
 errors_dust_threshold_short = ネットワークはこの金額をダストとみなします。つまり、手数料は金額自体よりも高くなります。
 errors_swap_minimum_amount = 最低取引金額は %@ です。これより大きい金額を入力してください。
-errors_perpetual_trigger_price_lower = トリガー価格は市場価格より低くする必要があります
-errors_perpetual_trigger_price_higher = トリガー価格は市場価格より高くする必要があります
 errors_network_error = ネットワークエラー: %@
 errors_network_offline = インターネット接続が切断されているようです。
 errors_no_internet_connection = インターネット接続がありません
@@ -526,8 +520,6 @@ banner_asset_status_title = 不審な資産
 banner_asset_status_description = トークンは安全でないか、誤解を招く可能性があります。完全に信頼できる場合のみ続行してください。
 banner_onboarding_title = ウォレットの準備ができました
 banner_onboarding_description = 始めるには暗号資産を購入または受け取りましょう
-banner_perpetuals_title = Hyperliquid でパーペチュアルを取引
-banner_perpetuals_description = Hyperliquid で入金・取引し、パーペチュアルで収益を獲得
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = この取引には %@ が %@
 info_insufficient_balance_title = 残高不足
 info_balance_required_description = この取引には%@が必要ですが、利用できるのは%@のみです。続行するには、あと%@必要です。
 info_account_minimum_balance_title = 最低残高
-info_perpetual_funding_payments_title = ファンディングペイメント
-info_perpetual_funding_payments_description = ファンディングペイメントは、パーペチュアル契約の価格を原資産の現物価格に近づけるために、トレーダー間で定期的に行われる支払いです。ファンディングがプラスの場合はロングがショートに、マイナスの場合はショートがロングに支払います。
-info_perpetual_liquidation_price_title = 清算価格
-info_perpetual_liquidation_price_description = 清算価格は、損失拡大を防ぐためにポジションが自動的に決済される価格水準です。市場価格がこの水準に達するとポジションは清算され、証拠金を失います。
-info_perpetual_open_interest_title = 未決済建玉
-info_perpetual_open_interest_description = 未決済建玉は、決済されていないすべてのパーペチュアル契約の合計価値を表し、市場の活発さや流動性の指標となります。
 info_no_quote_description = 選択したトークンペアの見積もりを取得できません。取引額が小さすぎる、流動性が不足している、または技術的な制約がある可能性があります。
 info_stake_reserved_title = ネットワーク手数料として確保
 info_stake_reserved_description = ステーキング解除や報酬の受け取りなどの操作にかかる手数料をカバーするために、少額がウォレットに残ります。
 info_stake_apr_description = 年率 (APR) は、暗号資産をステーキングした場合の年間報酬率です。
 info_stake_frozen_required_title = ステークするにはTRXを凍結
 info_stake_frozen_required_description = TRONのステーキングは2ステップです。まずTRXを凍結し、次にステークして報酬を獲得します。
-info_perpetual_auto_close_description = 設定した価格レベルでポジションを自動的に決済します。利益確定で利益を確保し、損切りで損失を抑えます。
 info_fully_diluted_valuation_title = 完全希薄化後評価額
 info_fully_diluted_valuation_description = すべてのコインが流通している場合の理論上の市場価値。価格に最大供給量を掛けて計算されます。
 info_circulating_supply_description = 現在市場で入手可能で取引されているコインの数。
 info_total_supply_description = ロックされたコインや予約されたコインを含む、存在するコインの合計数。
 info_max_supply_title = 最大供給量
 info_max_supply_description = 将来にわたって発行される可能性があるコインの最大数です。
-info_perpetual_funding_apr_title = ファンディングAPR
-info_perpetual_funding_apr_description = ロングがショートに支払うファンディングの年率換算値です（マイナスの場合はショートがロングに支払います）。ファンディングは、パーペチュアル価格を現物価格に近づけるためにユーザー間で行われる直接支払いで、別途手数料はかかりません。
 info_minimum_amount_title = 最低金額
 info_minimum_amount_description = %@ ネットワークで、この取引の最低金額は %@ です。
 info_swap_minimum_amount_description = %@ には最低%@が必要ですが、金額は%@です。続行するには%@増やしてください。
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = 同意して続行
 # Perpetual
 
 perpetual_positions = ポジション
-perpetual_size = サイズ
-perpetual_margin = 証拠金
 perpetual_position = ポジション
 perpetual_close_position = ポジションを決済
 perpetual_pnl = 損益
 perpetual_long = ロング
 perpetual_short = ショート
-perpetual_entry_price = エントリー価格
 perpetual_modify = 変更
-perpetual_reduce_position = ポジションを縮小
-perpetual_increase_position = ポジションを増やす
 perpetual_open_direction = %@ポジションを建てる
 perpetual_close_direction = %@ポジションを決済
-perpetual_leverage = レバレッジ
-perpetual_auto_close = 自動決済
-perpetual_auto_close_take_profit = 利益確定
-perpetual_market_price = 市場価格
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = %@を増やす
 perpetual_reduce_direction = %@を減らす
-perpetual_auto_close_expected_profit = 予想利益
-perpetual_auto_close_expected_loss = 予想損失
 perpetual_modify_position = ポジションを変更
-perpetual_auto_close_stop_loss = 損切り
 perpetual_value = 価値
-perpetual_unrealized_pnl = 未実現損益
 perpetual_volume = 出来高
-perpetual_all_time_pnl = これまでの損益
-perpetual_margin_usage = 証拠金使用率
-perpetual_account_leverage = アカウントレバレッジ
-perpetual_margin_cross = クロス
-perpetual_margin_isolated = 分離
-
-# Perpetuals
-
-perpetuals_title = パーペチュアル
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = パーペチュアルを取引
-perpetuals_markets = 市場
-perpetuals_empty_state_no_markets_found = 市場が見つかりません
 
 # Rewards
 

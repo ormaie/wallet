@@ -171,7 +171,7 @@ mod tests {
             let stored: Vec<AssetId> = testkit.assets.assets.lock().unwrap().iter().map(|basic| basic.asset.id.clone()).collect();
             let named: Vec<AssetId> = testkit.banners.writes.lock().unwrap().iter().flatten().filter_map(|key| key.asset_id.clone()).collect();
 
-            assert!(!named.is_empty(), "the app start writes stake and perpetual banners");
+            assert!(!named.is_empty(), "the app start writes stake banners");
             for asset_id in named {
                 assert!(stored.contains(&asset_id), "banner names {asset_id}, which no asset row backs: {failures:?}");
             }

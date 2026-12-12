@@ -39,7 +39,6 @@ import uniffi.gemstone.GemNodeService
 import uniffi.gemstone.GemNotificationsService
 import uniffi.gemstone.GemPaymentService
 import uniffi.gemstone.GemPaymentServiceInterface
-import uniffi.gemstone.GemPerpetualService
 import uniffi.gemstone.GemPortfolioService
 import uniffi.gemstone.GemPortfolioServiceInterface
 import uniffi.gemstone.GemPortfolioStore
@@ -115,14 +114,8 @@ object GatewayModule {
 
     @Provides
     @Singleton
-    fun provideGemSearchService(
-        apiClient: GemstoneApiClient,
-        assetsService: GemAssetsService,
-        balanceService: GemBalanceService,
-        priceService: GemPriceService,
-        perpetualService: GemPerpetualService,
-        searchStore: GemSearchStore,
-    ): GemSearchService = GemSearchService(apiClient, assetsService, balanceService, priceService, perpetualService, searchStore)
+    fun provideGemSearchService(apiClient: GemstoneApiClient, assetsService: GemAssetsService, balanceService: GemBalanceService, priceService: GemPriceService, searchStore: GemSearchStore): GemSearchService =
+        GemSearchService(apiClient, assetsService, balanceService, priceService, searchStore)
 
     @Provides
     @Singleton
@@ -171,8 +164,8 @@ object GatewayModule {
 
     @Provides
     @Singleton
-    fun provideGemPortfolioService(apiClient: GemstoneDeviceApiClient, store: GemPortfolioStore, priceService: GemPriceService, perpetualService: GemPerpetualService, preferencesService: GemPreferencesService): GemPortfolioService =
-        GemPortfolioService(apiClient, store, priceService, perpetualService, preferencesService)
+    fun provideGemPortfolioService(apiClient: GemstoneDeviceApiClient, store: GemPortfolioStore, priceService: GemPriceService, preferencesService: GemPreferencesService): GemPortfolioService =
+        GemPortfolioService(apiClient, store, priceService, preferencesService)
 
     @Provides
     fun provideGemPortfolioServiceInterface(service: GemPortfolioService): GemPortfolioServiceInterface = service

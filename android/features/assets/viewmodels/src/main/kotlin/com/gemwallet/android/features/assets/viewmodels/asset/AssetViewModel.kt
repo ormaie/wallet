@@ -8,7 +8,6 @@ import androidx.lifecycle.viewModelScope
 import com.gemwallet.android.application.IoDispatcher
 import com.gemwallet.android.application.assets.cases.GetWalletAssets
 import com.gemwallet.android.application.connection.cases.ObserveRefreshInterval
-import com.gemwallet.android.application.preferences.cases.ObservablePreferences
 import com.gemwallet.android.application.session.cases.GetCurrentWalletId
 import com.gemwallet.android.application.session.cases.GetSession
 import com.gemwallet.android.application.transactions.cases.GetTransactions
@@ -82,7 +81,6 @@ class AssetViewModel @Inject constructor(
     private val assetDetailsService: GemAssetDetailsServiceInterface,
     private val bannersQuery: BannersQuery,
     private val priceAlertsQuery: PriceAlertsQuery,
-    private val preferences: ObservablePreferences,
     private val observeRefreshInterval: ObserveRefreshInterval,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     @param:ApplicationContext private val context: Context,
@@ -218,10 +216,6 @@ class AssetViewModel @Inject constructor(
     fun closeBanner(key: GemBannerKey) = viewModelScope.launch(ioDispatcher) {
         runCatchingCancellable { assetDetailsService.closeBanner(key) }
             .onFailure { errorState.value = it.errorText().text(context) }
-    }
-
-    fun enablePerpetuals() {
-        preferences.setPerpetualEnabled(true)
     }
 
     fun clearError() = errorState.update { null }

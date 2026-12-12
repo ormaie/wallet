@@ -64,7 +64,6 @@ import uniffi.gemstone.GemAssetsFilterView
 import uniffi.gemstone.GemCopy
 import uniffi.gemstone.GemEmptyState
 import uniffi.gemstone.GemEmptyStateKind
-import uniffi.gemstone.GemPerpetualMarketItem
 import uniffi.gemstone.GemSelectAssetState
 import uniffi.gemstone.GemSelectAssetType
 import uniffi.gemstone.addressCopy
@@ -282,13 +281,6 @@ open class BaseSelectAssetViewModel(
 
     protected open suspend fun searchRemote(query: String) {
         service.searchAssets(query)
-    }
-
-    fun onTogglePerpetualPin(item: GemPerpetualMarketItem) = viewModelScope.launch(ioDispatcher) {
-        val perpetualId = item.data.perpetual.id
-        runCatchingCancellable { service.setPerpetualPinned(perpetualId, item.row.title, !item.data.metadata.isPinned) }
-            .onSuccess { emitToast(it.message(context)) }
-            .onFailure { Log.e(TAG, "pinning perpetual $perpetualId failed", it) }
     }
 
     fun openRecent(asset: Asset) = updateRecent(asset, GemAssetAction.OPEN)

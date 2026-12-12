@@ -6,7 +6,6 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.gemwallet.android.data.services.store.database.entities.DbBalance
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BalancesDao {
@@ -95,9 +94,4 @@ interface BalancesDao {
         isActive: Boolean,
         updatedAt: Long,
     )
-
-    @Query("SELECT available_amount AS available, reserved_amount AS reserved, withdrawableAmount AS withdrawable FROM balances WHERE wallet_id = :walletId AND asset_id = :assetId")
-    fun perpetualBalance(walletId: String, assetId: String): Flow<DbPerpetualBalanceProjection?>
 }
-
-data class DbPerpetualBalanceProjection(val available: Double, val reserved: Double, val withdrawable: Double)

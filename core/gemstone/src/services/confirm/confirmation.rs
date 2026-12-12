@@ -2,7 +2,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
 
-use primitives::{AddressName, AssetId, ChainAddress, PaymentVerification, PerpetualType, SimulationResult, TransactionInputType, Wallet};
+use primitives::{AddressName, AssetId, ChainAddress, PaymentVerification, SimulationResult, TransactionInputType, Wallet};
 
 use super::error::GemConfirmErrorInfo;
 use super::header::{self, GemConfirmHeader};
@@ -15,8 +15,6 @@ use super::{
 use crate::models::list::GemListRow;
 use crate::payment::GemPaymentLoad;
 use crate::services::amount::model::GemNumberFormat;
-use crate::services::perpetual::model::perpetual_confirm_details;
-use crate::services::perpetual::rules::modify_row;
 use crate::services::simulation::warning_rows;
 use crate::services::swap::model::swap_quote_details;
 use crate::services::transfer::GemTransferData;
@@ -36,11 +34,7 @@ pub struct GemConfirmation {
 
 impl GemConfirmation {
     pub(super) fn new(service: Arc<GemConfirmTransferService>, wallet: Wallet, transfer: GemTransferData, simulation: Option<SimulationResult>) -> Self {
-        let authentication = if service.is_qr_signer(&wallet.id) {
-            GemKeystoreAuthentication::None
-        } else {
-            service.authentication()
-        };
+        let authentication = if service.is_qr_signer(&wallet.id) { GemKeystoreAuthentication::None } else { service.authentication() };
         Self {
             authentication,
             service,
@@ -141,11 +135,6 @@ impl GemConfirmation {
                     self.service.get_currency(),
                 ),
             }),
-            TransactionInputType::Perpetual {
-                asset,
-                perpetual_type: PerpetualType::Modify { data },
-            } => modify_row(asset, data).map(|row| GemConfirmDetails::PerpetualModify { row }),
-            TransactionInputType::Perpetual { asset, perpetual_type } => perpetual_confirm_details(asset.clone(), perpetual_type.clone()).map(|details| GemConfirmDetails::Perpetual { details }),
             _ => None,
         }
     }

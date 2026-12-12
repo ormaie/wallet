@@ -1,9 +1,8 @@
 use std::collections::{HashMap, HashSet};
 
-use primitives::known_assets::HYPERCORE_PERPETUAL_USDC;
 use primitives::{
-    Asset, AssetBasic, AssetData, AssetId, AssetMetaData, AssetPrice, AssetProperties, AssetRank, AssetScore, AssetSubtype, BalanceMetadata, BannerEvent, BlockExplorerLink, Chain, ChainAsset, ConfigVersions, Currency, PerpetualAccountMode,
-    PerpetualProvider, PriceAlert, VerificationStatus, Wallet, WalletType,
+    Asset, AssetBasic, AssetData, AssetId, AssetMetaData, AssetPrice, AssetProperties, AssetRank, AssetScore, AssetSubtype, BalanceMetadata, BannerEvent, BlockExplorerLink, Chain, ChainAsset, ConfigVersions, Currency, PriceAlert,
+    VerificationStatus, Wallet, WalletType,
 };
 
 use super::model::{
@@ -12,7 +11,7 @@ use super::model::{
     GemHeaderButton, GemHeaderButtonAction, GemNetworkAssetIds, GemNetworkAssetSections, GemPriceRow, GemRowText, GemSearchListRow, GemSelectAssetFlow, GemSelectAssetScope, GemSelectAssetSection, GemSelectAssetState, GemSelectAssetTitle,
     GemSelectAssetType, GemSelectRowAction, GemWalletSearchInput, GemWalletSearchLimits, GemWalletSearchResultsInput, GemWalletSearchResultsView, GemWalletSearchState, GemWalletSearchView, WalletSearchCounts,
 };
-use crate::config::search_config::{ASSETS_INITIAL_LIMIT, ASSETS_SEARCH_LIMIT, NFTS_PREVIEW_LIMIT, PERPETUALS_PREVIEW_LIMIT};
+use crate::config::search_config::{ASSETS_INITIAL_LIMIT, ASSETS_SEARCH_LIMIT, NFTS_PREVIEW_LIMIT};
 use crate::config::stake::EARN_OFFERED;
 use crate::constants::ASSET_RESULTS_LIMIT;
 
@@ -23,14 +22,12 @@ use crate::models::custom_types::GemBigUint;
 use crate::models::list::{GemInfoTopic, GemListRow, GemListRowIcon, GemListRowTitle, GemListSectionTitle, GemRowAction};
 use crate::models::state::GemListPhase;
 use crate::percentage::GemPercentageStyle;
-use crate::perpetual::GemPerpetual;
 use crate::precision::GemCurrencyStyle;
 use crate::services::balance::rules::{balance_amount, balance_resource_rows};
 use crate::services::balance::{GemAssetBalance, GemAssetBalanceRow, GemBalanceRow, GemBalanceRowValue};
 use crate::services::empty_state::{GemEmptyState, GemEmptyStateAction, GemEmptyStateKind, screen_empty_state};
 use crate::services::localization::GemLocalizedText;
 use crate::services::nft::rules::{self as nft_rules, nft_chains};
-use crate::services::perpetual::model::{perpetual_market_items, perpetual_market_sections};
 use crate::services::price::rules::has_price;
 use crate::services::price_alert::rules::{displayed_price_alert_ids, price_alert_toggle};
 use crate::services::swap::GemSwapPairSuggestion;
@@ -38,7 +35,6 @@ use number_formatter::{CryptoFiatConverter, ValueStyle};
 
 use crate::models::asset::{wallet_asset_is_enabled, wallet_default_assets};
 use crate::services::collections::{missing_by, unique, unique_by};
-use primitives::AssetType;
 
 pub fn menu_rows(input: &GemAssetMenuInput) -> Vec<GemAssetMenuRow> {
     [
@@ -80,10 +76,6 @@ pub fn asset_prices(assets: &[AssetBasic]) -> Vec<AssetPrice> {
         .iter()
         .filter_map(|asset| asset.price.as_ref().map(|price| AssetPrice::new(asset.asset.id.clone(), price.price, price.price_change_percentage_24h, price.updated_at)))
         .collect()
-}
-
-pub fn default_asset(chain: Chain, asset_type: AssetType) -> Option<Asset> {
-    wallet_default_assets(chain).into_iter().find(|asset| asset.asset_type == asset_type)
 }
 
 pub fn fee_asset(asset: Asset) -> Asset {
@@ -334,8 +326,6 @@ fn select_asset_title(select_type: &GemSelectAssetType) -> GemSelectAssetTitle {
         GemSelectAssetType::Payment { .. } => GemSelectAssetTitle::PayWith,
         GemSelectAssetType::Manage => GemSelectAssetTitle::ManageTokenList,
         GemSelectAssetType::PriceAlert => GemSelectAssetTitle::SelectAsset,
-        GemSelectAssetType::Deposit => GemSelectAssetTitle::Deposit,
-        GemSelectAssetType::Withdraw => GemSelectAssetTitle::Withdraw,
         GemSelectAssetType::WalletSearch | GemSelectAssetType::WalletSearchResults => GemSelectAssetTitle::Search,
     }
 }
@@ -351,8 +341,6 @@ fn select_asset_section(select_type: &GemSelectAssetType) -> GemSelectAssetSecti
         | GemSelectAssetType::Payment { .. }
         | GemSelectAssetType::Manage
         | GemSelectAssetType::PriceAlert
-        | GemSelectAssetType::Deposit
-        | GemSelectAssetType::Withdraw
         | GemSelectAssetType::WalletSearch
         | GemSelectAssetType::WalletSearchResults => GemSelectAssetSection::Assets,
     }
@@ -381,7 +369,6 @@ pub fn select_asset_flow(select_type: GemSelectAssetType, assets: Option<GemAsse
         popular_section: false,
         balance_filter: false,
         add_custom_token: false,
-        display_asset: None,
     };
     match select_type {
         GemSelectAssetType::Send => GemSelectAssetFlow {
@@ -452,20 +439,6 @@ pub fn select_asset_flow(select_type: GemSelectAssetType, assets: Option<GemAsse
             },
             Some(GemAssetFilter::Enabled),
         ),
-        GemSelectAssetType::Deposit => with_filter(
-            GemSelectAssetFlow {
-                filters: vec![GemAssetFilter::HasAvailableBalance],
-                ..flow(GemSelectRowAction::Navigate, None)
-            },
-            Some(assets.unwrap_or_else(|| GemAssetFilter::asset_ids(GemPerpetual::new(PerpetualProvider::Hypercore).deposit_assets(PerpetualAccountMode::Unified).into_iter().map(|asset| asset.id).collect()))),
-        ),
-        GemSelectAssetType::Withdraw => with_filter(
-            GemSelectAssetFlow {
-                display_asset: Some(GemPerpetual::new(PerpetualProvider::Hypercore).deposit_asset()),
-                ..flow(GemSelectRowAction::Navigate, None)
-            },
-            Some(GemAssetFilter::asset_ids(vec![HYPERCORE_PERPETUAL_USDC.id.clone()])),
-        ),
         GemSelectAssetType::WalletSearch => GemSelectAssetFlow {
             row_style: GemAssetRowStyle {
                 title: GemAssetTitleStyle::Asset,
@@ -518,7 +491,7 @@ pub fn asset_sections(ids: Vec<AssetId>, pinned_ids: Vec<AssetId>, shows_popular
 }
 
 fn wallet_search_state(counts: &WalletSearchCounts, is_loading: bool) -> GemWalletSearchState {
-    let shown = counts.recents + counts.pinned_assets + counts.assets + counts.pinned_perpetuals + counts.perpetuals + counts.lists + counts.nfts;
+    let shown = counts.recents + counts.pinned_assets + counts.assets + counts.lists + counts.nfts;
     GemWalletSearchState {
         phase: match (shown > 0, is_loading) {
             (true, _) => GemSelectAssetState::Idle,
@@ -526,26 +499,21 @@ fn wallet_search_state(counts: &WalletSearchCounts, is_loading: bool) -> GemWall
             (false, false) => GemSelectAssetState::Empty,
         },
         shows_recents: counts.recents > 0,
-        shows_pinned: counts.pinned_assets > 0 || counts.pinned_perpetuals > 0,
+        shows_pinned: counts.pinned_assets > 0,
         shows_assets: counts.assets > 0,
-        shows_pinned_perpetuals: counts.pinned_perpetuals > 0,
-        shows_perpetuals: counts.perpetuals > 0,
         shows_lists: counts.lists > 0,
         shows_nfts: counts.nfts > 0,
     }
 }
 
-pub fn wallet_search_view(input: GemWalletSearchInput, shows_recents: bool, shows_perpetuals: bool, shows_add_token: bool) -> GemWalletSearchView {
+pub fn wallet_search_view(input: GemWalletSearchInput, shows_recents: bool, shows_add_token: bool) -> GemWalletSearchView {
     let assets = asset_sections(input.asset_ids, input.pinned_asset_ids, false, Vec::new());
-    let perpetuals = perpetual_market_sections(if shows_perpetuals { input.perpetuals } else { Vec::new() });
     let lists: Vec<GemSearchListRow> = input.lists.into_iter().map(GemSearchListRow::new).collect();
     let nfts = nft_rules::entries(nft_rules::search_collections(input.collections, &input.query));
     let counts = WalletSearchCounts {
         recents: if shows_recents { input.recents } else { 0 },
         pinned_assets: assets.pinned.len(),
         assets: assets.assets.len(),
-        pinned_perpetuals: perpetuals.pinned.len(),
-        perpetuals: perpetuals.markets.len(),
         lists: lists.len(),
         nfts: nfts.len(),
     };
@@ -555,9 +523,6 @@ pub fn wallet_search_view(input: GemWalletSearchInput, shows_recents: bool, show
         pinned_asset_ids: assets.pinned,
         asset_ids: preview(assets.assets, assets_limit),
         has_more_assets: counts.pinned_assets + counts.assets > assets_limit,
-        pinned_perpetuals: perpetuals.pinned,
-        perpetuals: preview(perpetuals.markets, PERPETUALS_PREVIEW_LIMIT),
-        has_more_perpetuals: counts.perpetuals > PERPETUALS_PREVIEW_LIMIT,
         lists,
         nfts: preview(nfts, NFTS_PREVIEW_LIMIT),
         has_more_nfts: counts.nfts > NFTS_PREVIEW_LIMIT,
@@ -565,23 +530,17 @@ pub fn wallet_search_view(input: GemWalletSearchInput, shows_recents: bool, show
     }
 }
 
-pub fn wallet_search_results_view(input: GemWalletSearchResultsInput, shows_perpetuals: bool) -> GemWalletSearchResultsView {
+pub fn wallet_search_results_view(input: GemWalletSearchResultsInput) -> GemWalletSearchResultsView {
     let assets = asset_sections(input.asset_ids, input.pinned_asset_ids, false, Vec::new());
-    let perpetuals = match shows_perpetuals && input.scope.includes_perpetuals() {
-        true => preview(perpetual_market_items(input.perpetuals), ASSET_RESULTS_LIMIT),
-        false => Vec::new(),
-    };
     let counts = WalletSearchCounts {
         pinned_assets: assets.pinned.len(),
         assets: assets.assets.len(),
-        perpetuals: perpetuals.len(),
         ..Default::default()
     };
     GemWalletSearchResultsView {
         state: wallet_search_state(&counts, input.is_loading),
         pinned_asset_ids: assets.pinned,
         asset_ids: assets.assets,
-        perpetuals,
     }
 }
 
@@ -1059,7 +1018,6 @@ mod tests {
     use super::*;
     use crate::services::assets::model::GemHeaderButtonKind;
     use crate::services::price_alert::rules::GemPriceAlertToggle;
-    use crate::services::search::GemSearchScope;
     use swapper::AssetList as SwapAssetList;
 
     #[test]
@@ -1074,8 +1032,6 @@ mod tests {
         assert_eq!(row(GemSelectAssetType::Payment { asset_ids: vec![] }), (GemSelectRowAction::Select, None));
         assert_eq!(row(GemSelectAssetType::Manage), (GemSelectRowAction::Toggle, None));
         assert_eq!(row(GemSelectAssetType::PriceAlert), (GemSelectRowAction::Select, None));
-        assert_eq!(row(GemSelectAssetType::Deposit), (GemSelectRowAction::Navigate, None));
-        assert_eq!(row(GemSelectAssetType::Withdraw), (GemSelectRowAction::Navigate, None));
         assert_eq!(row(GemSelectAssetType::WalletSearch), (GemSelectRowAction::Navigate, Some(GemAssetAction::Open)));
         assert_eq!(row(GemSelectAssetType::WalletSearchResults), (GemSelectRowAction::Navigate, Some(GemAssetAction::Open)));
     }
@@ -1095,14 +1051,7 @@ mod tests {
             (row.title, row.shows_symbol, row.subtitle, row.trailing)
         };
         let balance = (GemAssetTitleStyle::CanonicalAsset, false, GemAssetSubtitleStyle::Network, GemAssetTrailingStyle::Balance);
-        for select_type in [
-            GemSelectAssetType::Send,
-            GemSelectAssetType::Buy,
-            GemSelectAssetType::SwapPay,
-            GemSelectAssetType::SwapReceive { pay_asset_id: None },
-            GemSelectAssetType::Deposit,
-            GemSelectAssetType::Withdraw,
-        ] {
+        for select_type in [GemSelectAssetType::Send, GemSelectAssetType::Buy, GemSelectAssetType::SwapPay, GemSelectAssetType::SwapReceive { pay_asset_id: None }] {
             assert_eq!(row(select_type), balance);
         }
         assert_eq!(row(GemSelectAssetType::Receive), (GemAssetTitleStyle::CanonicalAsset, true, GemAssetSubtitleStyle::Network, GemAssetTrailingStyle::Copy));
@@ -1125,7 +1074,6 @@ mod tests {
                 ("popular_section", flow.popular_section),
                 ("balance_filter", flow.balance_filter),
                 ("add_custom_token", flow.add_custom_token),
-                ("display_asset", flow.display_asset.is_some()),
             ]
             .into_iter()
             .filter_map(|(name, on)| on.then_some(name))
@@ -1140,8 +1088,6 @@ mod tests {
         assert!(enabled(GemSelectAssetType::Payment { asset_ids: vec![] }).is_empty());
         assert_eq!(enabled(GemSelectAssetType::Manage), ["network_search", "chain_filter", "balance_filter", "add_custom_token"]);
         assert_eq!(enabled(GemSelectAssetType::PriceAlert), ["network_search", "chain_filter", "popular_section"]);
-        assert!(enabled(GemSelectAssetType::Deposit).is_empty());
-        assert_eq!(enabled(GemSelectAssetType::Withdraw), ["display_asset"]);
         assert_eq!(enabled(GemSelectAssetType::WalletSearch), ["network_search", "recents", "add_custom_token"]);
         assert!(enabled(GemSelectAssetType::WalletSearchResults).is_empty());
     }
@@ -1175,29 +1121,6 @@ mod tests {
         );
         assert_eq!(rows(GemSelectAssetType::Manage), (GemSelectAssetScope::Wallet, vec![GemAssetFilter::Enabled]));
         assert_eq!(rows(GemSelectAssetType::PriceAlert), (GemSelectAssetScope::AllAssets, vec![GemAssetFilter::Enabled]));
-        assert_eq!(
-            rows(GemSelectAssetType::Deposit),
-            (
-                GemSelectAssetScope::Wallet,
-                vec![
-                    GemAssetFilter::HasAvailableBalance,
-                    GemAssetFilter::ChainsOrAssetIds {
-                        chains: Vec::new(),
-                        asset_ids: vec![AssetId::from_token(Chain::Arbitrum, "0xaf88d065e77c8cC2239327C5EDb3A432268e5831")]
-                    }
-                ]
-            )
-        );
-        assert_eq!(
-            rows(GemSelectAssetType::Withdraw),
-            (
-                GemSelectAssetScope::Wallet,
-                vec![GemAssetFilter::ChainsOrAssetIds {
-                    chains: Vec::new(),
-                    asset_ids: vec![HYPERCORE_PERPETUAL_USDC.id.clone()]
-                }]
-            )
-        );
         assert_eq!(rows(GemSelectAssetType::WalletSearch), (GemSelectAssetScope::Wallet, Vec::new()));
         assert_eq!(rows(GemSelectAssetType::WalletSearchResults), (GemSelectAssetScope::Wallet, Vec::new()));
     }
@@ -1302,8 +1225,6 @@ mod tests {
             recents: 0,
             pinned_assets: 0,
             assets: 0,
-            pinned_perpetuals: 0,
-            perpetuals: 0,
             lists: 0,
             nfts: 0,
         };
@@ -1316,13 +1237,7 @@ mod tests {
             "a section with results is not a loading screen"
         );
         assert_eq!(wallet_search_state(&WalletSearchCounts { recents: 2, ..empty }, false).phase, GemSelectAssetState::Idle);
-        for counts in [
-            WalletSearchCounts { lists: 1, ..empty },
-            WalletSearchCounts { assets: 1, ..empty },
-            WalletSearchCounts { pinned_assets: 1, ..empty },
-            WalletSearchCounts { pinned_perpetuals: 1, ..empty },
-            WalletSearchCounts { perpetuals: 1, ..empty },
-        ] {
+        for counts in [WalletSearchCounts { lists: 1, ..empty }, WalletSearchCounts { assets: 1, ..empty }, WalletSearchCounts { pinned_assets: 1, ..empty }] {
             assert_eq!(wallet_search_state(&counts, false).phase, GemSelectAssetState::Idle, "every section keeps the empty state away");
         }
     }
@@ -1333,16 +1248,13 @@ mod tests {
             recents: 0,
             pinned_assets: 0,
             assets: 3,
-            pinned_perpetuals: 2,
-            perpetuals: 0,
             lists: 1,
             nfts: 0,
         };
         let state = wallet_search_state(&counts, false);
 
-        assert!(state.shows_assets && state.shows_lists && state.shows_pinned_perpetuals);
-        assert!(state.shows_pinned, "a pinned perpetual alone still opens the pinned section");
-        assert!(!state.shows_recents && !state.shows_perpetuals && !state.shows_nfts);
+        assert!(state.shows_assets && state.shows_lists);
+        assert!(!state.shows_recents && !state.shows_nfts);
     }
 
     fn search_input(query: &str) -> GemWalletSearchInput {
@@ -1353,7 +1265,6 @@ mod tests {
             recents: 0,
             asset_ids: Vec::new(),
             pinned_asset_ids: Vec::new(),
-            perpetuals: Vec::new(),
             lists: Vec::new(),
             collections: Vec::new(),
         }
@@ -1361,22 +1272,6 @@ mod tests {
 
     fn token_ids(count: usize) -> Vec<AssetId> {
         (0..count).map(|index| AssetId::from_token(Chain::Ethereum, &format!("0x{index}"))).collect()
-    }
-
-    fn perpetual(name: &str, is_pinned: bool) -> primitives::perpetual::PerpetualData {
-        primitives::perpetual::PerpetualData {
-            perpetual: primitives::Perpetual {
-                id: primitives::PerpetualId::new(primitives::PerpetualProvider::Hypercore, name),
-                name: name.to_string(),
-                ..primitives::Perpetual::mock()
-            },
-            asset: Asset::mock(),
-            metadata: primitives::PerpetualMetadata { is_pinned },
-        }
-    }
-
-    fn perpetual_names(items: &[crate::services::perpetual::model::GemPerpetualMarketItem]) -> Vec<&str> {
-        items.iter().map(|item| item.data.perpetual.name.as_str()).collect()
     }
 
     #[test]
@@ -1388,7 +1283,6 @@ mod tests {
                 pinned_asset_ids: vec![ids[5].clone()],
                 ..search_input("")
             },
-            false,
             false,
             false,
         );
@@ -1411,7 +1305,6 @@ mod tests {
                 },
                 false,
                 false,
-                false,
             )
         };
 
@@ -1425,45 +1318,32 @@ mod tests {
     }
 
     #[test]
-    fn test_the_wallet_search_hides_what_the_wallet_cannot_show() {
-        let input = GemWalletSearchInput {
-            recents: 2,
-            perpetuals: vec![perpetual("BTC", true), perpetual("ETH", false)],
-            ..search_input("")
-        };
+    fn test_wallet_search_uses_its_recent_and_custom_token_capabilities() {
+        let input = GemWalletSearchInput { recents: 2, ..search_input("") };
 
-        let hidden = wallet_search_view(input.clone(), false, false, true);
-        assert!(!hidden.state.shows_recents && !hidden.state.shows_perpetuals && !hidden.state.shows_pinned);
-        assert!(hidden.pinned_perpetuals.is_empty() && hidden.perpetuals.is_empty());
+        let hidden = wallet_search_view(input.clone(), false, true);
+        assert!(!hidden.state.shows_recents);
         assert_eq!(hidden.state.phase, GemSelectAssetState::Empty);
         assert_eq!(hidden.empty_state.actions, vec![GemEmptyStateAction::AddCustomToken]);
 
-        let shown = wallet_search_view(input, true, true, false);
-        assert!(shown.state.shows_recents && shown.state.shows_perpetuals && shown.state.shows_pinned_perpetuals);
-        assert_eq!(perpetual_names(&shown.pinned_perpetuals), vec!["BTC"]);
-        assert_eq!(perpetual_names(&shown.perpetuals), vec!["ETH"]);
-        assert!(shown.empty_state.actions.is_empty(), "a wallet that cannot add a token is not offered one");
+        let shown = wallet_search_view(input, true, false);
+        assert!(shown.state.shows_recents);
+        assert_eq!(shown.state.phase, GemSelectAssetState::Idle);
+        assert!(shown.empty_state.actions.is_empty());
     }
 
     #[test]
-    fn test_the_wallet_search_previews_perpetuals_and_collections() {
-        let perpetuals = ["A", "B", "C", "D"].map(|name| perpetual(name, false)).to_vec();
+    fn test_the_wallet_search_previews_collections() {
         let collections = ["Punks", "Punk Apes", "Punk Cats", "Punk Dogs"]
             .map(|name| primitives::NFTData::mock_with(name, primitives::VerificationStatus::Verified, 2))
             .to_vec();
-        let input = GemWalletSearchInput {
-            perpetuals,
-            collections,
-            ..search_input("punk")
-        };
+        let input = GemWalletSearchInput { collections, ..search_input("punk") };
 
-        let view = wallet_search_view(input.clone(), false, true, false);
-        assert_eq!(perpetual_names(&view.perpetuals), vec!["A", "B", "C"]);
-        assert!(view.has_more_perpetuals);
+        let view = wallet_search_view(input.clone(), false, false);
         assert_eq!(view.nfts.len(), 3);
         assert!(view.has_more_nfts);
 
-        let browsing = wallet_search_view(GemWalletSearchInput { query: " ".to_string(), ..input }, false, true, false);
+        let browsing = wallet_search_view(GemWalletSearchInput { query: " ".to_string(), ..input }, false, false);
         assert!(browsing.nfts.is_empty() && !browsing.state.shows_nfts, "collections are searched only for a typed query");
     }
 
@@ -1481,7 +1361,6 @@ mod tests {
             },
             false,
             false,
-            false,
         );
 
         assert_eq!(view.lists, vec![GemSearchListRow::new(list)]);
@@ -1490,41 +1369,13 @@ mod tests {
     }
 
     #[test]
-    fn test_search_results_list_perpetuals_only_for_a_list_the_wallet_can_trade() {
-        let list = GemSearchScope::List { id: "trending".to_string() };
-        let input = |scope: GemSearchScope| GemWalletSearchResultsInput {
-            wallet: Wallet::mock(),
-            scope,
-            is_loading: false,
-            asset_ids: Vec::new(),
-            pinned_asset_ids: Vec::new(),
-            perpetuals: vec![perpetual("BTC", true), perpetual("ETH", false)],
-        };
-
-        let listed = wallet_search_results_view(input(list.clone()), true);
-        assert_eq!(perpetual_names(&listed.perpetuals), vec!["BTC", "ETH"], "a pinned perpetual stays in the list result");
-        assert!(listed.state.shows_perpetuals && !listed.state.shows_pinned);
-
-        assert!(wallet_search_results_view(input(list), false).perpetuals.is_empty());
-        let typed = wallet_search_results_view(input(GemSearchScope::All), true);
-        assert!(typed.perpetuals.is_empty() && !typed.state.shows_perpetuals);
-        assert_eq!(typed.state.phase, GemSelectAssetState::Empty);
-    }
-
-    #[test]
     fn test_search_results_split_pinned_assets_and_show_them_all() {
         let ids = token_ids(30);
-        let view = wallet_search_results_view(
-            GemWalletSearchResultsInput {
-                wallet: Wallet::mock(),
-                scope: GemSearchScope::All,
-                is_loading: true,
-                asset_ids: ids.clone(),
-                pinned_asset_ids: vec![ids[0].clone()],
-                perpetuals: Vec::new(),
-            },
-            true,
-        );
+        let view = wallet_search_results_view(GemWalletSearchResultsInput {
+            is_loading: true,
+            asset_ids: ids.clone(),
+            pinned_asset_ids: vec![ids[0].clone()],
+        });
 
         assert_eq!(view.pinned_asset_ids, vec![ids[0].clone()]);
         assert_eq!(view.asset_ids.len(), 29);
@@ -1701,6 +1552,16 @@ mod tests {
         let (enabled, _) = default_balances(&Wallet::mock_with_type(WalletType::Single, &[Chain::Tempo]));
         assert!(!enabled.contains(&AssetId::from_chain(Chain::Tempo)));
         assert!(wallet_default_assets(Chain::Tempo).iter().all(|asset| enabled.contains(&asset.id)));
+    }
+
+    #[test]
+    fn test_hypercore_defaults_include_spot_usdc_without_perpetual_collateral() {
+        use primitives::asset_constants::{HYPERCORE_PERPETUAL_USDC_ASSET_ID, HYPERCORE_SPOT_USDC_ASSET_ID};
+
+        let (enabled, disabled) = default_balances(&Wallet::mock_with_type(WalletType::Single, &[Chain::HyperCore]));
+        assert!(enabled.contains(&HYPERCORE_SPOT_USDC_ASSET_ID));
+        assert!(!enabled.contains(&HYPERCORE_PERPETUAL_USDC_ASSET_ID));
+        assert!(!disabled.contains(&HYPERCORE_PERPETUAL_USDC_ASSET_ID));
     }
 
     #[test]

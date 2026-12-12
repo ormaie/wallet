@@ -1,37 +1,19 @@
 use crate::formatted_number::GemFormattedNumber;
-use crate::models::custom_types::{GemBigInt, GemBigUint};
+use crate::models::custom_types::GemBigInt;
 use crate::models::list::GemInfoTopic;
 use crate::payment::GemPaymentRecipient;
-use crate::services::assets::model::GemAssetItemRow;
 use crate::services::balance::{GemAssetBalance, GemBalanceRequirement};
 use crate::services::localization::GemLocalizedText;
-use crate::services::perpetual::GemPerpetualPositionAction;
-use crate::services::perpetual::autoclose::{GemAutocloseDraft, GemAutocloseSession, autoclose_draft, autoclose_open_session};
-use crate::services::perpetual::model::perpetual_open_row;
 use crate::services::stake::model::{GemStakeAmountInput, GemValidatorRow};
 use number_formatter::ValueStyle;
-use primitives::{Asset, AssetData, Currency, Delegation, EarnType, PerpetualDirection, Resource, TpslType};
+use primitives::{Asset, AssetData, Currency, Delegation, EarnType, Resource};
 
 #[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]
 pub enum GemAmountType {
     Transfer,
-    Deposit,
-    Withdraw,
-    Stake {
-        stake_type: GemAmountStakeType,
-    },
-    Earn {
-        earn_type: GemAmountEarnType,
-        provider: GemValidatorRow,
-    },
-    Perpetual {
-        position: GemAmountPerpetualPosition,
-        direction: PerpetualDirection,
-        price: f64,
-        leverage: u8,
-        size_decimals: u32,
-    },
+    Stake { stake_type: GemAmountStakeType },
+    Earn { earn_type: GemAmountEarnType, provider: GemValidatorRow },
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]
@@ -45,9 +27,6 @@ pub enum GemAmountTitle {
     Rewards,
     Freeze,
     Unfreeze,
-    PerpetualOpen { direction: PerpetualDirection },
-    PerpetualIncrease { direction: PerpetualDirection },
-    PerpetualReduce { direction: PerpetualDirection },
 }
 
 #[uniffi::export]
@@ -57,45 +36,29 @@ impl GemAmountType {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, uniffi::Enum)]
-pub enum GemAmountTransfer {
-    Send { payment: GemPaymentRecipient },
-    Deposit,
-    Withdraw,
-}
-
 #[derive(Debug, Clone, uniffi::Enum)]
 #[allow(clippy::large_enum_variant)]
 pub enum GemAmountRequest {
-    Transfer { transfer: GemAmountTransfer },
+    Transfer { payment: GemPaymentRecipient },
     Stake { input: GemStakeAmountInput },
     Earn { earn_type: EarnType },
-    Perpetual { session: GemPerpetualAmountSession },
 }
 
 #[uniffi::export]
 impl GemAmountRequest {
     pub fn amount_type(&self) -> GemAmountType {
         match self {
-            Self::Transfer { transfer } => super::rules::transfer_amount_type(transfer),
+            Self::Transfer { .. } => GemAmountType::Transfer,
             Self::Stake { input } => input.amount_type(),
             Self::Earn { earn_type } => super::rules::earn_amount_type(earn_type.clone()),
-            Self::Perpetual { session } => super::rules::perpetual_amount_type(&session.action, session.leverage()),
-        }
-    }
-
-    pub fn display_asset(&self, asset: Asset) -> Asset {
-        match self {
-            Self::Transfer { transfer } => super::rules::transfer_display_asset(transfer, asset),
-            Self::Stake { .. } | Self::Earn { .. } | Self::Perpetual { .. } => asset,
         }
     }
 
     pub fn input(&self, data: AssetData) -> GemAmountInput {
         let balance = GemAssetBalance::from(&data);
         match self {
-            Self::Transfer { transfer } => super::rules::transfer_input(transfer, &data.asset, &balance),
-            Self::Stake { .. } | Self::Earn { .. } | Self::Perpetual { .. } => self.amount_type().input(&data.asset, &balance),
+            Self::Transfer { payment } => super::rules::transfer_input(payment, &data.asset, &balance),
+            Self::Stake { .. } | Self::Earn { .. } => self.amount_type().input(&data.asset, &balance),
         }
     }
 }
@@ -116,13 +79,6 @@ pub enum GemAmountStakeType {
 pub enum GemAmountEarnType {
     Deposit,
     Withdraw { delegation: Delegation },
-}
-
-#[derive(Debug, Clone, PartialEq, uniffi::Enum)]
-pub enum GemAmountPerpetualPosition {
-    Open,
-    Increase,
-    Reduce { available: GemBigUint, minimum: GemBigUint },
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
@@ -200,12 +156,6 @@ impl GemAmountEntry {
 pub struct GemAmountMaxEntry {
     pub input_type: GemAmountInputType,
     pub value: GemBigInt,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct GemPerpetualAutoclose {
-    pub take_profit: Option<String>,
-    pub stop_loss: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Error)]
@@ -384,119 +334,16 @@ impl GemAmountSession {
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]
 pub enum GemAmountExtras {
     None,
-    Validator {
-        row: GemValidatorRow,
-        can_select: bool,
-    },
-    Resources {
-        options: Vec<primitives::Resource>,
-        selected: primitives::Resource,
-    },
-    Provider {
-        row: GemValidatorRow,
-    },
-    Perpetual {
-        leverage: Option<GemAmountLeverage>,
-        autoclose: Option<crate::models::list::GemListRow>,
-    },
-}
-
-#[derive(Debug, Clone, PartialEq, uniffi::Record)]
-pub struct GemAmountLeverage {
-    pub selection: GemLeverageSelection,
-    pub direction: PerpetualDirection,
-}
-
-#[derive(Debug, Clone, PartialEq, uniffi::Record)]
-pub struct GemLeverageSelection {
-    pub options: Vec<crate::services::settings::rules::GemPickerOption>,
-    pub selected: crate::services::settings::rules::GemPickerOption,
-}
-
-impl GemLeverageSelection {
-    pub(super) fn picked(self, leverage: u8) -> Self {
-        let selected = self.options.iter().find(|option| option.value == leverage).cloned().unwrap_or(self.selected);
-        Self { selected, ..self }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, uniffi::Record)]
-pub struct GemPerpetualAmountSession {
-    pub action: GemPerpetualPositionAction,
-    pub leverage: Option<GemLeverageSelection>,
-    pub take_profit_percent: u8,
-    pub stop_loss_percent: u8,
-    pub autoclose: GemAutocloseDraft,
-    pub format: GemNumberFormat,
-}
-
-#[uniffi::export]
-impl GemPerpetualAmountSession {
-    pub fn on_leverage(&self, leverage: u8) -> Self {
-        Self {
-            leverage: self.leverage.clone().map(|selection| selection.picked(leverage)),
-            ..self.clone()
-        }
-        .with_defaults()
-    }
-
-    pub fn on_autoclose(&self, take_profit: String, stop_loss: String) -> Self {
-        Self {
-            autoclose: self.autoclose.on_edited(TpslType::TakeProfit, Some(take_profit)).on_edited(TpslType::StopLoss, Some(stop_loss)),
-            ..self.clone()
-        }
-    }
-
-    pub fn autoclose_session(&self, amount: String) -> GemAutocloseSession {
-        let data = self.action.data();
-        autoclose_open_session(data.direction.clone(), data.price, self.size(amount), self.leverage(), data.asset.decimals, data.provider.clone(), self.format.clone()).on_draft(&self.autoclose)
-    }
-
-    pub fn open_row(&self, amount: String) -> GemAssetItemRow {
-        let data = self.action.data();
-        perpetual_open_row(data.asset.id.clone(), data.asset.symbol.clone(), data.direction.clone(), self.leverage(), self.size(amount))
-    }
-}
-
-impl GemPerpetualAmountSession {
-    pub fn new(action: GemPerpetualPositionAction, preferred_leverage: u8, take_profit_percent: u8, stop_loss_percent: u8, format: GemNumberFormat) -> Self {
-        Self {
-            leverage: match &action {
-                GemPerpetualPositionAction::Open { data } => super::rules::perpetual_leverage_selection(data.leverage, preferred_leverage),
-                GemPerpetualPositionAction::Increase { .. } | GemPerpetualPositionAction::Reduce { .. } => None,
-            },
-            action,
-            take_profit_percent,
-            stop_loss_percent,
-            autoclose: autoclose_draft(None, None),
-            format,
-        }
-        .with_defaults()
-    }
-
-    pub fn leverage(&self) -> u8 {
-        self.leverage.as_ref().map_or(self.action.data().leverage, |selection| selection.selected.value)
-    }
-
-    fn size(&self, amount: String) -> f64 {
-        self.format.plain(amount).parse().unwrap_or(0.0)
-    }
-
-    fn with_defaults(self) -> Self {
-        let defaults = super::rules::perpetual_autoclose(&self.action, self.leverage(), self.take_profit_percent, self.stop_loss_percent, &self.format.decimal_separator);
-        Self {
-            autoclose: self.autoclose.on_defaults(defaults.take_profit, defaults.stop_loss),
-            ..self
-        }
-    }
+    Validator { row: GemValidatorRow, can_select: bool },
+    Resources { options: Vec<primitives::Resource>, selected: primitives::Resource },
+    Provider { row: GemValidatorRow },
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::formatted_number::{GemNumberUnit, GemValueTone};
-    use crate::services::perpetual::model::GemPerpetualTransferData;
-    use primitives::{Chain, PerpetualPosition};
+    use crate::formatted_number::GemNumberUnit;
+    use primitives::Chain;
 
     #[test]
     fn test_the_amount_field_fills_max_and_prefill_in_the_callers_separator_and_a_toggle_clears_it() {
@@ -554,132 +401,6 @@ mod tests {
 
         let whole = GemAmountInput { uses_whole_amounts: true, ..input };
         assert_eq!(session.field(asset, whole, primitives::Currency::EUR).keyboard, GemAmountKeyboard::Whole, "a whole-unit asset takes no decimal point");
-    }
-
-    #[test]
-    fn test_a_leverage_selection_keeps_the_picked_leverage_it_offers() {
-        let option = crate::services::settings::rules::leverage_option;
-        let selection = GemLeverageSelection {
-            options: vec![option(1), option(5), option(10)],
-            selected: option(5),
-        };
-
-        assert_eq!(selection.clone().picked(10).selected, option(10));
-        assert_eq!(selection.picked(40).selected, option(5), "a leverage the market no longer offers falls back to the default");
-    }
-
-    fn perpetual_session(action: GemPerpetualPositionAction, decimal_separator: &str) -> GemPerpetualAmountSession {
-        GemPerpetualAmountSession::new(
-            action,
-            10,
-            50,
-            20,
-            GemNumberFormat {
-                decimal_separator: decimal_separator.to_string(),
-            },
-        )
-    }
-
-    fn open(max_leverage: u8) -> GemPerpetualPositionAction {
-        GemPerpetualPositionAction::Open {
-            data: GemPerpetualTransferData {
-                leverage: max_leverage,
-                ..GemPerpetualTransferData::mock()
-            },
-        }
-    }
-
-    #[test]
-    fn test_a_perpetual_open_offers_leverage_up_to_the_market_and_refills_the_autoclose_defaults_on_a_change() {
-        let session = perpetual_session(open(20), ",");
-        let selection = session.leverage.clone().unwrap();
-        assert_eq!(selection.options.last().map(|option| option.value), Some(20));
-        assert_eq!(session.leverage(), 10);
-        assert_eq!(session.autoclose.take_profit.value.as_deref(), Some("105"));
-        assert_eq!(session.autoclose.stop_loss.value.as_deref(), Some("98"));
-
-        let five = session.on_leverage(5);
-        assert_eq!(five.leverage(), 5);
-        assert_eq!(five.autoclose.take_profit.value.as_deref(), Some("110"));
-        assert_eq!(five.autoclose.stop_loss.value.as_deref(), Some("96"));
-        assert_eq!(five.on_leverage(40).leverage(), 5, "a leverage the market does not offer keeps the current one");
-    }
-
-    #[test]
-    fn test_an_autoclose_price_the_user_set_survives_a_leverage_change() {
-        let session = perpetual_session(open(20), ".").on_autoclose("120".to_string(), " ".to_string()).on_leverage(5);
-
-        assert_eq!(session.autoclose.take_profit.value.as_deref(), Some("120"));
-        assert_eq!(session.autoclose.stop_loss.value, None, "a cleared field stays cleared");
-        assert_eq!(session.autoclose.prices("."), (Some(120.0), None));
-    }
-
-    #[test]
-    fn test_increase_and_reduce_keep_the_position_leverage_and_take_no_autoclose() {
-        for action in [
-            GemPerpetualPositionAction::Increase { data: GemPerpetualTransferData::mock() },
-            GemPerpetualPositionAction::Reduce {
-                data: GemPerpetualTransferData::mock(),
-                position: PerpetualPosition::mock(),
-            },
-        ] {
-            let session = perpetual_session(action.clone(), ".");
-
-            assert_eq!(session.leverage, None, "{action:?}");
-            assert_eq!(session.leverage(), 3, "{action:?}");
-            assert_eq!(session.autoclose, autoclose_draft(None, None), "{action:?}");
-            assert_eq!(session.on_leverage(10).leverage(), 3, "{action:?}");
-        }
-    }
-
-    #[test]
-    fn test_the_autoclose_sheet_opens_at_the_order_price_with_the_typed_size_and_the_draft() {
-        let session = perpetual_session(open(20), ",");
-        let sheet = session.autoclose_session("1 000,5".to_string());
-
-        assert_eq!(sheet.prices.market, 100.0);
-        assert_eq!(sheet.estimate.entry_price, 100.0);
-        assert_eq!(sheet.estimate.size, 1000.5);
-        assert_eq!(sheet.estimate.leverage, 10);
-        assert_eq!(sheet.take_profit_text, "105");
-        assert_eq!(sheet.stop_loss_text, "98");
-        assert_eq!(sheet.modify.take_profit.price, Some(105.0));
-        assert_eq!(session.autoclose_session("abc".to_string()).estimate.size, 0.0);
-    }
-
-    #[test]
-    fn test_the_autoclose_defaults_before_an_amount_name_their_outcome_from_the_trigger_side() {
-        for direction in [PerpetualDirection::Long, PerpetualDirection::Short] {
-            let action = GemPerpetualPositionAction::Open {
-                data: GemPerpetualTransferData {
-                    direction: direction.clone(),
-                    ..GemPerpetualTransferData::mock()
-                },
-            };
-            let state = perpetual_session(action, ".").autoclose_session(String::new()).view_state();
-
-            assert_eq!(state.take_profit.estimate_title, GemLocalizedText::ExpectedProfit, "{direction:?}");
-            assert_eq!(state.stop_loss.estimate_title, GemLocalizedText::ExpectedLoss, "{direction:?}");
-            assert_eq!(state.stop_loss.tone, GemValueTone::Negative, "{direction:?}");
-        }
-    }
-
-    #[test]
-    fn test_clearing_the_default_take_profit_and_stop_loss_confirms_an_open_without_auto_close() {
-        let sheet = perpetual_session(open(20), ".").autoclose_session("1000".to_string());
-        let cleared = sheet.on_input(TpslType::TakeProfit, String::new()).on_input(TpslType::StopLoss, String::new());
-
-        assert!(cleared.view_state().confirm_enabled);
-        assert!(cleared.on_submit_attempt().view_state().confirm_enabled);
-        assert!(!sheet.view_state().confirm_enabled, "the defaults as they are have nothing to confirm");
-    }
-
-    #[test]
-    fn test_the_open_row_shows_the_picked_leverage_and_the_typed_size() {
-        let session = perpetual_session(open(20), ".").on_leverage(5);
-
-        assert_eq!(session.open_row("250".to_string()), perpetual_open_row(Asset::mock().id, "ETH".to_string(), PerpetualDirection::Long, 5, 250.0));
-        assert_eq!(session.open_row(String::new()).trailing, crate::services::assets::model::GemAssetItemTrailing::None);
     }
 
     #[test]

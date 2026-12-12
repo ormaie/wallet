@@ -203,10 +203,6 @@ settings_price_alerts_title = Cảnh báo giá
 settings_hide_balance = Ẩn số dư
 settings_disable_value = Vô hiệu hóa %@
 settings_preferences_title = Sở thích
-settings_preferences_perpetual_default_leverage = Đòn bẩy mặc định
-settings_preferences_perpetual_default_margin = Ký quỹ mặc định
-settings_preferences_perpetual_default_take_profit = Take Profit mặc định
-settings_preferences_perpetual_default_stop_loss = Stop Loss mặc định
 settings_appearance_title = Giao diện
 settings_appearance_system = Hệ thống
 settings_appearance_light = Sáng
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = Kết nối này đến từ một nguồn
 errors_no_data_available = Không có dữ liệu có sẵn
 errors_dust_threshold_short = Mạng lưới coi số tiền này là bụi - mức phí còn cao hơn cả số tiền thực tế.
 errors_swap_minimum_amount = Số tiền giao dịch tối thiểu là %@. Vui lòng nhập số tiền lớn hơn.
-errors_perpetual_trigger_price_lower = Giá kích hoạt phải thấp hơn giá thị trường
-errors_perpetual_trigger_price_higher = Giá kích hoạt phải cao hơn giá thị trường
 errors_network_error = Lỗi mạng: %@
 errors_network_offline = Kết nối Internet dường như đang bị ngắt.
 errors_no_internet_connection = Không có kết nối internet
@@ -526,8 +520,6 @@ banner_asset_status_title = Tài sản đáng ngờ
 banner_asset_status_description = Mã thông báo có thể không an toàn hoặc gây hiểu lầm. Chỉ tiếp tục nếu bạn hoàn toàn tin tưởng nó.
 banner_onboarding_title = Ví của bạn đã sẵn sàng
 banner_onboarding_description = Mua hoặc nhận tiền điện tử để bắt đầu
-banner_perpetuals_title = Giao dịch hợp đồng vĩnh cửu trên Hyperliquid
-banner_perpetuals_description = Gửi tiền, giao dịch và kiếm tiền với hợp đồng vĩnh cửu Hyperliquid
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = Giao dịch này yêu cầu 
 info_insufficient_balance_title = Số dư không đủ
 info_balance_required_description = Giao dịch này yêu cầu %@, nhưng chỉ có %@ khả dụng. Bạn cần thêm %@ để tiếp tục.
 info_account_minimum_balance_title = Số dư tối thiểu
-info_perpetual_funding_payments_title = Thanh toán tài trợ
-info_perpetual_funding_payments_description = Thanh toán cấp vốn là khoản thanh toán định kỳ giữa các nhà giao dịch để giữ giá hợp đồng vĩnh viễn gần với giá giao ngay của tài sản cơ bản. Nguồn vốn dương có nghĩa là các vị thế mua sẽ trả cho các vị thế bán, trong khi nguồn vốn âm có nghĩa là các vị thế bán sẽ trả cho các vị thế mua.
-info_perpetual_liquidation_price_title = Giá thanh lý
-info_perpetual_liquidation_price_description = Giá thanh lý là mức giá mà tại đó vị thế của bạn sẽ tự động bị đóng để tránh thua lỗ thêm. Khi giá thị trường đạt đến mức này, vị thế của bạn sẽ bị thanh lý và bạn mất tiền ký quỹ.
-info_perpetual_open_interest_title = Vị thế mở
-info_perpetual_open_interest_description = Lãi suất mở thể hiện tổng giá trị của tất cả các hợp đồng vĩnh viễn chưa thanh toán chưa được thanh toán. Nó cung cấp cái nhìn sâu sắc về hoạt động thị trường và tính thanh khoản.
 info_no_quote_description = Không thể trả về báo giá cho cặp mã thông báo đã chọn, có thể do số lượng thấp, thiếu thanh khoản hoặc hạn chế về mặt kỹ thuật.
 info_stake_reserved_title = Dành riêng cho Phí mạng
 info_stake_reserved_description = Một số tiền nhỏ sẽ được giữ lại trong ví của bạn để trang trải phí cho các hoạt động như hủy đặt cọc hoặc nhận phần thưởng.
 info_stake_apr_description = Tỷ lệ phần trăm hàng năm (APR) là tỷ lệ phần thưởng hàng năm cho việc đặt cọc tiền điện tử của bạn.
 info_stake_frozen_required_title = Đóng băng TRX để đặt cọc
 info_stake_frozen_required_description = Đặt cọc trên TRON gồm hai bước. Trước tiên hãy đóng băng TRX, sau đó đặt cọc để nhận phần thưởng.
-info_perpetual_auto_close_description = Tự động đóng vị thế của bạn ở mức giá đã đặt. Chốt lời khóa lợi nhuận, Cắt lỗ hạn chế thua lỗ.
 info_fully_diluted_valuation_title = Định giá sau khi pha loãng hoàn toàn
 info_fully_diluted_valuation_description = Giá trị thị trường lý thuyết nếu tất cả các đồng tiền đều được lưu thông. Được tính bằng giá nhân với nguồn cung tối đa.
 info_circulating_supply_description = Số lượng tiền điện tử hiện có và đang được giao dịch trên thị trường.
 info_total_supply_description = Tổng số lượng tiền xu hiện có, bao gồm cả tiền xu bị khóa hoặc được giữ lại.
 info_max_supply_title = Cung cấp tối đa
 info_max_supply_description = Số lượng tối đa các đồng xu sẽ từng tồn tại.
-info_perpetual_funding_apr_title = APR tài trợ
-info_perpetual_funding_apr_description = Tỷ lệ hàng năm mà người mua trả tiền cho người bán (nếu âm, người bán trả tiền cho người mua). Không có phí liên quan đến tài trợ, đó là chuyển khoản ngang hàng giữa những người dùng để đẩy giá về giá giao ngay.
 info_minimum_amount_title = Số tiền tối thiểu
 info_minimum_amount_description = Trên mạng %@, số tiền tối thiểu cho giao dịch này là %@.
 info_swap_minimum_amount_description = %@ yêu cầu tối thiểu %@, nhưng số tiền là %@. Hãy tăng thêm %@ để tiếp tục.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = Đồng ý và tiếp tục
 # Perpetual
 
 perpetual_positions = Vị thế
-perpetual_size = Kích cỡ
-perpetual_margin = Ký quỹ
 perpetual_position = Vị thế
 perpetual_close_position = Đóng vị thế
 perpetual_pnl = PnL
 perpetual_long = Long
 perpetual_short = Short
-perpetual_entry_price = Giá vào lệnh
 perpetual_modify = Sửa đổi
-perpetual_reduce_position = Giảm vị thế
-perpetual_increase_position = Tăng vị thế
 perpetual_open_direction = Mở %@
 perpetual_close_direction = Đóng %@
-perpetual_leverage = Đòn bẩy
-perpetual_auto_close = Tự động đóng
-perpetual_auto_close_take_profit = Chốt lời
-perpetual_market_price = Giá thị trường
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = Tăng %@
 perpetual_reduce_direction = Giảm %@
-perpetual_auto_close_expected_profit = Lợi nhuận dự kiến
-perpetual_auto_close_expected_loss = Dự kiến mất mát
 perpetual_modify_position = Sửa đổi vị thế
-perpetual_auto_close_stop_loss = Dừng lỗ
 perpetual_value = Giá trị
-perpetual_unrealized_pnl = Lợi nhuận và lỗ chưa thực hiện
 perpetual_volume = Khối lượng
-perpetual_all_time_pnl = Lợi nhuận và thua lỗ mọi thời đại
-perpetual_margin_usage = Sử dụng ký quỹ
-perpetual_account_leverage = Đòn bẩy tài khoản
-perpetual_margin_cross = Chéo
-perpetual_margin_isolated = Cô lập
-
-# Perpetuals
-
-perpetuals_title = Perpetual
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = Giao dịch Perpetual
-perpetuals_markets = Thị trường
-perpetuals_empty_state_no_markets_found = Không tìm thấy thị trường
 
 # Rewards
 

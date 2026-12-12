@@ -15,7 +15,6 @@ import com.gemwallet.android.domains.confirm.ConfirmTransferInput
 import com.gemwallet.android.ext.toGem
 import com.gemwallet.android.ext.toPrimitives
 import com.gemwallet.android.features.transfer.viewmodels.amount.models.AmountUIState
-import com.gemwallet.android.features.transfer.viewmodels.amount.providers.AmountPerpetualProvider
 import com.gemwallet.android.features.transfer.viewmodels.amount.providers.AmountStakeProvider
 import com.gemwallet.android.math.numberFormat
 import com.gemwallet.android.model.text
@@ -86,14 +85,11 @@ class AmountViewModel @Inject constructor(
 
     private val stakeProvider = (routeRequest as? GemAmountRequest.Stake)?.let { AmountStakeProvider(assetId, it.input, validatorsQuery(assetId, StakeProviderType.Stake), stakeService, viewModelScope, ioDispatcher) }
 
-    val perpetualProvider = (routeRequest as? GemAmountRequest.Perpetual)?.let { AmountPerpetualProvider(it.session, getCurrentWalletId, assetQuery, viewModelScope) }
+    private val assetInfo: StateFlow<AssetData?> = getCurrentWalletId().flatMapLatest { walletId -> assetQuery(walletId.id, assetId) }
+        .flowOn(ioDispatcher)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    private val assetInfo: StateFlow<AssetData?> = perpetualProvider?.assetInfo
-        ?: getCurrentWalletId().flatMapLatest { walletId -> assetQuery(walletId.id, assetId) }
-            .flowOn(ioDispatcher)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-    private val request: StateFlow<GemAmountRequest?> = stakeProvider?.request ?: perpetualProvider?.request ?: MutableStateFlow(routeRequest)
+    private val request: StateFlow<GemAmountRequest?> = stakeProvider?.request ?: MutableStateFlow(routeRequest)
 
     private val amountType: StateFlow<GemAmountType?> = request
         .map { it?.amountType() }
@@ -149,10 +145,8 @@ class AmountViewModel @Inject constructor(
         buttonState(enabled = entry?.allowsConfirm() == true)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ButtonState.Disabled)
 
-    private val amountAsset: StateFlow<Asset?> = combine(assetInfo, request) { current, request ->
-        val asset = current?.asset ?: return@combine null
-        request?.displayAsset(asset.toGem())?.toPrimitives() ?: asset
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    private val amountAsset: StateFlow<Asset?> = assetInfo.map { it?.asset }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val amountErrorDisplay: StateFlow<GemAmountErrorDisplay?> = amountError
         .map { (it as? GemAmountException)?.display() }
@@ -192,10 +186,6 @@ class AmountViewModel @Inject constructor(
 
     fun selectResource(resource: Resource) {
         stakeProvider?.setResource(resource)
-    }
-
-    fun selectLeverage(value: UByte) {
-        perpetualProvider?.setLeverage(value)
     }
 
     init {

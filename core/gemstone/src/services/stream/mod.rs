@@ -19,7 +19,6 @@ use crate::services::device::GemDeviceService;
 use crate::services::fiat::GemFiatService;
 use crate::services::nft::GemNftService;
 use crate::services::notification::GemNotificationService;
-use crate::services::perpetual::GemPerpetualService;
 use crate::services::price::GemPriceService;
 use crate::services::price_alert::GemPriceAlertService;
 use crate::services::support::GemSupportService;
@@ -34,7 +33,6 @@ pub struct GemStreamService {
     balance: Arc<GemBalanceService>,
     transactions: Arc<GemTransactionsService>,
     nft: Arc<GemNftService>,
-    perpetual: Arc<GemPerpetualService>,
     fiat: Arc<GemFiatService>,
     notifications: Arc<GemNotificationService>,
     support: Arc<GemSupportService>,
@@ -54,7 +52,6 @@ impl GemStreamService {
         balance: Arc<GemBalanceService>,
         transactions: Arc<GemTransactionsService>,
         nft: Arc<GemNftService>,
-        perpetual: Arc<GemPerpetualService>,
         fiat: Arc<GemFiatService>,
         notifications: Arc<GemNotificationService>,
         support: Arc<GemSupportService>,
@@ -69,7 +66,6 @@ impl GemStreamService {
             balance,
             transactions,
             nft,
-            perpetual,
             fiat,
             notifications,
             support,
@@ -116,12 +112,7 @@ impl GemStreamService {
             }
             GemStreamEvent::PriceAlerts { .. } => self.price_alert.sync(None).await,
             GemStreamEvent::Nft { wallet_id } => self.nft.sync_wallet(wallet_id).await.map(|_| ()),
-            GemStreamEvent::Perpetual { wallet_id } => {
-                let Some(wallet) = self.session.get_wallet(wallet_id).await? else {
-                    return Ok(());
-                };
-                self.perpetual.sync_wallet_positions(wallet).await
-            }
+            GemStreamEvent::Perpetual { .. } => Ok(()),
             GemStreamEvent::FiatTransaction { wallet_id } => self.fiat.sync_transactions(wallet_id).await,
             GemStreamEvent::WalletConfiguration { wallet_id } => {
                 let Some(wallet) = self.session.get_wallet(wallet_id).await? else {

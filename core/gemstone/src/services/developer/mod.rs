@@ -8,7 +8,6 @@ use primitives::{BannerState, PlatformStore, WalletId};
 
 use crate::services::device::GemDevicePlatform;
 use crate::services::error::GemServiceError;
-use crate::services::perpetual::GemPerpetualService;
 use crate::services::preferences::GemPreferencesService;
 use crate::services::transaction_state::GemTransactionStateService;
 use crate::services::transactions::GemTransactionsService;
@@ -23,7 +22,6 @@ pub struct GemDeveloperService {
     wallet_preferences: Arc<GemWalletPreferencesService>,
     transaction_state: Arc<GemTransactionStateService>,
     transactions: Arc<GemTransactionsService>,
-    perpetual: Arc<GemPerpetualService>,
     store: Arc<dyn GemDeveloperStore>,
 }
 
@@ -36,7 +34,6 @@ impl GemDeveloperService {
         wallet_preferences: Arc<GemWalletPreferencesService>,
         transaction_state: Arc<GemTransactionStateService>,
         transactions: Arc<GemTransactionsService>,
-        perpetual: Arc<GemPerpetualService>,
         store: Arc<dyn GemDeveloperStore>,
     ) -> Self {
         Self {
@@ -45,7 +42,6 @@ impl GemDeveloperService {
             wallet_preferences,
             transaction_state,
             transactions,
-            perpetual,
             store,
         }
     }
@@ -76,10 +72,6 @@ impl GemDeveloperService {
 
     pub fn clear_preferences(&self) -> Result<(), GemServiceError> {
         self.preferences.clear()
-    }
-
-    pub async fn clear_perpetual_markets(&self) -> Result<(), GemServiceError> {
-        self.perpetual.clear_markets().await
     }
 
     pub async fn clear_transactions(&self) -> Result<(), GemServiceError> {

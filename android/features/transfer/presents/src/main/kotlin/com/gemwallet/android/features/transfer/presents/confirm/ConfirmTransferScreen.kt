@@ -52,8 +52,6 @@ import com.gemwallet.android.ui.components.list_item.ListItemModel
 import com.gemwallet.android.ui.components.list_item.property.AddressPropertyItem
 import com.gemwallet.android.ui.components.list_item.property.DataBadgeChevron
 import com.gemwallet.android.ui.components.list_item.property.itemsPositioned
-import com.gemwallet.android.ui.components.perpetual.PerpetualDetailsBottomSheet
-import com.gemwallet.android.ui.components.perpetual.PerpetualDetailsSummaryItem
 import com.gemwallet.android.ui.components.screen.ModalBottomSheet
 import com.gemwallet.android.ui.components.screen.Scene
 import com.gemwallet.android.ui.components.screen.SheetExpansion
@@ -396,14 +394,6 @@ private fun ConfirmDetailsRow(item: GemConfirmDetails, listPosition: ListPositio
             onClick = onClick,
             listPosition = listPosition,
         )
-
-        is GemConfirmDetails.Perpetual -> PerpetualDetailsSummaryItem(
-            details = item.details,
-            onClick = onClick,
-            listPosition = listPosition,
-        )
-
-        is GemConfirmDetails.PerpetualModify -> GemListRowView(row = item.row, listPosition = listPosition)
     }
 }
 
@@ -412,11 +402,6 @@ private fun ConfirmDetailsSheet(item: GemConfirmDetails?, onDismiss: () -> Unit)
     SwapDetailsBottomSheet(
         isVisible = item is GemConfirmDetails.Swap,
         details = (item as? GemConfirmDetails.Swap)?.details,
-        onDismiss = onDismiss,
-    )
-    PerpetualDetailsBottomSheet(
-        isVisible = item is GemConfirmDetails.Perpetual,
-        details = (item as? GemConfirmDetails.Perpetual)?.details,
         onDismiss = onDismiss,
     )
 }

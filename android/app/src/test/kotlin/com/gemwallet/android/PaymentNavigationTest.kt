@@ -24,7 +24,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import uniffi.gemstone.GemAmountRequest
-import uniffi.gemstone.GemAmountTransfer
 import uniffi.gemstone.GemPaymentRecipient
 import uniffi.gemstone.GemPaymentServiceInterface
 import uniffi.gemstone.GemPaymentTarget
@@ -63,7 +62,7 @@ class PaymentNavigationTest {
 
         val route = navigation(GemPaymentTarget.Amount(asset.toGem(), recipient())).routes(payment).single()
 
-        assertEquals(AmountRoute(asset.id, GemAmountRequest.Transfer(GemAmountTransfer.Send(recipient()))), route)
+        assertEquals(AmountRoute(asset.id, GemAmountRequest.Transfer(recipient())), route)
     }
 
     @Test

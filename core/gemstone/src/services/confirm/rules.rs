@@ -11,14 +11,13 @@ use crate::services::assets::model::{GemAssetItemRow, GemAssetItemTrailing, GemR
 use crate::services::assets::rules::{asset_text, balance_text, fee_amount};
 use crate::services::contact::model::contact_avatar;
 use crate::services::error_text::GemErrorText;
-use crate::services::localization::{GemLocalizedText, GemPerpetualConfirmedAction};
+use crate::services::localization::GemLocalizedText;
 use crate::services::name::rules::names_the_user_owns;
 use crate::services::transfer::model::{GemConfirmDestination, GemConfirmRow, GemTransferData};
 use crate::services::wallet::model::wallet_row;
+use gem_hypercore::models::metadata::perpetual_coin;
 use number_formatter::ValueStyle;
-use primitives::{
-    AddressFormatStyle, AddressName, AssetType, BlockExplorerLink, FeeRate, PaymentVerification, PerpetualType, SignerInput, SimulationBalanceChange, TransactionFee, TransactionLoadInput, TransactionLoadMetadata, TransferAmountError,
-};
+use primitives::{AddressFormatStyle, AddressName, AssetType, BlockExplorerLink, FeeRate, PaymentVerification, SignerInput, SimulationBalanceChange, TransactionFee, TransactionLoadInput, TransactionLoadMetadata, TransferAmountError};
 use primitives::{
     Asset, AssetId, Chain, ChainAsset, ChainType, EVMChain, FeePriority, FeeUnitType, GasPriceType, ScanTransaction, SimulationResult, SimulationWarningType, Transaction, TransactionType, TransferDataOutputAction, TransferDataOutputType,
     VerificationStatus, Wallet,
@@ -49,9 +48,26 @@ use primitives::{TransactionInputType, TransferAmountInput, custom_fee_value};
 
 const BASE_FEE_INCREASE_PERCENT: u32 = 100;
 
+pub(super) fn validate_transaction_type(input_type: &TransactionInputType) -> Result<(), GemConfirmError> {
+    let unsupported_type = match input_type {
+        TransactionInputType::Perpetual { .. } => true,
+        TransactionInputType::Deposit { asset } | TransactionInputType::Withdrawal { asset } => asset.chain() == Chain::HyperCore,
+        _ => false,
+    };
+    if unsupported_type
+        || [input_type.get_asset(), input_type.get_recipient_asset()]
+            .into_iter()
+            .any(|asset| asset.asset_type == AssetType::PERPETUAL || perpetual_coin(&asset.id).is_some())
+    {
+        return Err(GemConfirmError::InvalidRequest { msg: "Unsupported transaction".into() });
+    }
+    Ok(())
+}
+
 impl SendInput {
     pub(super) fn signer_input(&self) -> Result<SignerInput, GemConfirmError> {
         let GemConfirmInput { from, transfer } = &self.confirm.input;
+        validate_transaction_type(&transfer.input_type)?;
         let chain = transfer.input_type.get_asset().chain();
         let sender_address = signing_address(&self.wallet, chain, &from.address)?;
         Ok(SignerInput {
@@ -745,23 +761,8 @@ pub fn confirm_row_contents(transfer: &GemTransferData, wallet: Wallet, address_
         .collect()
 }
 
-pub fn submit_message(input_type: &TransactionInputType, warning: Option<GemErrorText>) -> Option<GemSubmitMessage> {
-    if let Some(text) = warning {
-        return Some(GemSubmitMessage::Warning { text });
-    }
-    let TransactionInputType::Perpetual { perpetual_type, .. } = input_type else {
-        return None;
-    };
-    let action = match perpetual_type {
-        PerpetualType::Open { data } => GemPerpetualConfirmedAction::Open { direction: data.direction.clone() },
-        PerpetualType::Close { .. } => GemPerpetualConfirmedAction::Close,
-        PerpetualType::Modify { .. } => GemPerpetualConfirmedAction::Modify,
-        PerpetualType::Increase { .. } => GemPerpetualConfirmedAction::Increase,
-        PerpetualType::Reduce { .. } => GemPerpetualConfirmedAction::Reduce,
-    };
-    Some(GemSubmitMessage::Confirmed {
-        text: GemLocalizedText::PerpetualConfirmed { action },
-    })
+pub fn submit_message(warning: Option<GemErrorText>) -> Option<GemSubmitMessage> {
+    warning.map(|text| GemSubmitMessage::Warning { text })
 }
 
 pub fn confirm_sections(rows: Vec<GemConfirmRowContent>, message: Option<String>, warnings: Vec<GemListRow>, simulation: Option<GemConfirmSimulation>, verifies: bool, load_error: Option<GemConfirmError>) -> Vec<GemConfirmSection> {
@@ -866,29 +867,6 @@ mod tests {
     use primitives::{AddressName, AddressType, Delegation, DelegationValidator};
     use std::collections::HashMap;
 
-    #[test]
-    fn test_a_submit_names_its_warning_or_the_confirmed_position() {
-        let open = TransactionInputType::Perpetual {
-            asset: Asset::mock(),
-            perpetual_type: PerpetualType::Open {
-                data: primitives::PerpetualConfirmData::mock(primitives::PerpetualDirection::Long, 0, None, None),
-            },
-        };
-        let warning = GemErrorText::Message { text: "gateway".into() };
-
-        assert_eq!(
-            submit_message(&open, None),
-            Some(GemSubmitMessage::Confirmed {
-                text: GemLocalizedText::PerpetualConfirmed {
-                    action: GemPerpetualConfirmedAction::Open {
-                        direction: primitives::PerpetualDirection::Long
-                    }
-                }
-            })
-        );
-        assert_eq!(submit_message(&open, Some(warning.clone())), Some(GemSubmitMessage::Warning { text: warning }), "a warning wins");
-        assert_eq!(submit_message(&TransactionInputType::Transfer { asset: Asset::mock() }, None), None, "a plain send shows nothing");
-    }
     #[test]
     fn test_signer_input_uses_wallet_account_and_network_fee() {
         let input = SendInput::mock(Chain::Solana, TransactionInputType::Transfer { asset: Asset::mock_sol() });
@@ -2073,37 +2051,6 @@ mod tests {
                 },
             },
             "the balance counts the ADA held with a token, but only the UTXOs without one can be signed"
-        );
-    }
-
-    #[test]
-    fn test_preload_amount_hypercore_withdrawal() {
-        let usdc = HYPERCORE_PERPETUAL_USDC.clone();
-        let mut data = SendInput::mock(Chain::HyperCore, TransactionInputType::Withdrawal { asset: usdc.clone() }).confirm;
-        data.input.transfer.use_max_amount = true;
-        data.input.transfer.value = BigInt::from(305_000_000);
-        data.fee.fee = BigInt::from(1_000_000);
-        let underwater = GemAssetBalance {
-            asset_id: usdc.id.clone(),
-            withdrawable: GemBigUint::from(305_000_000u32),
-            ..GemAssetBalance::mock_with_available(0)
-        };
-        let metadata = GemConfirmMetadata {
-            asset_balance: underwater.clone(),
-            fee_asset_balance: underwater,
-            ..GemConfirmMetadata::mock(&usdc.id, 0)
-        };
-
-        assert_eq!(
-            data.preload_amount(&metadata, &usdc),
-            GemTransferAmountResult::Amount {
-                amount: TransferAmount {
-                    value: BigInt::from(304_000_000),
-                    network_fee: BigInt::from(1_000_000),
-                    is_max_amount: true,
-                },
-            },
-            "the withdrawable balance pays the fee even when nothing is available for margin"
         );
     }
 

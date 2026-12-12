@@ -232,7 +232,6 @@ dependencies {
     implementation(project(":features:wallet_connector:viewmodels"))
     implementation(project(":features:wallet:presents"))
     implementation(project(":features:wallet:viewmodels"))
-    implementation(project(":features:perpetuals:presents"))
     implementation(project(":features:rewards:presents"))
 
     implementation(libs.ktx.core)

@@ -14,7 +14,6 @@ import com.gemwallet.android.data.services.store.queries.AssetFiatValuesQuery
 import com.gemwallet.android.data.services.store.queries.AssetsQuery
 import com.gemwallet.android.data.services.store.queries.BannersQuery
 import com.gemwallet.android.data.services.store.queries.NFTQuery
-import com.gemwallet.android.data.services.store.queries.PerpetualWalletBalanceQuery
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -45,19 +44,15 @@ object AssetModule {
         getSession: GetSession,
         getActiveAssetsInfo: GetActiveAssetsInfo,
         assetFiatValuesQuery: AssetFiatValuesQuery,
-        perpetualWalletBalanceQuery: PerpetualWalletBalanceQuery,
         bannersQuery: BannersQuery,
         nftQuery: NFTQuery,
-        userConfig: UserConfig,
         walletHomeService: GemWalletHomeServiceInterface,
     ): GetWalletHomeState = GetWalletHomeStateImpl(
         getSession = getSession,
         getActiveAssetsInfo = getActiveAssetsInfo,
         assetFiatValuesQuery = assetFiatValuesQuery,
-        perpetualWalletBalanceQuery = perpetualWalletBalanceQuery,
         bannersQuery = bannersQuery,
         nftQuery = nftQuery,
-        userConfig = userConfig,
         walletHomeService = walletHomeService,
     )
 

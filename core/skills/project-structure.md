@@ -76,7 +76,7 @@ Individual `gem_*` crates for each blockchain with unified RPC client patterns:
 - `name_resolver/`: Blockchain naming service integrations (ENS, SNS, etc.)
 - `security/`: Security and fraud detection provider integrations
 - `pusher/`: Gorush push gateway client
-- `gem_hypercore/`: Perpetuals (perps) trading support via Hyperliquid integration
+- `gem_hypercore/` 支持 HyperCore 余额、现货交易、跨链转账、质押和历史记录。
 
 ### Utilities & Support
 - `localizer/`: i18n support for 20+ languages using Fluent

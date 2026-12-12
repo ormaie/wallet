@@ -5,57 +5,28 @@ pub(crate) mod testkit;
 use std::sync::Arc;
 
 use links::{Deeplink, UrlAction, WalletConnectLink};
-use primitives::{Account, Asset, AssetId, AssetType, Chain, FiatQuoteType, Payment, TransactionId, Wallet, WalletId};
+use primitives::{Account, Asset, AssetId, Chain, FiatQuoteType, Payment, TransactionId, Wallet, WalletId};
 
 use crate::services::assets::{GemAssetAction, GemAssetsService};
 use crate::services::balance::GemBalanceService;
 use crate::services::error::{GemServiceError, required_account};
 use crate::services::error_text::GemErrorText;
 use crate::services::fiat::rules::quote_action;
-use crate::services::preferences::GemPreferencesService;
 use crate::services::push_notification::GemPushNotification;
 use crate::services::push_notification::rules as push_notification_rules;
 use crate::services::wallet_session::GemWalletSessionService;
 
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]
-pub enum GemAssetDestination {
-    Asset { asset: Asset },
-    Perpetual { asset: Asset },
-}
-
-impl From<Asset> for GemAssetDestination {
-    fn from(asset: Asset) -> Self {
-        match asset.asset_type {
-            AssetType::PERPETUAL => Self::Perpetual { asset },
-            AssetType::NATIVE
-            | AssetType::ERC20
-            | AssetType::BEP20
-            | AssetType::SPL
-            | AssetType::SPL2022
-            | AssetType::TRC20
-            | AssetType::TIP20
-            | AssetType::TOKEN
-            | AssetType::IBC
-            | AssetType::JETTON
-            | AssetType::SYNTH
-            | AssetType::ASA
-            | AssetType::SPOT => Self::Asset { asset },
-        }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, uniffi::Enum)]
 #[allow(clippy::large_enum_variant)]
 pub enum GemNavigationTarget {
-    Asset { destination: GemAssetDestination, wallet_id: Option<WalletId> },
+    Asset { asset: Asset, wallet_id: Option<WalletId> },
     Chart { asset: Asset },
     Receive { asset: Asset, account: Account },
     Fiat { asset: Asset, account: Account, amount: Option<i32>, quote_type: FiatQuoteType },
     Swap { from: Asset, account: Account, to: Option<Asset> },
-    Perpetuals,
     Rewards { code: Option<String> },
     Support,
-    Transaction { destination: GemAssetDestination, wallet_id: WalletId, transaction_id: TransactionId },
+    Transaction { asset: Asset, wallet_id: WalletId, transaction_id: TransactionId },
     Address { chain: Chain, address: String },
     None,
 }
@@ -79,7 +50,7 @@ pub enum GemNavigationTab {
 impl GemNavigationTarget {
     pub fn tab(&self) -> Option<GemNavigationTab> {
         match self {
-            Self::Asset { .. } | Self::Chart { .. } | Self::Transaction { .. } | Self::Perpetuals => Some(GemNavigationTab::Wallet),
+            Self::Asset { .. } | Self::Chart { .. } | Self::Transaction { .. } => Some(GemNavigationTab::Wallet),
             Self::Rewards { .. } | Self::Support => Some(GemNavigationTab::Settings),
             Self::Receive { .. } | Self::Fiat { .. } | Self::Swap { .. } | Self::Address { .. } | Self::None => None,
         }
@@ -90,21 +61,20 @@ impl GemNavigationTarget {
 pub struct GemNavigationService {
     assets: Arc<GemAssetsService>,
     balance: Arc<GemBalanceService>,
-    preferences: Arc<GemPreferencesService>,
     session: Arc<GemWalletSessionService>,
 }
 
 #[uniffi::export]
 impl GemNavigationService {
     #[uniffi::constructor]
-    pub fn new(assets: Arc<GemAssetsService>, balance: Arc<GemBalanceService>, preferences: Arc<GemPreferencesService>, session: Arc<GemWalletSessionService>) -> Self {
-        Self { assets, balance, preferences, session }
+    pub fn new(assets: Arc<GemAssetsService>, balance: Arc<GemBalanceService>, session: Arc<GemWalletSessionService>) -> Self {
+        Self { assets, balance, session }
     }
 
     pub async fn open_deeplink(&self, deeplink: Deeplink) -> Result<GemNavigationTarget, GemServiceError> {
         match deeplink {
             Deeplink::Asset { asset_id } => self.open_asset_or_chart(asset_id).await,
-            Deeplink::Perpetuals => self.perpetuals().await,
+            Deeplink::Perpetuals => Ok(GemNavigationTarget::None),
             Deeplink::Rewards { code } => Ok(GemNavigationTarget::Rewards { code: rules::code(code) }),
             Deeplink::Receive { asset_id } => self.receive(asset_id).await,
             Deeplink::Buy { asset_id, amount } => self.fiat(asset_id, amount, FiatQuoteType::Buy).await,
@@ -145,7 +115,7 @@ impl GemNavigationService {
     pub async fn open_asset(&self, asset_id: AssetId) -> Result<GemNavigationTarget, GemServiceError> {
         let wallet = self.session.require_current_wallet().await?;
         Ok(match self.balance.open_wallet_asset(wallet.clone(), asset_id).await? {
-            Some(asset) => self.wallet_asset_target(&wallet, asset, None),
+            Some(asset) => GemNavigationTarget::Asset { asset, wallet_id: None },
             None => GemNavigationTarget::None,
         })
     }
@@ -170,28 +140,6 @@ impl GemNavigationService {
         }
     }
 
-    async fn perpetuals(&self) -> Result<GemNavigationTarget, GemServiceError> {
-        Ok(match self.session.get_current_wallet().await? {
-            Some(wallet) if self.shows_perpetuals(&wallet) => GemNavigationTarget::Perpetuals,
-            _ => GemNavigationTarget::None,
-        })
-    }
-
-    fn shows_perpetuals(&self, wallet: &Wallet) -> bool {
-        self.preferences.show_perpetuals(wallet.wallet_type, wallet.chains())
-    }
-
-    fn hides_asset(&self, wallet: &Wallet, asset: &Asset) -> bool {
-        asset.asset_type == AssetType::PERPETUAL && !self.shows_perpetuals(wallet)
-    }
-
-    fn wallet_asset_target(&self, wallet: &Wallet, asset: Asset, wallet_id: Option<WalletId>) -> GemNavigationTarget {
-        match self.hides_asset(wallet, &asset) {
-            true => GemNavigationTarget::None,
-            false => target(asset, wallet_id),
-        }
-    }
-
     async fn open_price_alert(&self, asset_id: AssetId) -> Result<GemNavigationTarget, GemServiceError> {
         self.session.require_current_wallet().await?;
         self.open_chart(asset_id).await
@@ -205,8 +153,9 @@ impl GemNavigationService {
     }
 
     async fn open_chart(&self, asset_id: AssetId) -> Result<GemNavigationTarget, GemServiceError> {
-        Ok(GemNavigationTarget::Chart {
-            asset: self.assets.ensure_asset(asset_id).await?,
+        Ok(match self.assets.navigation_asset(asset_id).await? {
+            Some(asset) => GemNavigationTarget::Chart { asset },
+            None => GemNavigationTarget::None,
         })
     }
 
@@ -215,14 +164,14 @@ impl GemNavigationService {
             return Ok(GemNavigationTarget::None);
         };
         Ok(match self.balance.open_wallet_asset(wallet.clone(), asset_id).await? {
-            Some(asset) => self.wallet_asset_target(&wallet, asset, Some(wallet_id)),
+            Some(asset) => GemNavigationTarget::Asset { asset, wallet_id: Some(wallet_id) },
             None => GemNavigationTarget::None,
         })
     }
 
     async fn open_transaction(&self, wallet_id: WalletId, asset_id: AssetId, transaction_id: TransactionId) -> Result<GemNavigationTarget, GemServiceError> {
         Ok(match self.open_wallet_asset(wallet_id.clone(), asset_id).await? {
-            GemNavigationTarget::Asset { destination, .. } => GemNavigationTarget::Transaction { destination, wallet_id, transaction_id },
+            GemNavigationTarget::Asset { asset, .. } => GemNavigationTarget::Transaction { asset, wallet_id, transaction_id },
             _ => GemNavigationTarget::None,
         })
     }
@@ -267,27 +216,23 @@ impl GemNavigationService {
 
 impl GemNavigationService {
     async fn offered_asset(&self, wallet: &Wallet, asset_id: AssetId, action: GemAssetAction) -> Result<Option<Asset>, GemServiceError> {
-        let asset = self.assets.ensure_asset(asset_id.clone()).await?;
+        let Some(asset) = self.assets.navigation_asset(asset_id.clone()).await? else {
+            return Ok(None);
+        };
         let properties = self.assets.asset_properties(asset_id).await?;
         Ok(properties.is_some_and(|properties| action.is_offered(wallet.wallet_type, &properties)).then_some(asset))
-    }
-}
-
-fn target(asset: Asset, wallet_id: Option<WalletId>) -> GemNavigationTarget {
-    GemNavigationTarget::Asset {
-        destination: GemAssetDestination::from(asset),
-        wallet_id,
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use gem_hypercore::models::metadata::perpetual_asset_id;
+    use primitives::AssetType;
 
     #[test]
     fn test_a_target_opens_on_the_tab_that_holds_it() {
         let asset = Asset::from_chain(primitives::Chain::Ethereum);
-        assert_eq!(GemNavigationTarget::Perpetuals.tab(), Some(GemNavigationTab::Wallet));
         assert_eq!(GemNavigationTarget::Chart { asset: asset.clone() }.tab(), Some(GemNavigationTab::Wallet));
         assert_eq!(GemNavigationTarget::Support.tab(), Some(GemNavigationTab::Settings));
         assert_eq!(GemNavigationTarget::Rewards { code: None }.tab(), Some(GemNavigationTab::Settings));
@@ -329,14 +274,7 @@ mod tests {
                 .await
                 .unwrap();
 
-            assert_eq!(
-                target,
-                GemNavigationTarget::Transaction {
-                    destination: GemAssetDestination::Asset { asset },
-                    wallet_id: wallet.id,
-                    transaction_id,
-                }
-            );
+            assert_eq!(target, GemNavigationTarget::Transaction { asset, wallet_id: wallet.id, transaction_id });
             assert!(!testkit.provider.requested_paths().iter().any(|path| path.contains("/v1/devices/transactions/")));
             assert!(testkit.transaction_store.added.lock().unwrap().is_empty());
         });
@@ -348,10 +286,9 @@ mod tests {
             let testkit = DiscoveryTestkit::with_status(200);
             let wallet = Wallet::mock_with_chains(&[Chain::Ethereum, Chain::Arbitrum]);
             testkit.select_wallet(&wallet);
-            testkit.preferences.set_perpetual_enabled(true).unwrap();
             let service = GemNavigationService::mock(&testkit);
 
-            assert_eq!(service.open_code("gem://perpetuals".to_string()).await, GemCodeOutcome::Open { target: GemNavigationTarget::Perpetuals });
+            assert_eq!(service.open_code("gem://perpetuals".to_string()).await, GemCodeOutcome::Open { target: GemNavigationTarget::None });
             assert!(matches!(service.open_code("wc:abc@2?relay-protocol=irn".to_string()).await, GemCodeOutcome::WalletConnect { .. }));
             assert!(matches!(service.open_code("solana:https%3A%2F%2Fexample.com%2Fpay".to_string()).await, GemCodeOutcome::Payment { shows_loading: true, .. }));
             assert_eq!(service.open_code("https://example.com/unknown".to_string()).await, GemCodeOutcome::Failure { text: GemErrorText::NotSupported });
@@ -364,7 +301,7 @@ mod tests {
     }
 
     #[test]
-    fn test_a_perpetuals_link_opens_only_where_the_wallet_shows_perpetuals() {
+    fn test_a_perpetuals_link_is_ignored() {
         block_on(async {
             let testkit = DiscoveryTestkit::with_status(200);
             let solana = Wallet::mock_with_type(WalletType::Single, &[Chain::Solana]);
@@ -375,10 +312,8 @@ mod tests {
                 service.open_deeplink(Deeplink::Perpetuals)
             };
 
-            assert_eq!(open(multicoin.clone()).await.unwrap(), GemNavigationTarget::None, "Perpetuals are switched off");
-            testkit.preferences.set_perpetual_enabled(true).unwrap();
+            assert_eq!(open(multicoin).await.unwrap(), GemNavigationTarget::None);
             assert_eq!(open(solana).await.unwrap(), GemNavigationTarget::None, "a single chain wallet never shows Perpetuals");
-            assert_eq!(open(multicoin).await.unwrap(), GemNavigationTarget::Perpetuals);
         });
     }
 
@@ -493,7 +428,7 @@ mod tests {
     }
 
     #[test]
-    fn test_a_perpetual_opens_only_where_the_wallet_shows_perpetuals() {
+    fn test_a_perpetual_is_ignored() {
         block_on(async {
             let testkit = DiscoveryTestkit::with_status(200);
             let service = GemNavigationService::mock(&testkit);
@@ -505,20 +440,26 @@ mod tests {
             save_asset(&testkit, perpetual.clone(), false, false).await;
             let open = || service.open_deeplink(Deeplink::Asset { asset_id: perpetual.id.clone() });
 
-            assert_eq!(open().await.unwrap(), GemNavigationTarget::None, "Perpetuals are switched off");
-            testkit.preferences.set_perpetual_enabled(true).unwrap();
-            assert_eq!(
-                open().await.unwrap(),
-                GemNavigationTarget::Asset {
-                    destination: GemAssetDestination::Perpetual { asset: perpetual },
-                    wallet_id: None,
-                }
-            );
+            assert_eq!(open().await.unwrap(), GemNavigationTarget::None);
         });
     }
 
     #[test]
-    fn test_a_perpetual_transaction_push_opens_only_where_the_wallet_shows_perpetuals() {
+    fn test_an_uncached_perpetual_link_is_ignored_without_requesting_the_market() {
+        block_on(async {
+            let testkit = DiscoveryTestkit::with_status(500);
+            let service = GemNavigationService::mock(&testkit);
+            let asset_id = perpetual_asset_id("BTC");
+            for chain in [Chain::HyperCore, Chain::Ethereum] {
+                testkit.select_wallet(&Wallet::mock_with_chains(&[chain]));
+                assert_eq!(service.open_deeplink(Deeplink::Asset { asset_id: asset_id.clone() }).await.unwrap(), GemNavigationTarget::None);
+            }
+            assert!(testkit.provider.requested_paths().is_empty());
+        });
+    }
+
+    #[test]
+    fn test_a_perpetual_transaction_push_is_ignored() {
         block_on(async {
             let testkit = DiscoveryTestkit::with_status(200);
             let service = GemNavigationService::mock(&testkit);
@@ -538,16 +479,7 @@ mod tests {
                 })
             };
 
-            assert_eq!(open().await.unwrap(), GemNavigationTarget::None, "Perpetuals are switched off");
-            testkit.preferences.set_perpetual_enabled(true).unwrap();
-            assert_eq!(
-                open().await.unwrap(),
-                GemNavigationTarget::Transaction {
-                    destination: GemAssetDestination::Perpetual { asset: perpetual },
-                    wallet_id: wallet.id,
-                    transaction_id,
-                }
-            );
+            assert_eq!(open().await.unwrap(), GemNavigationTarget::None);
         });
     }
 
@@ -600,13 +532,7 @@ mod tests {
             testkit.select_wallet(&Wallet::mock_with_type(WalletType::View, &[Chain::Ethereum]));
             let open = |asset: &Asset| service.open_deeplink(Deeplink::Asset { asset_id: asset.id.clone() });
 
-            assert_eq!(
-                open(&ethereum).await.unwrap(),
-                GemNavigationTarget::Asset {
-                    destination: GemAssetDestination::Asset { asset: ethereum },
-                    wallet_id: None,
-                }
-            );
+            assert_eq!(open(&ethereum).await.unwrap(), GemNavigationTarget::Asset { asset: ethereum, wallet_id: None });
             assert_eq!(open(&bitcoin).await.unwrap(), GemNavigationTarget::Chart { asset: bitcoin });
         });
     }

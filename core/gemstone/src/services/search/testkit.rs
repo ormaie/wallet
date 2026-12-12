@@ -1,23 +1,29 @@
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
-use primitives::{AssetId, AssetList, PerpetualId, Wallet};
+use primitives::{AssetId, AssetList, Wallet};
 
 use super::{GemSearchService, GemSearchStore};
 use crate::api::GemApiClient;
+use crate::gateway::GemGateway;
 use crate::services::assets::GemAssetsService;
 use crate::services::assets::testkit::MemoryAssetStore;
+use crate::services::balance::GemBalanceService;
 use crate::services::balance::testkit::MemoryBalanceStore;
 use crate::services::error::GemServiceError;
-use crate::services::perpetual::testkit::{MemoryPerpetualStore, PerpetualTestkit};
+use crate::services::node::GemNodeService;
+use crate::services::preferences::testkit::MemoryPreferencesStore;
 use crate::services::price::GemPriceService;
 use crate::services::price::testkit::MemoryPriceStore;
-use crate::testkit::TestAlienProvider;
+use crate::services::stream::testkit::SubscriptionTestkit;
+use crate::services::wallet::testkit::MemoryWalletStore;
+use crate::services::wallet_session::GemWalletSessionService;
+use crate::services::wallet_session::testkit::MemoryWalletSessionStore;
+use crate::testkit::{EmptyPreferences, TestAlienProvider};
 
 #[derive(Default)]
 pub struct MemorySearchStore {
     pub assets: Mutex<Vec<(String, Vec<AssetId>)>>,
-    pub perpetuals: Mutex<Vec<(String, Vec<PerpetualId>)>>,
     pub lists: Mutex<Vec<(String, Vec<AssetList>)>>,
 }
 
@@ -25,10 +31,6 @@ pub struct MemorySearchStore {
 impl GemSearchStore for MemorySearchStore {
     async fn set_assets(&self, key: String, asset_ids: Vec<AssetId>) -> Result<(), GemServiceError> {
         self.assets.lock().unwrap().push((key, asset_ids));
-        Ok(())
-    }
-    async fn set_perpetuals(&self, key: String, perpetual_ids: Vec<PerpetualId>) -> Result<(), GemServiceError> {
-        self.perpetuals.lock().unwrap().push((key, perpetual_ids));
         Ok(())
     }
     async fn set_lists(&self, key: String, lists: Vec<AssetList>) -> Result<(), GemServiceError> {
@@ -44,7 +46,6 @@ pub struct SearchTestkit {
     pub asset_store: Arc<MemoryAssetStore>,
     pub prices: Arc<MemoryPriceStore>,
     pub balances: Arc<MemoryBalanceStore>,
-    pub perpetual_store: Arc<MemoryPerpetualStore>,
     pub store: Arc<MemorySearchStore>,
 }
 
@@ -58,25 +59,37 @@ impl SearchTestkit {
     }
 
     fn with_provider(provider: TestAlienProvider) -> Self {
-        let perpetuals = PerpetualTestkit::with_provider(provider);
+        let wallet = Wallet::mock();
+        let preferences_store = Arc::new(MemoryPreferencesStore::default());
+        let wallets = Arc::new(MemoryWalletStore::with_wallets(vec![wallet.clone()]));
+        let session = Arc::new(GemWalletSessionService::new(
+            Arc::new(MemoryWalletSessionStore {
+                current: Mutex::new(Some(wallet.id.clone())),
+            }),
+            wallets.clone(),
+        ));
+        let provider = Arc::new(provider);
+        let gateway = Arc::new(GemGateway::new(provider.clone(), Arc::new(GemNodeService::mock()), preferences_store, Arc::new(EmptyPreferences)));
+        let asset_store = Arc::new(MemoryAssetStore::default());
+        let assets = Arc::new(GemAssetsService::mock(provider.clone(), asset_store.clone()));
+        let balances = Arc::new(MemoryBalanceStore::default());
+        let balance = Arc::new(GemBalanceService::new(gateway.clone(), balances.clone(), assets.clone(), session.clone(), Arc::new(SubscriptionTestkit::new(&[], &[]).service)));
         let prices = Arc::new(MemoryPriceStore::default());
         let store = Arc::new(MemorySearchStore::default());
         let service = GemSearchService::new(
-            Arc::new(GemApiClient::new(perpetuals.provider.clone())),
-            Arc::new(GemAssetsService::mock_with_price_store(perpetuals.provider.clone(), perpetuals.asset_store.clone(), prices.clone())),
-            perpetuals.balance.clone(),
+            Arc::new(GemApiClient::new(provider.clone())),
+            Arc::new(GemAssetsService::mock_with_price_store(provider.clone(), asset_store.clone(), prices.clone())),
+            balance,
             Arc::new(GemPriceService::mock(prices.clone())),
-            Arc::new(perpetuals.service),
             store.clone(),
         );
         Self {
             service,
-            provider: perpetuals.provider,
+            provider,
             wallet: Wallet::mock(),
-            asset_store: perpetuals.asset_store,
+            asset_store,
             prices,
-            balances: perpetuals.balances,
-            perpetual_store: perpetuals.store,
+            balances,
             store,
         }
     }

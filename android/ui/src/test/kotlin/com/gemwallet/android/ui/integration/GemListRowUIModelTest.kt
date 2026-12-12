@@ -164,18 +164,19 @@ class GemListRowUIModelTest {
 
     @Test
     fun `a lines row reads its first line and the next one below it`() {
-        every { context.getString(R.string.perpetual_auto_close) } returns "Auto Close"
+        every { context.getString(R.string.transfer_network_fee) } returns "Network Fee"
+        val info = GemInfoTopic.NetworkFee(mockAsset(name = "Ethereum", symbol = "ETH", decimals = 18u).toGem())
         val row = GemListRow.Lines(
-            title = GemListRowTitle.AUTO_CLOSE,
-            lines = listOf(GemLocalizedText.Text("Take Profit: $65,000"), GemLocalizedText.Text("Stop Loss: $55,000")),
-            info = GemInfoTopic.AutoClose,
+            title = GemListRowTitle.NETWORK_FEE,
+            lines = listOf(GemLocalizedText.Text("0.001 ETH"), GemLocalizedText.Text("$2.00")),
+            info = info,
         )
 
         val model = (row.uiModel(context) as GemListRowUIModel.Item).model
-        assertEquals("Auto Close", model.title)
-        assertEquals("Take Profit: $65,000", model.subtitle)
-        assertEquals("Stop Loss: $55,000", model.subtitleExtra)
-        assertEquals(GemInfoTopic.AutoClose.infoSheet(), model.info)
+        assertEquals("Network Fee", model.title)
+        assertEquals("0.001 ETH", model.subtitle)
+        assertEquals("$2.00", model.subtitleExtra)
+        assertEquals(info.infoSheet(), model.info)
     }
 
     @Test

@@ -161,23 +161,18 @@ impl GemConfirmTransferService {
                 msg: "no signed transactions".to_string(),
             });
         }
+        super::rules::validate_transaction_type(input_type)?;
         input_type.validate_approvals(&signed)?;
         let (transactions, signatures): (Vec<GemSignedTransaction>, Vec<GemSignedTransaction>) = signed.into_iter().partition(|transaction| is_broadcast(input_type, transaction));
         let data: Vec<String> = signatures.iter().map(|transaction| transaction.data.clone()).collect();
         if transactions.is_empty() {
             let warning = self.report_payment(&input, data.clone(), &signatures).await;
-            return Ok(GemSubmitResult::Signed {
-                data,
-                message: submit_message(input_type, warning),
-            });
+            return Ok(GemSubmitResult::Signed { data, message: submit_message(warning) });
         }
         let hashes = self.confirm.send(&input, transactions).await?;
         let _ = self.recent_activity.add(input_type.clone(), input.wallet.id.clone()).await;
         let warning = self.report_payment(&input, [hashes.clone(), data].concat(), &signatures).await;
-        Ok(GemSubmitResult::Sent {
-            hashes,
-            message: submit_message(input_type, warning),
-        })
+        Ok(GemSubmitResult::Sent { hashes, message: submit_message(warning) })
     }
 
     async fn report_payment(&self, input: &SendInput, action_results: Vec<String>, signatures: &[GemSignedTransaction]) -> Option<GemErrorText> {
@@ -203,6 +198,7 @@ impl GemConfirmTransferService {
     }
 
     pub(super) fn confirm_input(&self, wallet: Wallet, transfer: GemTransferData) -> Result<GemConfirmInput, GemConfirmError> {
+        super::rules::validate_transaction_type(&transfer.input_type)?;
         let chain = transfer.input_type.get_asset().chain();
         let from = wallet.account(chain).cloned().ok_or(GemConfirmError::AccountMissing { chain })?;
         Ok(GemConfirmInput { from, transfer })

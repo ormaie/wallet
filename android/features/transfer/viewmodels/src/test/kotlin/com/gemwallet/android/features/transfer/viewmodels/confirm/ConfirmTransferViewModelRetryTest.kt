@@ -15,20 +15,14 @@ import com.gemwallet.android.testkit.mockGemConfirmScreen
 import com.gemwallet.android.testkit.mockGemConfirmSimulationState
 import com.gemwallet.android.testkit.mockGemTransferData
 import com.gemwallet.android.testkit.mockHyperCoreBtc
-import com.gemwallet.android.testkit.mockHyperCoreUsdc
-import com.gemwallet.android.testkit.mockPerpetualConfirmData
-import com.gemwallet.android.ui.R
 import com.wallet.core.primitives.Chain
 import com.wallet.core.primitives.Currency
 import com.wallet.core.primitives.FeePriority
-import com.wallet.core.primitives.PerpetualDirection
-import com.wallet.core.primitives.PerpetualMarginType
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -45,16 +39,11 @@ import uniffi.gemstone.GemConfirmException
 import uniffi.gemstone.GemConfirmFeeSelection
 import uniffi.gemstone.GemConfirmPhase
 import uniffi.gemstone.GemConfirmation
-import uniffi.gemstone.GemLocalizedText
-import uniffi.gemstone.GemPerpetualConfirmedAction
 import uniffi.gemstone.GemQrSignSession
 import uniffi.gemstone.GemQrSignStep
 import uniffi.gemstone.GemRecipient
-import uniffi.gemstone.GemSubmitMessage
-import uniffi.gemstone.GemSubmitResult
 import uniffi.gemstone.GemTransferAmountResult
 import uniffi.gemstone.GemTransferData
-import uniffi.gemstone.PerpetualType
 import uniffi.gemstone.TransactionInputType
 import uniffi.gemstone.TransferAmount
 import uniffi.gemstone.feeAmount
@@ -71,27 +60,12 @@ class ConfirmTransferViewModelRetryTest {
         every { networkFeeScreen(any()) } returns null
     }.stubViewState()
 
-    private val perpetualTransfer = mockGemTransferData(
-        inputType = TransactionInputType.Perpetual(
-            asset.toGem(),
-            PerpetualType.Open(
-                mockPerpetualConfirmData(
-                    direction = PerpetualDirection.Long.toGem(), marginType = PerpetualMarginType.Cross.toGem(),
-                    baseAsset = mockHyperCoreUsdc().toGem(),
-                    price = "100.0", fiatValue = 100.0, size = "1.0", slippage = 2.0, leverage = 1u, marketPrice = 100.0, marginAmount = 100.0,
-                ),
-            ),
-        ),
-        recipient = GemRecipient(address = "recipient"),
-        value = BigInteger.TEN,
-    )
-
     @get:Rule
     val confirm = ConfirmTransferRule(testDispatcher, account)
 
     @Test
     fun retryAndRefreshUseTheCurrentFeeSelection() = runTest(testDispatcher) {
-        val viewModel = viewModel(perpetualTransfer)
+        val viewModel = viewModel(mockGemTransferData(inputType = TransactionInputType.Transfer(asset.toGem())))
         advanceUntilIdle()
 
         coVerify(exactly = 1) { confirmation.load(any()) }
@@ -184,24 +158,6 @@ class ConfirmTransferViewModelRetryTest {
         assertNull(viewModel.qrSignState.value)
         assertEquals(GemConfirmPhase.READY, viewModel.screen.value.phase)
         assertTrue(viewModel.screen.value.refreshes())
-    }
-
-    @Test
-    fun aConfirmedOrderShowsItsToastOnWhicheverScreenTheUserLandsOn() = runTest(testDispatcher) {
-        val viewModel = viewModel(perpetualTransfer)
-        coEvery { confirmation.submit() } returns GemSubmitResult.Sent(
-            hashes = listOf("0xhash"),
-            message = GemSubmitMessage.Confirmed(GemLocalizedText.PerpetualConfirmed(GemPerpetualConfirmedAction.Open(uniffi.gemstone.PerpetualDirection.LONG))),
-        )
-        viewModel.load()
-        advanceUntilIdle()
-        viewModel.confirm { _, onSuccess -> onSuccess() }
-        advanceUntilIdle()
-
-        assertEquals("0xhash", viewModel.sentTransactionHash.value)
-        val toast = confirm.toastPresenter.toastEvents.first()
-        assertEquals(R.string.perpetual_open_direction.toString(), toast.title)
-        assertEquals(R.drawable.ic_check_circle, toast.image)
     }
 
     private fun viewModel(transfer: GemTransferData): ConfirmTransferViewModel {

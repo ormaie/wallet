@@ -150,9 +150,6 @@ fun SelectAssetScene(
     actions: @Composable RowScope.() -> Unit = {},
     contextActions: AssetContextActions = AssetContextActions.Empty,
     recentsSheetEnabled: Boolean = false,
-    pinnedPerpetualCount: Int = 0,
-    pinnedPerpetualContent: (LazyListScope.(totalCount: Int) -> Unit)? = null,
-    perpetualsContent: (LazyListScope.() -> Unit)? = null,
     listsContent: (LazyListScope.() -> Unit)? = null,
     nftsContent: (LazyListScope.() -> Unit)? = null,
     assetsHeaderRes: Int? = null,
@@ -227,10 +224,8 @@ fun SelectAssetScene(
         ) {
             recentAssets(recent, onSelectRecent, onOpenRecentsSheet)
             assets(popular, GemAssetSectionKind.POPULAR, onSelect, onItemAction, longPressedAsset, contextActions)
-            if (pinned.isNotEmpty() || pinnedPerpetualCount > 0) {
+            if (pinned.isNotEmpty()) {
                 item(key = "section_header_pinned", contentType = "section_header") { AssetSectionHeaderItem(GemAssetSectionKind.PINNED) }
-                val pinnedTotal = pinnedPerpetualCount + pinned.size
-                pinnedPerpetualContent?.invoke(this, pinnedTotal)
                 assetRows(
                     pinned,
                     GemAssetSectionKind.PINNED.name,
@@ -238,12 +233,9 @@ fun SelectAssetScene(
                     onItemAction,
                     longPressedAsset,
                     contextActions,
-                    indexOffset = pinnedPerpetualCount,
-                    totalCount = pinnedTotal,
                 )
             }
             listsContent?.invoke(this)
-            perpetualsContent?.invoke(this)
             nftsContent?.invoke(this)
             if (assetsHeaderRes != null && unpinned.isNotEmpty()) {
                 item(key = "section_header_assets_title", contentType = "subheader") {

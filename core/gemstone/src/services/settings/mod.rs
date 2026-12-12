@@ -7,12 +7,11 @@ use std::sync::Arc;
 use primitives::{Release, WalletListItem};
 
 use crate::models::list::GemGroup;
-use crate::services::error::GemServiceError;
 use crate::services::localization::GemLocalizedText;
 use crate::services::preferences::GemPreferencesService;
 use crate::services::wallet_session;
 
-pub use rules::{GemAboutViewState, GemPerpetualDefaults, GemPerpetualPickers, GemPickerOption, GemSecurityInput};
+pub use rules::{GemAboutViewState, GemPickerOption, GemSecurityInput};
 
 #[derive(uniffi::Object)]
 pub struct GemSettingsService {
@@ -31,29 +30,7 @@ impl GemSettingsService {
             currency: self.preferences.get_currency(),
             language,
             appearance,
-            perpetuals_enabled: self.preferences.is_perpetual_enabled(),
-            perpetual_defaults: self.perpetual_defaults(),
         })
-    }
-
-    pub fn perpetual_pickers(&self) -> GemPerpetualPickers {
-        rules::perpetual_pickers()
-    }
-
-    pub fn perpetual_defaults(&self) -> GemPerpetualDefaults {
-        GemPerpetualDefaults {
-            leverage: self.preferences.get_perpetual_leverage(),
-            margin_type: rules::margin_type_value(&self.preferences.get_perpetual_margin_type()),
-            take_profit_percent: self.preferences.get_perpetual_take_profit_percent(),
-            stop_loss_percent: self.preferences.get_perpetual_stop_loss_percent(),
-        }
-    }
-
-    pub fn set_perpetual_defaults(&self, defaults: GemPerpetualDefaults) -> Result<(), GemServiceError> {
-        self.preferences.set_perpetual_leverage(defaults.leverage)?;
-        self.preferences.set_perpetual_margin_type(rules::margin_type(defaults.margin_type))?;
-        self.preferences.set_perpetual_take_profit_percent(defaults.take_profit_percent)?;
-        self.preferences.set_perpetual_stop_loss_percent(defaults.stop_loss_percent)
     }
 
     pub fn security_sections(&self, input: GemSecurityInput) -> Vec<GemGroup> {
@@ -92,36 +69,8 @@ mod tests {
     }
 
     #[test]
-    fn test_the_perpetual_defaults_the_screen_shows_are_the_ones_it_last_wrote() {
-        let service = GemSettingsService::mock();
-        assert_eq!(service.preferences.get_perpetual_margin_type(), primitives::PerpetualMarginType::Isolated, "isolated until the user picks cross");
-        let cross = service
-            .perpetual_pickers()
-            .margin_type
-            .into_iter()
-            .find(|option| {
-                option.label
-                    == GemLocalizedText::MarginType {
-                        margin_type: primitives::PerpetualMarginType::Cross,
-                    }
-            })
-            .unwrap();
-        let written = GemPerpetualDefaults {
-            leverage: 7,
-            margin_type: cross.value,
-            take_profit_percent: 30,
-            stop_loss_percent: 12,
-        };
-
-        service.set_perpetual_defaults(written).unwrap();
-
-        assert_eq!(service.perpetual_defaults(), written);
-        assert_eq!(service.preferences.get_perpetual_margin_type(), primitives::PerpetualMarginType::Cross);
-    }
-
-    #[test]
-    fn test_the_settings_screens_show_what_the_preference_store_holds() {
-        use crate::models::list::{GemListRow, GemListRowTitle, GemRowAction};
+    fn test_security_settings_show_the_stored_balance_visibility() {
+        use crate::models::list::{GemListRow, GemRowAction};
         use crate::services::security::GemLockPeriod;
 
         let service = GemSettingsService::mock();
@@ -139,24 +88,10 @@ mod tests {
             })
         };
 
-        assert_eq!(toggle_on(service.preferences_sections(None, String::new()), GemRowAction::Perpetuals), Some(false));
         assert_eq!(toggle_on(security(), GemRowAction::HideBalance), Some(false));
 
-        service.preferences.set_perpetual_enabled(true).unwrap();
         service.preferences.set_hide_balance_enabled(true).unwrap();
 
-        let preferences = service.preferences_sections(None, String::new());
-        assert_eq!(toggle_on(preferences.clone(), GemRowAction::Perpetuals), Some(true));
-        assert!(
-            preferences.iter().flat_map(|section| section.rows()).any(|row| matches!(
-                row,
-                GemListRow::Picker {
-                    title: GemListRowTitle::PerpetualLeverage,
-                    ..
-                }
-            )),
-            "the stored switch opens the perpetual defaults"
-        );
         assert_eq!(toggle_on(security(), GemRowAction::HideBalance), Some(true));
     }
 }

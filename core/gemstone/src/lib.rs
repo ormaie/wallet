@@ -21,7 +21,6 @@ pub mod models;
 pub mod network;
 pub mod payment;
 pub mod percentage;
-pub mod perpetual;
 pub mod precision;
 pub mod price;
 pub mod price_alert_formatter;

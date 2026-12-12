@@ -6,12 +6,11 @@ pub mod store;
 use std::sync::Arc;
 
 use primitives::currency::Currency;
-use primitives::{Chain, ChartPeriod, PortfolioAssets, PortfolioAssetsRequest, PortfolioData, PortfolioType, Wallet, WalletId, WalletType};
+use primitives::{ChartPeriod, PortfolioAssets, PortfolioAssetsRequest, PortfolioData, Wallet, WalletId};
 
 use crate::api::{GemApiError, GemDeviceApiClient};
 use crate::models::state::GemLoadState;
 use crate::services::error::GemServiceError;
-use crate::services::perpetual::GemPerpetualService;
 use crate::services::preferences::GemPreferencesService;
 use crate::services::price::GemPriceService;
 
@@ -24,23 +23,18 @@ pub struct GemPortfolioService {
     api: Arc<GemDeviceApiClient>,
     store: Arc<dyn GemPortfolioStore>,
     price: Arc<GemPriceService>,
-    perpetual: Arc<GemPerpetualService>,
     preferences: Arc<GemPreferencesService>,
 }
 
 #[uniffi::export]
 impl GemPortfolioService {
     #[uniffi::constructor]
-    pub fn new(api: Arc<GemDeviceApiClient>, store: Arc<dyn GemPortfolioStore>, price: Arc<GemPriceService>, perpetual: Arc<GemPerpetualService>, preferences: Arc<GemPreferencesService>) -> Self {
-        Self { api, store, price, perpetual, preferences }
-    }
-
-    pub fn show_perpetuals(&self, wallet_type: WalletType, chains: Vec<Chain>) -> bool {
-        self.preferences.show_perpetuals(wallet_type, chains)
+    pub fn new(api: Arc<GemDeviceApiClient>, store: Arc<dyn GemPortfolioStore>, price: Arc<GemPriceService>, preferences: Arc<GemPreferencesService>) -> Self {
+        Self { api, store, price, preferences }
     }
 
     pub async fn refresh(&self, wallet: Wallet, request: GemPortfolioRequest) -> GemPortfolioResult {
-        let data = self.portfolio_data(wallet, request.portfolio_type, request.period).await;
+        let data = self.portfolio_data(wallet, request.period).await;
         GemPortfolioResult {
             request,
             state: GemLoadState::of(&data),
@@ -50,11 +44,8 @@ impl GemPortfolioService {
 }
 
 impl GemPortfolioService {
-    pub async fn portfolio_data(&self, wallet: Wallet, portfolio_type: PortfolioType, period: ChartPeriod) -> Result<PortfolioData, GemServiceError> {
-        match portfolio_type {
-            PortfolioType::Wallet => Ok(rules::wallet_portfolio_data(self.sync_wallet_values(wallet.id, period, self.preferences.get_currency()).await?)),
-            PortfolioType::Perpetuals => Ok(rules::perpetual_portfolio_data(self.perpetual.get_portfolio(wallet).await?, period)),
-        }
+    pub async fn portfolio_data(&self, wallet: Wallet, period: ChartPeriod) -> Result<PortfolioData, GemServiceError> {
+        Ok(rules::wallet_portfolio_data(self.sync_wallet_values(wallet.id, period, self.preferences.get_currency()).await?))
     }
 
     async fn sync_wallet_values(&self, wallet_id: WalletId, period: ChartPeriod, currency: Currency) -> Result<GemPortfolioValues, GemServiceError> {

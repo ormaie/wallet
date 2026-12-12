@@ -4,9 +4,8 @@ use strum::IntoEnumIterator;
 
 use number_formatter::{BigNumberFormatter, ValueStyle};
 use primitives::{
-    AddressFormatStyle, AddressName, Asset, AssetId, AssetPrice, AssetType, BlockExplorerLink, Chain, ChainAsset, Currency, OptionStringExt, PerpetualDirection, Price, Transaction, TransactionDirection, TransactionExtended,
-    TransactionListItem, TransactionNFTTransferMetadata, TransactionResourceTypeMetadata, TransactionState, TransactionSwapMetadata, TransactionType, TransactionWalletConnectMetadata, TransactionsFilter, TransferDataOutputAction,
-    WalletType,
+    AddressFormatStyle, AddressName, Asset, AssetId, AssetPrice, BlockExplorerLink, Chain, ChainAsset, Currency, OptionStringExt, PerpetualDirection, Price, Transaction, TransactionDirection, TransactionExtended, TransactionListItem,
+    TransactionNFTTransferMetadata, TransactionResourceTypeMetadata, TransactionState, TransactionSwapMetadata, TransactionType, TransactionWalletConnectMetadata, TransactionsFilter, TransferDataOutputAction, WalletType,
 };
 
 use super::model::{
@@ -18,7 +17,6 @@ use crate::address_formatter::format_address;
 use crate::config::image::GemImage;
 use crate::duration_formatter::estimated_duration_parts;
 use crate::formatted_number::{GemFormattedNumber, GemValueTone};
-use crate::models::asset::wallet_default_assets;
 use crate::models::custom_types::GemBigUint;
 use crate::models::list::{GemAddressRow, GemGroup, GemInfoTopic, GemListItem, GemListRow, GemListRowTitle};
 use crate::precision::GemCurrencyStyle;
@@ -27,10 +25,12 @@ use crate::services::assets::icon::{GemAssetIcon, GemAssetIconImage};
 use crate::services::assets::rules::{fee_amount, fiat_amount_of};
 use crate::services::collections::unique;
 use crate::services::localization::GemLocalizedText;
-use crate::services::perpetual::rules as perpetual_rules;
 use crate::services::swap::model::GemSwapRate;
 use crate::services::swap::rules as swap_rules;
 use crate::services::transfer::GemRecipient;
+use gem_hypercore::perpetual_formatter::PerpetualFormatter;
+use primitives::PerpetualProvider;
+use primitives::known_assets::HYPERCORE_PERPETUAL_USDC;
 use swapper::{ProviderType as SwapperProviderType, SwapperProvider};
 
 fn transaction_filter(transaction_type: &TransactionType) -> GemTransactionFilter {
@@ -47,7 +47,7 @@ fn transaction_filter(transaction_type: &TransactionType) -> GemTransactionFilte
         | TransactionType::EarnDeposit
         | TransactionType::EarnWithdraw => GemTransactionFilter::Stake,
         TransactionType::SmartContractCall => GemTransactionFilter::SmartContract,
-        TransactionType::PerpetualOpenPosition | TransactionType::PerpetualClosePosition | TransactionType::PerpetualModifyPosition => GemTransactionFilter::Perpetuals,
+        TransactionType::PerpetualOpenPosition | TransactionType::PerpetualClosePosition | TransactionType::PerpetualModifyPosition => GemTransactionFilter::Others,
         TransactionType::AssetActivation => GemTransactionFilter::Others,
     }
 }
@@ -206,7 +206,7 @@ pub fn detail_rows(extended: &TransactionExtended, wallet_type: WalletType, part
         resource: resource(transaction),
         rate: swap_rate(extended),
         pnl: details.pnl.map(GemFormattedNumber::signed_usd),
-        price: details.price.map(|price| perpetual_rules::display_price(&extended.asset, price)),
+        price: details.price.map(|price| perpetual_trade_price(&extended.asset, price)),
         fee_row: fee_row(&fee, currency),
         fee,
         explorer,
@@ -381,7 +381,7 @@ fn row_subtitle(item: &TransactionListItem) -> GemTransactionRowSubtitle {
         GemTransactionSubtitle::ToResource { resource } => GemTransactionRowSubtitle::ToResource { resource },
         GemTransactionSubtitle::FromResource { resource } => GemTransactionRowSubtitle::FromResource { resource },
         GemTransactionSubtitle::Price { value } => GemTransactionRowSubtitle::Price {
-            price: perpetual_rules::display_price(&item.asset, value),
+            price: perpetual_trade_price(&item.asset, value),
         },
     }
 }
@@ -432,9 +432,9 @@ fn row_value(item: &TransactionListItem, value: GemTransactionValue) -> GemTrans
         GemTransactionValue::Amount { sign } => amount_value(sign, &transaction.value, &item.asset),
         GemTransactionValue::SwapReceived => swap_value(SwapLeg::To, GemAmountSign::Incoming),
         GemTransactionValue::SwapSpent => swap_value(SwapLeg::From, GemAmountSign::Outgoing),
-        GemTransactionValue::PerpetualNotional => perpetual_collateral_asset()
-            .map(|asset| BigNumberFormatter::f64_value(&transaction.value, asset.decimals))
-            .map_or(GemTransactionRowValue::None, |value| GemTransactionRowValue::Number { number: GemFormattedNumber::usd(value) }),
+        GemTransactionValue::PerpetualNotional => GemTransactionRowValue::Number {
+            number: GemFormattedNumber::usd(BigNumberFormatter::f64_value(&transaction.value, HYPERCORE_PERPETUAL_USDC.decimals)),
+        },
         GemTransactionValue::PerpetualPnl { value } => GemTransactionRowValue::Number {
             number: GemFormattedNumber::signed_usd(value),
         },
@@ -490,7 +490,7 @@ fn header_action(transaction: &Transaction) -> Option<GemTransactionHeaderAction
             from_asset_id: metadata.from_asset,
             to_asset_id: metadata.to_asset,
         }),
-        TransactionType::PerpetualOpenPosition | TransactionType::PerpetualClosePosition | TransactionType::PerpetualModifyPosition => Some(GemTransactionHeaderAction::Perpetual { asset_id: transaction.asset_id.clone() }),
+        TransactionType::PerpetualOpenPosition | TransactionType::PerpetualClosePosition | TransactionType::PerpetualModifyPosition => None,
         TransactionType::SmartContractCall | TransactionType::AssetActivation | TransactionType::EarnDeposit | TransactionType::EarnWithdraw => None,
     }
 }
@@ -553,8 +553,13 @@ fn address_name(from_address: &Option<AddressName>, to_address: &Option<AddressN
     [from_address.as_ref(), to_address.as_ref()].into_iter().flatten().find(|name| name.address == address).cloned()
 }
 
-fn perpetual_collateral_asset() -> Option<Asset> {
-    wallet_default_assets(Chain::HyperCore).into_iter().find(|asset| asset.asset_type == AssetType::PERPETUAL)
+fn perpetual_trade_price(asset: &Asset, price: f64) -> GemFormattedNumber {
+    match asset.chain().perpetual_provider() {
+        Some(provider) => match provider {
+            PerpetualProvider::Hypercore => GemFormattedNumber::usd(price).with_places(PerpetualFormatter::price_decimals(price, asset.decimals)),
+        },
+        None => GemFormattedNumber::usd(price),
+    }
 }
 
 fn nft_metadata(transaction: &Transaction) -> Option<TransactionNFTTransferMetadata> {
@@ -785,7 +790,6 @@ pub const TRANSACTION_FILTERS: &[GemTransactionFilter] = &[
     GemTransactionFilter::Swaps,
     GemTransactionFilter::Stake,
     GemTransactionFilter::SmartContract,
-    GemTransactionFilter::Perpetuals,
     GemTransactionFilter::Others,
 ];
 
@@ -880,7 +884,7 @@ mod tests {
     #[test]
     fn test_every_transaction_type_belongs_to_exactly_one_filter_in_list_order() {
         let filters = TRANSACTION_FILTERS;
-        assert_eq!(filters.len(), 6);
+        assert_eq!(filters.len(), 5);
         let grouped: Vec<TransactionType> = filters.iter().flat_map(|filter| filter_transaction_types(*filter)).collect();
         assert_eq!(grouped.len(), TransactionType::all().len());
         for transaction_type in TransactionType::all() {
@@ -889,11 +893,9 @@ mod tests {
         assert_eq!(transaction_filter(&TransactionType::TokenApproval), GemTransactionFilter::Swaps);
         assert_eq!(transaction_filter(&TransactionType::EarnWithdraw), GemTransactionFilter::Stake);
         assert_eq!(transaction_filter(&TransactionType::AssetActivation), GemTransactionFilter::Others);
-        assert_eq!(
-            filter_transaction_types(GemTransactionFilter::Perpetuals),
-            crate::constants::PERPETUAL_ACTIVITY_TYPES,
-            "the perpetual screen reads this list for its activity"
-        );
+        for transaction_type in [TransactionType::PerpetualOpenPosition, TransactionType::PerpetualClosePosition, TransactionType::PerpetualModifyPosition] {
+            assert_eq!(transaction_filter(&transaction_type), GemTransactionFilter::Others);
+        }
     }
 
     use super::super::model::GemSwapProgressMarker;

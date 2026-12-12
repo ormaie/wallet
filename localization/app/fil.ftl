@@ -203,10 +203,6 @@ settings_price_alerts_title = Mga Alerto sa Presyo
 settings_hide_balance = Itago ang Balanse
 settings_disable_value = Huwag paganahin ang %@
 settings_preferences_title = Mga Kagustuhan
-settings_preferences_perpetual_default_leverage = Default na Leverage
-settings_preferences_perpetual_default_margin = Default na Margin
-settings_preferences_perpetual_default_take_profit = Default na Take Profit
-settings_preferences_perpetual_default_stop_loss = Default na Stop Loss
 settings_appearance_title = Anyo
 settings_appearance_system = Sistema
 settings_appearance_light = Maliwanag
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = Ang koneksyon na ito ay nagmula sa isang h
 errors_no_data_available = Walang available na data
 errors_dust_threshold_short = Itinuturing ng network ang halagang ito bilang alikabok (dust) - ang bayad ay mas mataas kaysa sa halaga mismo.
 errors_swap_minimum_amount = Ang minimum na halaga ng kalakalan ay %@. Mangyaring maglagay ng mas mataas na halaga.
-errors_perpetual_trigger_price_lower = Dapat mas mababa sa presyo sa merkado ang trigger price
-errors_perpetual_trigger_price_higher = Dapat mas mataas sa presyo sa merkado ang trigger price
 errors_network_error = Error sa network: %@
 errors_network_offline = Mukhang offline ang koneksyon sa internet.
 errors_no_internet_connection = Walang koneksyon sa internet
@@ -526,8 +520,6 @@ banner_asset_status_title = Kahina-hinalang Asset
 banner_asset_status_description = Maaaring hindi ligtas o mapanlinlang ang token. Magpatuloy lamang kung lubos mong pinagkakatiwalaan ito.
 banner_onboarding_title = Handa na ang iyong wallet
 banner_onboarding_description = Bumili o Tumanggap ng crypto para makapagsimula
-banner_perpetuals_title = Trade Perpetuals sa Hyperliquid
-banner_perpetuals_description = Magdeposito, mag-trade, at kumita gamit ang Hyperliquid perpetuals
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = Nangangailangan ang transaks
 info_insufficient_balance_title = Hindi Sapat na Balanse
 info_balance_required_description = Nangangailangan ang transaksyong ito ng %@, ngunit %@ lang ang available. Kailangan mo pa ng %@ para magpatuloy.
 info_account_minimum_balance_title = Minimum na balanse
-info_perpetual_funding_payments_title = Mga Pagbabayad sa Pagpopondo
-info_perpetual_funding_payments_description = Ang mga pagbabayad sa pagpopondo ay mga pana-panahong pagbabayad sa pagitan ng mga mangangalakal upang panatilihing malapit ang panghabang-buhay na presyo ng kontrata sa presyo ng pinagbabatayan ng asset. Ang ibig sabihin ng positibong pagpopondo ay ang mga mahabang posisyon ay nagbabayad ng mga maikling posisyon, habang ang negatibong pagpopondo ay nangangahulugan na ang mga maikling posisyon ay nagbabayad ng mga mahabang posisyon.
-info_perpetual_liquidation_price_title = Presyo ng Liquidation
-info_perpetual_liquidation_price_description = Ang presyo ng pagpuksa ay ang antas ng presyo kung saan awtomatikong isasara ang iyong posisyon upang maiwasan ang karagdagang pagkalugi. Kapag ang presyo sa merkado ay umabot sa antas na ito, ililikida ang iyong posisyon at mawawala ang iyong margin.
-info_perpetual_open_interest_title = Bukas na Interes
-info_perpetual_open_interest_description = Ang bukas na interes ay kumakatawan sa kabuuang halaga ng lahat ng hindi pa nababayarang panghabang-buhay na mga kontrata na hindi pa nababayaran. Nagbibigay ito ng pananaw sa aktibidad ng merkado at pagkatubig.
 info_no_quote_description = Hindi maibalik ang isang quote para sa napiling pares ng token, posibleng dahil sa mababang halaga, kakulangan ng pagkatubig, o mga teknikal na limitasyon.
 info_stake_reserved_title = Nakalaan para sa Bayad ng Network
 info_stake_reserved_description = May maliit na halaga ang nananatili sa iyong wallet para mabayaran ang mga bayarin para sa mga operasyon tulad ng pag-unstaking o pag-claim ng mga reward.
 info_stake_apr_description = Ang Annual Percentage Rate (APR) ay ang taunang reward rate para sa staking ng iyong cryptocurrency.
 info_stake_frozen_required_title = I-freeze ang TRX para mag-stake
 info_stake_frozen_required_description = May dalawang hakbang ang staking sa TRON. Una, i-freeze ang TRX, pagkatapos ay i-stake ito para kumita ng rewards.
-info_perpetual_auto_close_description = Awtomatikong isara ang iyong posisyon sa nakatakdang antas ng presyo. Pinapanatili ng Take Profit ang mga kita, nililimitahan ng Stop Loss ang mga pagkalugi.
 info_fully_diluted_valuation_title = Buong Diluted na Halaga (FDV)
 info_fully_diluted_valuation_description = Ang teoretikal na halaga sa pamilihan kung lahat ng barya ay nasa sirkulasyon. Kinakalkula bilang presyo na pinarami sa pinakamataas na suplay.
 info_circulating_supply_description = Ang bilang ng mga barya na kasalukuyang magagamit at ipinagbibili sa merkado.
 info_total_supply_description = Ang kabuuang bilang ng mga barya na umiiral, kabilang ang mga naka-lock o nakareserbang barya.
 info_max_supply_title = Pinakamataas na Suplay
 info_max_supply_description = Ang pinakamataas na bilang ng mga barya na iiral kailanman.
-info_perpetual_funding_apr_title = Pagpopondo sa APR
-info_perpetual_funding_apr_description = Ang taunang rate kung saan nagbabayad ang longs ng shorts (kung negatibo, ang shorts ay nagbabayad ng longs). Walang mga bayarin na nauugnay sa pagpopondo, na isang peer-to-peer na paglipat sa pagitan ng mga user upang itulak ang mga presyo patungo sa presyo ng lugar.
 info_minimum_amount_title = Pinakamababang Halaga
 info_minimum_amount_description = Sa %@ network, ang minimum na halaga para sa transaksyong ito ay %@.
 info_swap_minimum_amount_description = Nangangailangan ang %@ ng hindi bababa sa %@, ngunit ang halaga ay %@. Dagdagan ito ng %@ para magpatuloy.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = Sumang-ayon at Magpatuloy
 # Perpetual
 
 perpetual_positions = Mga posisyon
-perpetual_size = Sukat
-perpetual_margin = Margin
 perpetual_position = Posisyon
 perpetual_close_position = Isara ang posisyon
 perpetual_pnl = PnL
 perpetual_long = Long
 perpetual_short = Short
-perpetual_entry_price = Entry Price
 perpetual_modify = Baguhin
-perpetual_reduce_position = Bawasan ang Posisyon
-perpetual_increase_position = Taasan ang Posisyon
 perpetual_open_direction = Buksan ang %@
 perpetual_close_direction = Isara ang %@
-perpetual_leverage = Leverage
-perpetual_auto_close = Auto Close
-perpetual_auto_close_take_profit = Take Profit
-perpetual_market_price = Presyo sa Pamilihan
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = Dagdagan %@
 perpetual_reduce_direction = Bawasan ang %@
-perpetual_auto_close_expected_profit = Inaasahang tubo
-perpetual_auto_close_expected_loss = Inaasahang pagkawala
 perpetual_modify_position = Baguhin ang Posisyon
-perpetual_auto_close_stop_loss = Itigil ang pagkawala
 perpetual_value = Halaga
-perpetual_unrealized_pnl = Hindi Natanto na PnL
 perpetual_volume = Dami
-perpetual_all_time_pnl = All Time PnL
-perpetual_margin_usage = Paggamit ng Margin
-perpetual_account_leverage = Leverage ng Account
-perpetual_margin_cross = Cross
-perpetual_margin_isolated = Nakahiwalay
-
-# Perpetuals
-
-perpetuals_title = Perpetuals
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = Mag-trade ng Perpetuals
-perpetuals_markets = Mga pamilihan
-perpetuals_empty_state_no_markets_found = Walang nakitang mga merkado
 
 # Rewards
 

@@ -203,10 +203,6 @@ settings_price_alerts_title = Prijswaarschuwingen
 settings_hide_balance = Saldo verbergen
 settings_disable_value = %@ uitschakelen
 settings_preferences_title = Voorkeuren
-settings_preferences_perpetual_default_leverage = Standaard hefboomwerking
-settings_preferences_perpetual_default_margin = Standaardmarge
-settings_preferences_perpetual_default_take_profit = Standaard take profit
-settings_preferences_perpetual_default_stop_loss = Standaard stop loss
 settings_appearance_title = Weergave
 settings_appearance_system = Systeem
 settings_appearance_light = Licht
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = Deze verbinding komt van een onbetrouwbare
 errors_no_data_available = Geen gegevens beschikbaar
 errors_dust_threshold_short = Het netwerk beschouwt deze hoeveelheid als stof; de vergoeding is hoger dan de hoeveelheid zelf.
 errors_swap_minimum_amount = Het minimale handelsbedrag is %@. Voer een hoger bedrag in.
-errors_perpetual_trigger_price_lower = De triggerprijs moet lager zijn dan de marktprijs
-errors_perpetual_trigger_price_higher = De triggerprijs moet hoger zijn dan de marktprijs
 errors_network_error = Netwerkfout: %@
 errors_network_offline = De internetverbinding lijkt offline te zijn.
 errors_no_internet_connection = Geen internetverbinding
@@ -526,8 +520,6 @@ banner_asset_status_title = Verdachte activa
 banner_asset_status_description = Token kan onveilig of misleidend zijn. Ga alleen verder als u er volledig op vertrouwt.
 banner_onboarding_title = Je portemonnee is klaar
 banner_onboarding_description = Koop of ontvang crypto om te beginnen
-banner_perpetuals_title = Handel perpetuals op Hyperliquid
-banner_perpetuals_description = Stort, handel en verdien met Hyperliquid perpetuals
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = Deze transactie vereist %@ v
 info_insufficient_balance_title = Onvoldoende saldo
 info_balance_required_description = Deze transactie vereist %@, maar er is slechts %@ beschikbaar. Je hebt nog %@ nodig om door te gaan.
 info_account_minimum_balance_title = Minimumsaldo
-info_perpetual_funding_payments_title = Financieringsbetalingen
-info_perpetual_funding_payments_description = Financieringsbetalingen zijn periodieke betalingen tussen handelaren om de eeuwigdurende contractprijs dicht bij de spotprijs van de onderliggende waarde te houden. Positieve financiering betekent dat longposities shortposities betalen, terwijl negatieve financiering betekent dat shortposities longposities betalen.
-info_perpetual_liquidation_price_title = Liquidatieprijs
-info_perpetual_liquidation_price_description = De liquidatieprijs is het prijsniveau waarbij uw positie automatisch wordt gesloten om verdere verliezen te voorkomen. Wanneer de marktprijs dit niveau bereikt, wordt uw positie geliquideerd en verliest u uw marge.
-info_perpetual_open_interest_title = Open Interest
-info_perpetual_open_interest_description = Open interest vertegenwoordigt de totale waarde van alle uitstaande eeuwigdurende contracten die nog niet zijn afgewikkeld. Het geeft inzicht in de marktactiviteit en liquiditeit.
 info_no_quote_description = Er kan geen offerte worden geretourneerd voor het geselecteerde tokenpaar, mogelijk vanwege een te laag bedrag, gebrek aan liquiditeit of technische beperkingen.
 info_stake_reserved_title = Gereserveerd voor netwerkkosten
 info_stake_reserved_description = Een klein bedrag blijft in uw portemonnee staan om de kosten voor handelingen zoals unstaking of het claimen van beloningen te dekken.
 info_stake_apr_description = Jaarlijks percentage (APR) is het jaarlijkse beloningspercentage voor het staken van uw cryptocurrency.
 info_stake_frozen_required_title = Bevries TRX om te staken
 info_stake_frozen_required_description = Staken op TRON gaat in twee stappen. Bevries eerst TRX en stake het daarna om beloningen te verdienen.
-info_perpetual_auto_close_description = Sluit uw positie automatisch op ingestelde prijsniveaus. Take Profit vergrendelt winsten, Stop Loss beperkt verliezen.
 info_fully_diluted_valuation_title = Volledig verwaterde waardering
 info_fully_diluted_valuation_description = De theoretische marktwaarde als alle munten in omloop zouden zijn. Berekend als de prijs vermenigvuldigd met het maximale aanbod.
 info_circulating_supply_description = Het aantal munten dat momenteel beschikbaar is en verhandeld wordt op de markt.
 info_total_supply_description = Het totale aantal munten dat bestaat, inclusief vergrendelde of gereserveerde munten.
 info_max_supply_title = Maximaal aanbod
 info_max_supply_description = Het maximale aantal munten dat ooit zal bestaan.
-info_perpetual_funding_apr_title = Funding APR
-info_perpetual_funding_apr_description = Het op jaarbasis berekende percentage waarmee longs shorts betalen (indien negatief, shorts betalen longs). Er zijn geen kosten verbonden aan financiering, wat een peer-to-peer overdracht tussen gebruikers is om de prijzen richting de spotprijs te duwen.
 info_minimum_amount_title = Minimumbedrag
 info_minimum_amount_description = Op het %@-netwerk is het minimumbedrag voor deze transactie %@.
 info_swap_minimum_amount_description = %@ vereist minimaal %@, maar het bedrag is %@. Verhoog het met %@ om door te gaan.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = Akkoord en doorgaan
 # Perpetual
 
 perpetual_positions = Posities
-perpetual_size = Omvang
-perpetual_margin = Marge
 perpetual_position = Positie
 perpetual_close_position = Sluit positie
 perpetual_pnl = PnL
 perpetual_long = Long
 perpetual_short = Short
-perpetual_entry_price = Instapprijs
 perpetual_modify = Bewerken
-perpetual_reduce_position = Positie verkleinen
-perpetual_increase_position = Positie verhogen
 perpetual_open_direction = Open %@
 perpetual_close_direction = Sluiten %@
-perpetual_leverage = Hefboom
-perpetual_auto_close = Automatisch sluiten
-perpetual_auto_close_take_profit = Winst nemen
-perpetual_market_price = Marktprijs
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = Verhogen %@
 perpetual_reduce_direction = Verminder %@
-perpetual_auto_close_expected_profit = Verwachte winst
-perpetual_auto_close_expected_loss = Verwacht verlies
 perpetual_modify_position = Positie wijzigen
-perpetual_auto_close_stop_loss = Stop-loss
 perpetual_value = Waarde
-perpetual_unrealized_pnl = Niet-gerealiseerde winst/verlies
 perpetual_volume = Volume
-perpetual_all_time_pnl = Winst en verlies over de gehele periode
-perpetual_margin_usage = Margegebruik
-perpetual_account_leverage = Accounthefboomwerking
-perpetual_margin_cross = Kruis
-perpetual_margin_isolated = Geïsoleerd
-
-# Perpetuals
-
-perpetuals_title = Perpetuals
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = Perpetuals verhandelen
-perpetuals_markets = Markten
-perpetuals_empty_state_no_markets_found = Geen markten gevonden
 
 # Rewards
 

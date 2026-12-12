@@ -10,7 +10,6 @@ use crate::services::transfer::rules as transfer_rules;
 use number_formatter::ValueStyle;
 
 const ACCOUNT_ACTIVATION_CHAINS: [Chain; 3] = [Chain::Xrp, Chain::Stellar, Chain::Algorand];
-const TRADE_PERPETUALS_CHAINS: [Chain; 2] = [Chain::HyperCore, Chain::Hyperliquid];
 
 fn is_visible(state: BannerState) -> bool {
     match state {
@@ -36,8 +35,7 @@ fn asset_key(chain: Chain, event: BannerEvent) -> GemBannerKey {
 
 pub fn setup_keys() -> Vec<GemBannerKey> {
     let stake = Chain::all().into_iter().filter(Chain::is_stake_supported).map(|chain| asset_key(chain, BannerEvent::Stake));
-    let trade_perpetuals = TRADE_PERPETUALS_CHAINS.into_iter().map(|chain| asset_key(chain, BannerEvent::TradePerpetuals));
-    stake.chain(trade_perpetuals).collect()
+    stake.collect()
 }
 
 pub fn wallet_setup_keys(wallet: &Wallet) -> Vec<GemBannerKey> {
@@ -60,7 +58,7 @@ fn is_visible_event(event: BannerEvent, context: &GemBannerContext) -> bool {
         BannerEvent::Stake => can_sign && has_asset && !context.has_stake_balance,
         BannerEvent::ActivateAsset => can_sign && has_asset && !context.is_asset_activated,
         BannerEvent::SuspiciousAsset => has_asset && is_suspicious(context),
-        BannerEvent::TradePerpetuals => has_asset && context.wallet.as_ref().is_some_and(|wallet| crate::services::perpetual::rules::supports_perpetuals(wallet.wallet_type, &wallet.chains())),
+        BannerEvent::TradePerpetuals => false,
         BannerEvent::Onboarding => !has_asset && context.is_wallet_empty,
     }
 }
@@ -93,7 +91,7 @@ pub fn asset_destination(event: BannerEvent, asset: Option<&Asset>, platform: Pl
         BannerEvent::ActivateAsset => Some(GemAssetBannerDestination::ActivateAsset {
             transfer: transfer_rules::activate_asset_transfer_data(asset?.clone()),
         }),
-        BannerEvent::TradePerpetuals => Some(GemAssetBannerDestination::Perpetuals),
+        BannerEvent::TradePerpetuals => None,
         BannerEvent::AccountActivation | BannerEvent::AccountBlockedMultiSignature | BannerEvent::SuspiciousAsset | BannerEvent::Onboarding => banner_url(event, asset, platform).map(|url| GemAssetBannerDestination::Url { url }),
     }
 }
@@ -114,7 +112,7 @@ fn banner_icon(event: BannerEvent, chain: Option<Chain>) -> Option<GemBannerIcon
         BannerEvent::AccountBlockedMultiSignature => Some(GemBannerIcon::Warning),
         BannerEvent::SuspiciousAsset => Some(GemBannerIcon::Suspicious),
         BannerEvent::Onboarding => Some(GemBannerIcon::Bitcoin),
-        BannerEvent::TradePerpetuals => Some(GemBannerIcon::Perpetuals),
+        BannerEvent::TradePerpetuals => None,
     }
 }
 
@@ -126,7 +124,7 @@ fn banner_title(event: BannerEvent, asset: Option<&Asset>) -> Option<GemBannerTi
         BannerEvent::ActivateAsset => Some(GemBannerTitle::ActivateAsset),
         BannerEvent::SuspiciousAsset => Some(GemBannerTitle::SuspiciousAsset),
         BannerEvent::Onboarding => Some(GemBannerTitle::Onboarding),
-        BannerEvent::TradePerpetuals => Some(GemBannerTitle::TradePerpetuals),
+        BannerEvent::TradePerpetuals => None,
     }
 }
 
@@ -150,7 +148,7 @@ fn banner_description(event: BannerEvent, asset: Option<&Asset>) -> Option<GemBa
         }
         BannerEvent::SuspiciousAsset => Some(GemBannerDescription::SuspiciousAsset),
         BannerEvent::Onboarding => Some(GemBannerDescription::Onboarding),
-        BannerEvent::TradePerpetuals => Some(GemBannerDescription::TradePerpetuals),
+        BannerEvent::TradePerpetuals => None,
     }
 }
 
@@ -246,7 +244,7 @@ mod tests {
         assert!(keys.iter().all(|key| key.wallet_id.is_none()));
         assert!(keys.iter().any(|key| key.event == BannerEvent::Stake && key.asset_id == Some(AssetId::from_chain(Chain::Cosmos))));
         assert!(!keys.iter().any(|key| key.event == BannerEvent::Stake && key.asset_id == Some(AssetId::from_chain(Chain::Bitcoin))));
-        assert_eq!(keys.iter().filter(|key| key.event == BannerEvent::TradePerpetuals).count(), 2);
+        assert!(!keys.iter().any(|key| key.event == BannerEvent::TradePerpetuals));
     }
 
     #[test]
@@ -295,7 +293,7 @@ mod tests {
         assert!(visible_banners(vec![], &funded).is_empty());
 
         let perpetuals = vec![Banner::mock(BannerEvent::TradePerpetuals, BannerState::Active)];
-        assert_eq!(events(&visible_banners(perpetuals.clone(), &GemBannerContext::mock())), vec![BannerEvent::TradePerpetuals]);
+        assert!(visible_banners(perpetuals.clone(), &GemBannerContext::mock()).is_empty());
         let unsupported = GemBannerContext {
             wallet: Some(Wallet::mock_with_chains(&[Chain::Ethereum])),
             ..GemBannerContext::mock()
@@ -582,7 +580,6 @@ mod tests {
             None => "none",
             Some(GemAssetBannerDestination::Stake) => "stake",
             Some(GemAssetBannerDestination::ActivateAsset { .. }) => "activate asset",
-            Some(GemAssetBannerDestination::Perpetuals) => "perpetuals",
             Some(GemAssetBannerDestination::Url { .. }) => "url",
         }
     }
@@ -597,7 +594,7 @@ mod tests {
     fn asset_link(event: BannerEvent, asset: &Asset) -> Option<String> {
         match asset_destination(event, Some(asset), Platform::IOS)? {
             GemAssetBannerDestination::Url { url } => Some(url),
-            GemAssetBannerDestination::Stake | GemAssetBannerDestination::ActivateAsset { .. } | GemAssetBannerDestination::Perpetuals => None,
+            GemAssetBannerDestination::Stake | GemAssetBannerDestination::ActivateAsset { .. } => None,
         }
     }
 
@@ -610,7 +607,7 @@ mod tests {
 
         assert_eq!(asset_kind(BannerEvent::Stake, &usdc), "stake");
         assert_eq!(asset_kind(BannerEvent::ActivateAsset, &usdc), "activate asset");
-        assert_eq!(asset_kind(BannerEvent::TradePerpetuals, &usdc), "perpetuals");
+        assert_eq!(asset_kind(BannerEvent::TradePerpetuals, &usdc), "none");
         assert_eq!(asset_kind(BannerEvent::AccountBlockedMultiSignature, &usdc), "url");
         assert_eq!(asset_kind(BannerEvent::SuspiciousAsset, &usdc), "url");
         assert_eq!(asset_kind(BannerEvent::AccountActivation, &xrp), "url");
@@ -654,7 +651,7 @@ mod tests {
         assert_eq!(icon(BannerEvent::AccountBlockedMultiSignature), Some(GemBannerIcon::Warning));
         assert_eq!(icon(BannerEvent::SuspiciousAsset), Some(GemBannerIcon::Suspicious));
         assert_eq!(icon(BannerEvent::Onboarding), Some(GemBannerIcon::Bitcoin));
-        assert_eq!(icon(BannerEvent::TradePerpetuals), Some(GemBannerIcon::Perpetuals));
+        assert_eq!(icon(BannerEvent::TradePerpetuals), None);
         assert_eq!(banner_content(BannerEvent::AccountActivation, None, BannerState::Active).icon, None);
     }
 }

@@ -203,10 +203,6 @@ settings_price_alerts_title = 价格提醒
 settings_hide_balance = 隐藏余额
 settings_disable_value = 禁用%@
 settings_preferences_title = 偏好设置
-settings_preferences_perpetual_default_leverage = 默认杠杆
-settings_preferences_perpetual_default_margin = 默认保证金模式
-settings_preferences_perpetual_default_take_profit = 默认止盈
-settings_preferences_perpetual_default_stop_loss = 默认止损
 settings_appearance_title = 外观
 settings_appearance_system = 跟随系统
 settings_appearance_light = 浅色
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = 此连接来自不可信来源。
 errors_no_data_available = 暂无数据
 errors_dust_threshold_short = 转账金额过小，被网络视为“粉尘”金额，手续费甚至高于金额本身。
 errors_swap_minimum_amount = 最低交易金额为 %@。请输入更高的金额。
-errors_perpetual_trigger_price_lower = 触发价格应低于市场价格
-errors_perpetual_trigger_price_higher = 触发价格应高于市场价格
 errors_network_error = 网络错误：%@
 errors_network_offline = 网络连接似乎已断开。
 errors_no_internet_connection = 无互联网连接
@@ -526,8 +520,6 @@ banner_asset_status_title = 可疑资产
 banner_asset_status_description = 代币可能不安全或具有误导性。请仅在完全信任的情况下继续操作。
 banner_onboarding_title = 钱包已准备就绪
 banner_onboarding_description = 购买或接收加密货币即可开始
-banner_perpetuals_title = 在 Hyperliquid 上交易永续合约
-banner_perpetuals_description = 在 Hyperliquid 上存入资产、交易永续合约并赚取收益
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = 此交易需要 %@ 支付 %@
 info_insufficient_balance_title = 余额不足
 info_balance_required_description = 此交易需要%@，但只有%@可用。还需要%@才能继续。
 info_account_minimum_balance_title = 最低余额
-info_perpetual_funding_payments_title = 资金费用
-info_perpetual_funding_payments_description = 资金费用是交易者之间的定期支付，用于使永续合约价格接近标的资产现货价格。正资金费用表示多头支付空头，负资金费用表示空头支付多头。
-info_perpetual_liquidation_price_title = 强平价格
-info_perpetual_liquidation_price_description = 强平价格是当市场价格达到该水平时，仓位将被自动平仓以防止进一步亏损的价格。当市场价触及此价位，仓位被强制平仓，保证金将被扣除。
-info_perpetual_open_interest_title = 未平仓量
-info_perpetual_open_interest_description = 未平仓量是所有尚未结算的永续合约总价值，可反映市场活跃度和流动性。
 info_no_quote_description = 无法获取所选代币对的报价，可能是由于交易金额过小、流动性不足或技术限制。
 info_stake_reserved_title = 预留网络费
 info_stake_reserved_description = 钱包中会留有少量资金，用于支付取消质押或领取奖励等操作的费用。
 info_stake_apr_description = 年利率（APR）是质押加密货币的年度回报率。
 info_stake_frozen_required_title = 冻结 TRX 以质押
 info_stake_frozen_required_description = 在 TRON 上质押分两步。先冻结 TRX，然后质押以赚取奖励。
-info_perpetual_auto_close_description = 以设定的价格自动平仓。止盈锁定收益，止损限制损失。
 info_fully_diluted_valuation_title = 完全稀释估值
 info_fully_diluted_valuation_description = 完全稀释估值是所有代币均进入流通时的理论市值，计算方式为当前价格乘以最大供应量。
 info_circulating_supply_description = 目前在市场上流通、可供交易的代币数量。
 info_total_supply_description = 代币总供应量，包括已锁定或预留的部分。
 info_max_supply_title = 最大供应量
 info_max_supply_description = 该代币可能存在的最大数量。
-info_perpetual_funding_apr_title = 年化资金费率
-info_perpetual_funding_apr_description = 多头向空头支付的年化资金费率（为负时由空头向多头支付）。资金费是用户之间的点对点支付，不另收手续费，用于使永续合约价格接近现货价格。
 info_minimum_amount_title = 最低金额
 info_minimum_amount_description = 在 %@ 网络上，此交易的最低金额为 %@。
 info_swap_minimum_amount_description = %@ 最低需要%@，但金额为%@。请增加%@以继续。
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = 同意并继续
 # Perpetual
 
 perpetual_positions = 仓位
-perpetual_size = 持仓量
-perpetual_margin = 保证金
 perpetual_position = 仓位
 perpetual_close_position = 平仓
 perpetual_pnl = 盈亏
 perpetual_long = 做多
 perpetual_short = 做空
-perpetual_entry_price = 入场价格
 perpetual_modify = 调整
-perpetual_reduce_position = 减仓
-perpetual_increase_position = 加仓
 perpetual_open_direction = 开仓 %@
 perpetual_close_direction = 平仓 %@
-perpetual_leverage = 杠杆
-perpetual_auto_close = 自动平仓
-perpetual_auto_close_take_profit = 止盈
-perpetual_market_price = 市价
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = %@ 加仓
 perpetual_reduce_direction = %@ 减仓
-perpetual_auto_close_expected_profit = 预期利润
-perpetual_auto_close_expected_loss = 预期损失
 perpetual_modify_position = 修改仓位
-perpetual_auto_close_stop_loss = 止损
 perpetual_value = 价值
-perpetual_unrealized_pnl = 未实现盈亏
 perpetual_volume = 交易量
-perpetual_all_time_pnl = 累计盈亏
-perpetual_margin_usage = 保证金使用率
-perpetual_account_leverage = 账户杠杆
-perpetual_margin_cross = 全仓
-perpetual_margin_isolated = 逐仓
-
-# Perpetuals
-
-perpetuals_title = 永续合约
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = 交易永续合约
-perpetuals_markets = 市场
-perpetuals_empty_state_no_markets_found = 未找到任何市场
 
 # Rewards
 

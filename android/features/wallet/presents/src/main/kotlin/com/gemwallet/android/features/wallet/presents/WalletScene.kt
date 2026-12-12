@@ -37,7 +37,6 @@ import com.gemwallet.android.domains.asset.aggregates.AssetInfoDataAggregate
 import com.gemwallet.android.features.assets.presents.banner.Banner
 import com.gemwallet.android.features.nft.presents.CollectionsPreviewAction
 import com.gemwallet.android.features.nft.presents.CollectionsPreviewSection
-import com.gemwallet.android.features.perpetuals.presents.PerpetualsPreviewSection
 import com.gemwallet.android.features.wallet.presents.components.AssetsListFooter
 import com.gemwallet.android.features.wallet.presents.components.WalletHeader
 import com.gemwallet.android.features.wallet.presents.components.assets
@@ -61,7 +60,6 @@ private const val InAppUpdateBannerItemKey = "in_app_update_banner"
 private const val BannersItemKey = "banners"
 private const val ImportingItemKey = "importing"
 private const val FooterItemKey = "footer"
-private const val PerpetualsSectionItemKey = "perpetuals_section"
 private const val CollectionsSectionItemKey = "collections_section"
 private const val AssetsListTag = "assets_list"
 
@@ -169,14 +167,6 @@ internal fun WalletScene(
                                 ),
                             )
                         }
-                    }
-                }
-                if (homeState?.showsPerpetuals == true) {
-                    item(key = PerpetualsSectionItemKey, contentType = PerpetualsSectionItemKey) {
-                        PerpetualsPreviewSection(
-                            onOpenPerpetuals = { onAction(WalletAction.Perpetuals) },
-                            onOpenPerpetual = { onAction(WalletAction.OpenPerpetual(it)) },
-                        )
                     }
                 }
                 assets(

@@ -5,18 +5,15 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.gemwallet.android.ext.toPrimitives
 import com.gemwallet.android.features.assets.presents.select.RecentsScreen
 import com.gemwallet.android.features.assets.presents.select.SelectAssetAction
 import com.gemwallet.android.features.assets.presents.select.SelectAssetScene
 import com.gemwallet.android.features.assets.viewmodels.select.RecentsViewModel
-import com.gemwallet.android.features.perpetuals.presents.components.PerpetualListItem
 import com.gemwallet.android.features.wallet.viewmodels.WalletSearchViewModel
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.SearchBar
@@ -35,7 +32,6 @@ import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.models.NftItemTarget
 import com.gemwallet.android.ui.models.target
 import com.gemwallet.android.ui.theme.space0
-import com.wallet.core.primitives.PerpetualId
 import uniffi.gemstone.GemSearchListRow
 
 @Composable
@@ -48,14 +44,10 @@ fun WalletSearchScreen(onAction: (WalletSearchAction) -> Unit, viewModel: Wallet
     val pinned = uiState.pinnedAssets
     val previewAssets = uiState.previewAssets
     val hasMoreAssets = uiState.hasMoreAssets
-    val previewPerpetuals = uiState.previewPerpetuals
-    val hasMorePerpetuals = uiState.hasMorePerpetuals
-    val pinnedPerpetuals = uiState.pinnedPerpetuals
     val previewNfts = uiState.previewNfts
     val hasMoreNfts = uiState.hasMoreNfts
     val lists = uiState.lists
 
-    val longPressedPerpetual = remember { mutableStateOf<PerpetualId?>(null) }
     val snackbar = remember { SnackbarHostState() }
     ToastEffect(viewModel.toastEvents, snackbar)
 
@@ -66,8 +58,6 @@ fun WalletSearchScreen(onAction: (WalletSearchAction) -> Unit, viewModel: Wallet
 
                 is WalletSearchAction.AddToWallet -> viewModel.onAddToWallet(action.assetId)
 
-                is WalletSearchAction.TogglePerpetualPin -> viewModel.onTogglePerpetualPin(action.item)
-
                 WalletSearchAction.OpenRecentsSheet -> recentsViewModel.show(filters = viewModel.assetFilters(), types = viewModel.recentTypes)
 
                 is WalletSearchAction.OpenAsset -> {
@@ -75,14 +65,8 @@ fun WalletSearchScreen(onAction: (WalletSearchAction) -> Unit, viewModel: Wallet
                     onAction(action)
                 }
 
-                is WalletSearchAction.OpenPerpetual -> {
-                    viewModel.openRecent(action.asset)
-                    onAction(action)
-                }
-
                 WalletSearchAction.AddAsset,
                 WalletSearchAction.Cancel,
-                WalletSearchAction.OpenPerpetuals,
                 WalletSearchAction.OpenCollections,
                 is WalletSearchAction.OpenNftCollection,
                 is WalletSearchAction.OpenNftAsset,
@@ -99,51 +83,6 @@ fun WalletSearchScreen(onAction: (WalletSearchAction) -> Unit, viewModel: Wallet
             onTogglePin = { handleAction(WalletSearchAction.PinAsset(it)) },
             onAddToWallet = { handleAction(WalletSearchAction.AddToWallet(it)) },
         )
-    }
-
-    val visiblePinnedPerpetuals = if (state.showsPinned) pinnedPerpetuals else emptyList()
-    val pinnedPerpetualContent: (LazyListScope.(Int) -> Unit)? = if (visiblePinnedPerpetuals.isNotEmpty()) {
-        { totalCount ->
-            itemsPositioned(
-                items = visiblePinnedPerpetuals,
-                totalCount = totalCount,
-                key = { _, item -> "pinned_perpetual-${item.data.perpetual.id}" },
-                contentType = { _, _ -> "perpetual_row" },
-            ) { position, item ->
-                PerpetualListItem(
-                    item = item,
-                    listPosition = position,
-                    longPressState = longPressedPerpetual,
-                    onTogglePin = { handleAction(WalletSearchAction.TogglePerpetualPin(item)) },
-                    onClick = { handleAction(WalletSearchAction.OpenPerpetual(item.data.asset.toPrimitives())) },
-                )
-            }
-        }
-    } else {
-        null
-    }
-
-    val perpetualsContent: (LazyListScope.() -> Unit)? = if (state.showsPerpetuals) {
-        {
-            item(key = "search_perpetuals_header", contentType = "subheader") {
-                SubheaderItem(R.string.perpetuals_title, if (hasMorePerpetuals) ({ handleAction(WalletSearchAction.OpenPerpetuals) }) else null)
-            }
-            itemsPositioned(
-                items = previewPerpetuals,
-                key = { _, item -> "perpetual-${item.data.perpetual.id}" },
-                contentType = { _, _ -> "perpetual_row" },
-            ) { position, item ->
-                PerpetualListItem(
-                    item = item,
-                    listPosition = position,
-                    longPressState = longPressedPerpetual,
-                    onTogglePin = { handleAction(WalletSearchAction.TogglePerpetualPin(item)) },
-                    onClick = { handleAction(WalletSearchAction.OpenPerpetual(item.data.asset.toPrimitives())) },
-                )
-            }
-        }
-    } else {
-        null
     }
 
     val listsContent: (LazyListScope.() -> Unit)? = if (state.showsLists) {
@@ -239,9 +178,6 @@ fun WalletSearchScreen(onAction: (WalletSearchAction) -> Unit, viewModel: Wallet
         },
         recentsSheetEnabled = true,
         contextActions = contextActions,
-        pinnedPerpetualCount = visiblePinnedPerpetuals.size,
-        pinnedPerpetualContent = pinnedPerpetualContent,
-        perpetualsContent = perpetualsContent,
         listsContent = listsContent,
         nftsContent = nftsContent,
         assetsHeaderRes = R.string.assets_title,

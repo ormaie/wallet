@@ -1,19 +1,15 @@
 package com.gemwallet.android.features.wallet.viewmodels
 
 import androidx.compose.runtime.Immutable
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gemwallet.android.application.IoDispatcher
 import com.gemwallet.android.application.connection.cases.ObserveRefreshInterval
 import com.gemwallet.android.application.session.cases.GetSession
-import com.gemwallet.android.ext.chainIds
 import com.gemwallet.android.ext.toGem
 import com.gemwallet.android.ext.toPrimitives
 import com.gemwallet.android.ui.models.ChartUIState
 import com.wallet.core.primitives.ChartPeriod
-import com.wallet.core.primitives.Currency
-import com.wallet.core.primitives.PortfolioType
 import com.wallet.core.primitives.Wallet
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -22,7 +18,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
@@ -37,98 +32,28 @@ import uniffi.gemstone.GemPortfolioPhase
 import uniffi.gemstone.GemPortfolioServiceInterface
 import uniffi.gemstone.GemPortfolioViewState
 import uniffi.gemstone.GemRefreshKind
-import uniffi.gemstone.PortfolioChartType
 import uniffi.gemstone.portfolioSession
 import javax.inject.Inject
 
 @Immutable
-data class PortfolioUiState(
-    val selectedType: PortfolioType,
-    val selectedChartType: PortfolioChartType,
-    val statistics: List<GemListRow>,
-    val isRefreshing: Boolean,
-    val chartUIState: ChartUIState,
-    val showSegmentedControl: Boolean,
-    val showChartTypePicker: Boolean,
-)
+data class PortfolioUiState(val statistics: List<GemListRow>, val isRefreshing: Boolean, val chartUIState: ChartUIState)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class PortfolioViewModel internal constructor(
+class PortfolioViewModel @Inject internal constructor(
     private val service: GemPortfolioServiceInterface,
     getSession: GetSession,
-    initialType: PortfolioType,
     observeRefreshInterval: ObserveRefreshInterval,
-    private val ioDispatcher: CoroutineDispatcher,
+    @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val wallet = MutableStateFlow<Wallet?>(null)
-    private val session = MutableStateFlow(portfolioSession(initialType.toGem()))
+    private val session = MutableStateFlow(portfolioSession())
 
-    private val viewState: StateFlow<GemPortfolioViewState> = session
-        .map { it.viewState() }
+    val uiState: StateFlow<PortfolioUiState> = session
+        .map { it.viewState().uiState() }
         .flowOn(ioDispatcher)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, session.value.viewState())
-
-    val selectedType: StateFlow<PortfolioType> = viewState
-        .map { it.portfolioType.toPrimitives() }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, initialType)
-
-    val selectedChartType: StateFlow<PortfolioChartType> = viewState
-        .map { it.chartType }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, viewState.value.chartType)
-
-    val statistics: StateFlow<List<GemListRow>> = viewState
-        .map { it.statistics }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
-    val currency: StateFlow<Currency> = viewState
-        .map { it.currency.toPrimitives() }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, Currency.USD)
-
-    val isRefreshing: StateFlow<Boolean> = viewState
-        .map { it.isRefreshing }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
-    val chartUIState: StateFlow<ChartUIState> = viewState
-        .map { it.chartUIState() }
-        .flowOn(ioDispatcher)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, viewState.value.chartUIState())
-
-    val showSegmentedControl: StateFlow<Boolean> = wallet
-        .map { wallet -> wallet?.let { service.showPerpetuals(it.type.toGem(), it.chainIds) } ?: false }
-        .flowOn(ioDispatcher)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
-    val showChartTypePicker: StateFlow<Boolean> = viewState
-        .map { it.showsChartTypePicker }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, viewState.value.showsChartTypePicker)
-
-    val uiState: StateFlow<PortfolioUiState> = combine(viewState, showSegmentedControl) { state, showSegmented ->
-        PortfolioUiState(
-            selectedType = state.portfolioType.toPrimitives(),
-            selectedChartType = state.chartType,
-            statistics = state.statistics,
-            isRefreshing = state.isRefreshing,
-            chartUIState = state.chartUIState(),
-            showSegmentedControl = showSegmented,
-            showChartTypePicker = state.showsChartTypePicker,
-        )
-    }
-        .flowOn(ioDispatcher)
-        .stateIn(
-            viewModelScope,
-            SharingStarted.Eagerly,
-            PortfolioUiState(
-                selectedType = initialType,
-                selectedChartType = viewState.value.chartType,
-                statistics = emptyList(),
-                isRefreshing = false,
-                chartUIState = viewState.value.chartUIState(),
-                showSegmentedControl = false,
-                showChartTypePicker = viewState.value.showsChartTypePicker,
-            ),
-        )
+        .stateIn(viewModelScope, SharingStarted.Eagerly, session.value.viewState().uiState())
 
     val refreshIntervalMillis = observeRefreshInterval.refreshIntervalMillis(GemRefreshKind.CHART)
         .stateIn(viewModelScope, SharingStarted.Eagerly, 0L)
@@ -146,10 +71,6 @@ class PortfolioViewModel internal constructor(
         }
     }
 
-    fun setType(type: PortfolioType) = session.update { it.onSelectType(type.toGem()) }
-
-    fun setChartType(chartType: PortfolioChartType) = session.update { it.onSelectChartType(chartType) }
-
     fun setPeriod(period: ChartPeriod) = session.update { it.onSelectPeriod(period.toGem()) }
 
     fun refresh() {
@@ -166,7 +87,11 @@ class PortfolioViewModel internal constructor(
         session.update { it.onResult(result) }
     }
 
-    private fun GemPortfolioViewState.chartUIState(): ChartUIState = ChartUIState(period = period.toPrimitives(), periods = periods.map { it.toPrimitives() }, phase = phase.chartPhase())
+    private fun GemPortfolioViewState.uiState(): PortfolioUiState = PortfolioUiState(
+        statistics = statistics,
+        isRefreshing = isRefreshing,
+        chartUIState = ChartUIState(period = period.toPrimitives(), periods = periods.map { it.toPrimitives() }, phase = phase.chartPhase()),
+    )
 
     private fun GemPortfolioPhase.chartPhase(): GemChartPhase = when (this) {
         GemPortfolioPhase.Loading -> GemChartPhase.Loading
@@ -174,19 +99,4 @@ class PortfolioViewModel internal constructor(
         GemPortfolioPhase.NoData -> GemChartPhase.NoData
         is GemPortfolioPhase.Failed -> GemChartPhase.Failed(error)
     }
-
-    @Inject
-    constructor(
-        service: GemPortfolioServiceInterface,
-        getSession: GetSession,
-        savedStateHandle: SavedStateHandle,
-        observeRefreshInterval: ObserveRefreshInterval,
-        @IoDispatcher ioDispatcher: CoroutineDispatcher,
-    ) : this(
-        service = service,
-        getSession = getSession,
-        initialType = savedStateHandle.portfolioType(),
-        observeRefreshInterval = observeRefreshInterval,
-        ioDispatcher = ioDispatcher,
-    )
 }

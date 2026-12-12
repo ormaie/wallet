@@ -25,7 +25,7 @@ internal fun WalletHeader(header: GemValueHeader?, isBalanceHidden: Boolean, onS
                     is GemHeaderButtonAction.Receive -> onReceiveClick()
                     is GemHeaderButtonAction.Buy -> onBuyClick()
                     is GemHeaderButtonAction.Swap -> onSwapClick()
-                    is GemHeaderButtonAction.Deposit, is GemHeaderButtonAction.Withdraw, GemHeaderButtonAction.SendCollectible, GemHeaderButtonAction.CollectibleMenu -> Unit
+                    GemHeaderButtonAction.SendCollectible, GemHeaderButtonAction.CollectibleMenu -> Unit
                 }
             }
         },

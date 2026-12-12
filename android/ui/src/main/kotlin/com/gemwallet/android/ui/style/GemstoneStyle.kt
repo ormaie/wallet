@@ -27,7 +27,6 @@ import com.gemwallet.android.ui.theme.Emoji
 import com.gemwallet.android.ui.theme.pendingColor
 import com.wallet.core.primitives.Chain
 import com.wallet.core.primitives.Currency
-import com.wallet.core.primitives.PerpetualDirection
 import uniffi.gemstone.GemAcquireOption
 import uniffi.gemstone.GemAmountField
 import uniffi.gemstone.GemAmountKeyboard
@@ -48,7 +47,6 @@ import uniffi.gemstone.GemListRowIcon
 import uniffi.gemstone.GemNameIndicator
 import uniffi.gemstone.GemNoticeKind
 import uniffi.gemstone.GemNotificationIcon
-import uniffi.gemstone.GemPerpetualChartLineKind
 import uniffi.gemstone.GemPriceAlertToggle
 import uniffi.gemstone.GemRewardsIntroItem
 import uniffi.gemstone.GemSecurityReminderItem
@@ -98,7 +96,6 @@ fun GemToastIcon.iconRes(): Int = when (this) {
 @DrawableRes
 fun GemSubmitMessage.iconRes(): Int = when (this) {
     is GemSubmitMessage.Warning -> R.drawable.ic_error
-    is GemSubmitMessage.Confirmed -> R.drawable.ic_check_circle
 }
 
 @DrawableRes
@@ -116,8 +113,6 @@ fun GemHeaderButtonKind.iconRes(): Int = when (this) {
     GemHeaderButtonKind.RECEIVE -> R.drawable.ic_action_receive
     GemHeaderButtonKind.BUY -> R.drawable.ic_action_buy
     GemHeaderButtonKind.SWAP -> R.drawable.ic_action_swap
-    GemHeaderButtonKind.DEPOSIT -> R.drawable.ic_action_deposit
-    GemHeaderButtonKind.WITHDRAW -> R.drawable.ic_action_withdraw
     GemHeaderButtonKind.MORE -> R.drawable.ic_more_vert
 }
 
@@ -180,7 +175,6 @@ fun GemListRowIcon.image(): ListItemImage? = when (this) {
     GemListRowIcon.APPEARANCE -> ListItemImage.Drawable(R.drawable.settings_appearance)
     GemListRowIcon.NETWORKS -> ListItemImage.Drawable(R.drawable.settings_networks)
     GemListRowIcon.CONTACTS -> ListItemImage.Drawable(R.drawable.settings_contacts)
-    GemListRowIcon.PERPETUALS -> ListItemImage.Drawable(R.drawable.settings_perpetuals)
     GemListRowIcon.PIN -> ListItemImage.Symbol(ListItemSymbol.Pin)
     GemListRowIcon.UNPIN -> ListItemImage.Symbol(ListItemSymbol.Unpin)
     GemListRowIcon.ADD_TO_WALLET -> ListItemImage.Symbol(ListItemSymbol.AddCircle)
@@ -221,11 +215,6 @@ fun GemValueTone.color(): Color = when (this) {
     GemValueTone.POSITIVE -> MaterialTheme.colorScheme.tertiary
     GemValueTone.WARNING -> pendingColor
     GemValueTone.NEGATIVE -> MaterialTheme.colorScheme.error
-}
-
-fun PerpetualDirection.textStyle(): ListItemTextStyle = when (this) {
-    PerpetualDirection.Short -> ListItemTextStyle.Negative
-    PerpetualDirection.Long -> ListItemTextStyle.Positive
 }
 
 fun uniffi.gemstone.VerificationStatus.textStyle(): ListItemTextStyle = when (this) {
@@ -319,7 +308,6 @@ fun GemBannerIcon.image(): ListItemImage = when (this) {
     GemBannerIcon.Warning -> ListItemImage.Symbol(ListItemSymbol.Warning, tint = ListItemTextStyle.Secondary, style = ListItemImageStyle.Banner)
     GemBannerIcon.Suspicious -> ListItemImage.Drawable(R.drawable.suspicious, style = ListItemImageStyle.Banner)
     GemBannerIcon.Bitcoin -> ListItemImage.Symbol(ListItemSymbol.CurrencyBitcoin, tint = ListItemTextStyle.Secondary, style = ListItemImageStyle.Banner)
-    GemBannerIcon.Perpetuals -> ListItemImage.Drawable(R.drawable.ic_perpetuals, style = ListItemImageStyle.Banner)
 }
 
 fun GemInfoImage.listItemImage(): ListItemImage? = when (this) {
@@ -356,14 +344,6 @@ fun GemSecurityReminderItem.accentColor(): Color = when (this) {
     is GemSecurityReminderItem.KeepSafe -> MaterialTheme.colorScheme.primary
     is GemSecurityReminderItem.DoNotShare -> pendingColor
     is GemSecurityReminderItem.NoRecovery -> MaterialTheme.colorScheme.error
-}
-
-@Composable
-fun GemPerpetualChartLineKind.color(): Color = when (this) {
-    GemPerpetualChartLineKind.ENTRY -> MaterialTheme.colorScheme.outline
-    GemPerpetualChartLineKind.LIQUIDATION -> MaterialTheme.colorScheme.error
-    GemPerpetualChartLineKind.STOP_LOSS -> pendingColor
-    GemPerpetualChartLineKind.TAKE_PROFIT -> MaterialTheme.colorScheme.tertiary
 }
 
 @Composable

@@ -36,11 +36,6 @@ pub enum GemInfoTitle {
     StakeActivating,
     StakeFrozenRequired,
     Unstake,
-    FundingApr,
-    FundingPayments,
-    LiquidationPrice,
-    OpenInterest,
-    AutoClose,
     MaliciousTransaction,
     Warning,
     TransferError,
@@ -116,11 +111,6 @@ pub enum GemInfoDescription {
     AvailableIn {
         remaining: Vec<GemDurationPart>,
     },
-    FundingApr,
-    FundingPayments,
-    LiquidationPrice,
-    OpenInterest,
-    AutoClose,
     MaliciousTransaction,
     MemoRequired {
         symbol: String,

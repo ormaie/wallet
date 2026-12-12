@@ -161,7 +161,6 @@ class AssetViewModelTest {
         assetDetailsService = service,
         bannersQuery = bannersQuery,
         priceAlertsQuery = priceAlertsQuery,
-        preferences = mockk(relaxed = true),
         ioDispatcher = ioDispatcher,
         observeRefreshInterval = mockk(relaxed = true),
         context = mockk(relaxed = true),

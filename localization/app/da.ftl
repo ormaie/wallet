@@ -203,10 +203,6 @@ settings_price_alerts_title = Prisadvarsler
 settings_hide_balance = Skjul saldo
 settings_disable_value = Deaktiver %@
 settings_preferences_title = Præferencer
-settings_preferences_perpetual_default_leverage = Standardgearing
-settings_preferences_perpetual_default_margin = Standardmargin
-settings_preferences_perpetual_default_take_profit = Standard Take Profit
-settings_preferences_perpetual_default_stop_loss = Standard Stop Loss
 settings_appearance_title = Udseende
 settings_appearance_system = System
 settings_appearance_light = Lys
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = Denne forbindelse kommer fra en upålideli
 errors_no_data_available = Ingen data tilgængelige
 errors_dust_threshold_short = Netværket anser denne mængde for støv – gebyret er højere end selve mængden.
 errors_swap_minimum_amount = Minimumsbeløbet for handel er %@. Indtast venligst et højere beløb.
-errors_perpetual_trigger_price_lower = Triggerprisen skal være lavere end markedsprisen
-errors_perpetual_trigger_price_higher = Triggerprisen skal være højere end markedsprisen
 errors_network_error = Netværksfejl: %@
 errors_network_offline = Internetforbindelsen ser ud til at være offline.
 errors_no_internet_connection = Ingen internetforbindelse
@@ -526,8 +520,6 @@ banner_asset_status_title = Mistænkeligt aktiv
 banner_asset_status_description = Token kan være usikker eller vildledende. Fortsæt kun, hvis du har fuld tillid til det.
 banner_onboarding_title = Din tegnebog er klar
 banner_onboarding_description = Køb eller modtag krypto for at komme i gang
-banner_perpetuals_title = Handl Perpetuals på Hyperliquid
-banner_perpetuals_description = Indbetal, byd og tjen med Hyperliquid perpetuals
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = Denne transaktion kræver %@
 info_insufficient_balance_title = Utilstrækkelig saldo
 info_balance_required_description = Denne transaktion kræver %@, men kun %@ er tilgængelig. Du mangler %@ for at fortsætte.
 info_account_minimum_balance_title = Minimumsaldo
-info_perpetual_funding_payments_title = Finansieringsbetalinger
-info_perpetual_funding_payments_description = Finansieringsbetalinger er periodiske betalinger mellem handlende for at holde den evige kontraktpris tæt på det underliggende aktivs spotpris. Positiv finansiering betyder, at lange positioner betaler korte positioner, mens negativ funding betyder, at korte positioner betaler lange positioner.
-info_perpetual_liquidation_price_title = Likvidationspris
-info_perpetual_liquidation_price_description = Likvidationsprisen er det prisniveau, hvor din position automatisk lukkes for at forhindre yderligere tab. Når markedsprisen når dette niveau, er din position likvideret, og du mister din margin.
-info_perpetual_open_interest_title = Åben interesse
-info_perpetual_open_interest_description = Åben rente repræsenterer den samlede værdi af alle udestående evige kontrakter, der ikke er blevet afviklet. Det giver indsigt i markedsaktivitet og likviditet.
 info_no_quote_description = Kan ikke returnere en pris for det valgte tokenpar, muligvis på grund af lavt beløb, manglende likviditet eller tekniske begrænsninger.
 info_stake_reserved_title = Reserveret til netværksgebyr
 info_stake_reserved_description = Et lille beløb forbliver i din pung til at dække gebyrer for operationer som at fjerne indsatser eller gøre krav på belønninger.
 info_stake_apr_description = Årlig procentsats (ÅOP) er den årlige belønningssats for at satse din kryptovaluta.
 info_stake_frozen_required_title = Frys TRX for at stake
 info_stake_frozen_required_description = Staking på TRON sker i to trin. Frys først TRX, og stake det derefter for at tjene belønninger.
-info_perpetual_auto_close_description = Luk automatisk din position ved fastsatte prisniveauer. Take Profit låser gevinster, Stop Loss begrænser tab.
 info_fully_diluted_valuation_title = Fuldt udvandet værdiansættelse
 info_fully_diluted_valuation_description = Den teoretiske markedsværdi, hvis alle mønter var i omløb. Beregnet som prisen ganget med det maksimale udbud.
 info_circulating_supply_description = Antallet af tilgængelige og handlede mønter på markedet i øjeblikket.
 info_total_supply_description = Det samlede antal mønter, der findes, inklusive låste eller reserverede mønter.
 info_max_supply_title = Maks. forsyning
 info_max_supply_description = Det maksimale antal mønter, der nogensinde vil eksistere.
-info_perpetual_funding_apr_title = Finansiering ÅOP
-info_perpetual_funding_apr_description = Den årlige sats, hvormed longs betaler shorts (hvis negative, shorts pay longs). Der er ingen gebyrer forbundet med finansiering, som er en peer-to-peer-overførsel mellem brugere for at presse priserne mod spotprisen.
 info_minimum_amount_title = Minimumsbeløb
 info_minimum_amount_description = På %@-netværket er minimumsbeløbet for denne transaktion %@.
 info_swap_minimum_amount_description = %@ kræver mindst %@, men beløbet er %@. Forhøj det med %@ for at fortsætte.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = Enig og fortsæt
 # Perpetual
 
 perpetual_positions = Positioner
-perpetual_size = Størrelse
-perpetual_margin = Margin
 perpetual_position = Position
 perpetual_close_position = Luk position
 perpetual_pnl = PnL
 perpetual_long = Lang
 perpetual_short = Kort
-perpetual_entry_price = Indgangspris
 perpetual_modify = Rediger
-perpetual_reduce_position = Reducer position
-perpetual_increase_position = Øg position
 perpetual_open_direction = Åbn %@
 perpetual_close_direction = Luk %@
-perpetual_leverage = Gearing
-perpetual_auto_close = Automatisk lukning
-perpetual_auto_close_take_profit = Tag profit
-perpetual_market_price = Markedspris
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = Forøgelse %@
 perpetual_reduce_direction = Reducer %@
-perpetual_auto_close_expected_profit = Forventet fortjeneste
-perpetual_auto_close_expected_loss = Forventet tab
 perpetual_modify_position = Rediger position
-perpetual_auto_close_stop_loss = Stop-loss
 perpetual_value = Værdi
-perpetual_unrealized_pnl = Urealiseret PnL
 perpetual_volume = Volumen
-perpetual_all_time_pnl = Alle tiders PnL
-perpetual_margin_usage = Marginforbrug
-perpetual_account_leverage = Kontogearing
-perpetual_margin_cross = Kors
-perpetual_margin_isolated = Isoleret
-
-# Perpetuals
-
-perpetuals_title = Perpetuals
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = Handl perpetuals
-perpetuals_markets = Markeder
-perpetuals_empty_state_no_markets_found = Ingen markeder fundet
 
 # Rewards
 

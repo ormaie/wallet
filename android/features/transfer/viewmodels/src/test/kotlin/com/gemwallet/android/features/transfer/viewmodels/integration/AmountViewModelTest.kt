@@ -51,7 +51,6 @@ import org.junit.runner.RunWith
 import uniffi.gemstone.GemAmountInputType
 import uniffi.gemstone.GemAmountRequest
 import uniffi.gemstone.GemAmountServiceInterface
-import uniffi.gemstone.GemAmountTransfer
 import uniffi.gemstone.GemGroup
 import uniffi.gemstone.GemGroupList
 import uniffi.gemstone.GemListItem
@@ -120,7 +119,7 @@ class AmountViewModelTest {
     }
 
     @Test
-    fun `a prefilled payment amount fills the amount once`() = viewModelTest(GemAmountRequest.Transfer(GemAmountTransfer.Send(GemPaymentRecipient(GemRecipient(address = "to"), "1.5")))) { viewModel ->
+    fun `a prefilled payment amount fills the amount once`() = viewModelTest(GemAmountRequest.Transfer(GemPaymentRecipient(GemRecipient(address = "to"), "1.5"))) { viewModel ->
         assertEquals("1.5", viewModel.amount.text.toString())
 
         viewModel.setAmount("")
@@ -261,27 +260,26 @@ class AmountViewModelTest {
 
     private fun assetInfo(available: BigInteger) = mockAssetData(asset = asset, balance = mockBalance(available = available), price = mockPrice(price = 10.0))
 
-    private fun viewModelTest(request: GemAmountRequest = GemAmountRequest.Transfer(GemAmountTransfer.Send(GemPaymentRecipient(GemRecipient(address = "to", memo = null), null))), block: suspend TestScope.(AmountViewModel) -> Unit) =
-        runTest(testDispatcher) {
-            val viewModel = AmountViewModel(
-                service = service,
-                stakeService = stakeService,
-                getCurrentWalletId = getCurrentWalletId,
-                assetQuery = assetQuery,
-                validatorsQuery = mockk { every { this@mockk.invoke(any(), any()) } returns flowOf(emptyList<DelegationValidator>()) },
-                savedStateHandle = SavedStateHandle(mapOf(RouteArgument.AssetId.key to asset.id.toIdentifier(), RouteArgument.Params.key to request.packRoutePayload())),
-                context = context,
-                ioDispatcher = testDispatcher,
-            )
-            try {
-                runCurrent()
-                Snapshot.sendApplyNotifications()
-                runCurrent()
-                block(viewModel)
-            } finally {
-                viewModel.viewModelScope.cancel()
-            }
+    private fun viewModelTest(request: GemAmountRequest = GemAmountRequest.Transfer(GemPaymentRecipient(GemRecipient(address = "to", memo = null), null)), block: suspend TestScope.(AmountViewModel) -> Unit) = runTest(testDispatcher) {
+        val viewModel = AmountViewModel(
+            service = service,
+            stakeService = stakeService,
+            getCurrentWalletId = getCurrentWalletId,
+            assetQuery = assetQuery,
+            validatorsQuery = mockk { every { this@mockk.invoke(any(), any()) } returns flowOf(emptyList<DelegationValidator>()) },
+            savedStateHandle = SavedStateHandle(mapOf(RouteArgument.AssetId.key to asset.id.toIdentifier(), RouteArgument.Params.key to request.packRoutePayload())),
+            context = context,
+            ioDispatcher = testDispatcher,
+        )
+        try {
+            runCurrent()
+            Snapshot.sendApplyNotifications()
+            runCurrent()
+            block(viewModel)
+        } finally {
+            viewModel.viewModelScope.cancel()
         }
+    }
 
     private fun AmountViewModel.confirm(): GemTransferData? {
         onNext()

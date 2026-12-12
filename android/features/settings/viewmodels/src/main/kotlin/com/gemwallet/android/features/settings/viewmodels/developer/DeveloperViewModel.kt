@@ -61,7 +61,6 @@ class DeveloperViewModel @Inject constructor(
 
     fun clearPrices() = launchAction { service.clearPrices() }
 
-    fun clearPerpetuals() = launchAction { service.clearPerpetualMarkets() }
     fun clearPreferences() = launchAction { service.clearPreferences() }
     fun resetTransactionsTimestamp() = launchWalletAction { service.resetTransactionsTimestamp(it.id) }
     fun deleteWalletPreferences() = launchWalletAction { service.deleteWalletPreferences(it.id) }

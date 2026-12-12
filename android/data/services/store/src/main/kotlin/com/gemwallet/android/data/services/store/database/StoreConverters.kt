@@ -5,7 +5,6 @@ import com.gemwallet.android.ext.toAssetId
 import com.gemwallet.android.ext.toIdentifier
 import com.gemwallet.android.ext.toNftAssetId
 import com.gemwallet.android.ext.toNftCollectionId
-import com.gemwallet.android.ext.toPerpetualId
 import com.gemwallet.android.serializer.jsonEncoder
 import com.wallet.core.primitives.AssetAssociation
 import com.wallet.core.primitives.AssetId
@@ -15,7 +14,6 @@ import com.wallet.core.primitives.CoreListItem
 import com.wallet.core.primitives.NFTAssetId
 import com.wallet.core.primitives.NFTAttribute
 import com.wallet.core.primitives.NFTCollectionId
-import com.wallet.core.primitives.PerpetualId
 import com.wallet.core.primitives.SupportMessageImage
 import com.wallet.core.primitives.SupportMessageSender
 import com.wallet.core.primitives.SupportMessageStatus
@@ -71,14 +69,6 @@ class StoreConverters {
     @TypeConverter
     fun toNftCollectionId(value: String): NFTCollectionId = requireNotNull(value.toNftCollectionId()) {
         "Invalid NFTCollectionId in database: $value"
-    }
-
-    @TypeConverter
-    fun fromPerpetualId(value: PerpetualId): String = value.toIdentifier()
-
-    @TypeConverter
-    fun toPerpetualId(value: String): PerpetualId = requireNotNull(value.toPerpetualId()) {
-        "Invalid PerpetualId in database: $value"
     }
 
     @TypeConverter

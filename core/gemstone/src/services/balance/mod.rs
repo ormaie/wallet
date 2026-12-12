@@ -73,7 +73,7 @@ impl GemBalanceService {
 
     async fn store_assets_enabled(&self, wallet_id: WalletId, asset_ids: Vec<AssetId>, enabled: bool) -> Result<Vec<AssetId>, GemServiceError> {
         let asset_ids = unique(asset_ids);
-        let asset_ids = if enabled { rules::exclude_native_mirrors(asset_ids) } else { asset_ids };
+        let asset_ids = if enabled { rules::enableable_asset_ids(asset_ids) } else { asset_ids };
         if asset_ids.is_empty() {
             return Ok(vec![]);
         }

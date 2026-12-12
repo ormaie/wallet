@@ -203,10 +203,6 @@ settings_price_alerts_title = Сповіщення про ціни
 settings_hide_balance = Приховати баланс
 settings_disable_value = Вимкнути %@
 settings_preferences_title = Налаштування
-settings_preferences_perpetual_default_leverage = Плече за замовчуванням
-settings_preferences_perpetual_default_margin = Маржа за замовчуванням
-settings_preferences_perpetual_default_take_profit = Тейк-профіт за замовчуванням
-settings_preferences_perpetual_default_stop_loss = Стоп-лос за замовчуванням
 settings_appearance_title = Оформлення
 settings_appearance_system = Системне
 settings_appearance_light = Світле
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = Це підключення походит
 errors_no_data_available = Дані недоступні
 errors_dust_threshold_short = Мережа вважає цю кількість пилом — плата вища за саму суму.
 errors_swap_minimum_amount = Мінімально дозволена сума угоди становить %@. Будь ласка, введіть більшу суму.
-errors_perpetual_trigger_price_lower = Ціна спрацювання має бути нижчою за ринкову ціну
-errors_perpetual_trigger_price_higher = Ціна спрацювання має бути вищою за ринкову ціну
 errors_network_error = Помилка мережі: %@
 errors_network_offline = Здається, підключення до інтернету відсутнє.
 errors_no_internet_connection = Немає підключення до інтернету
@@ -526,8 +520,6 @@ banner_asset_status_title = Підозрілий актив
 banner_asset_status_description = Токен може бути небезпечним або оманливим. Продовжуйте, лише якщо повністю йому довіряєте.
 banner_onboarding_title = Ваш гаманець готовий
 banner_onboarding_description = Купуйте або отримуйте криптовалюту, щоб розпочати
-banner_perpetuals_title = Торгуйте перпетуалами на Hyperliquid
-banner_perpetuals_description = Вносьте депозит, торгуйте та заробляйте на перпетуалах Hyperliquid
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = Для цієї транза
 info_insufficient_balance_title = Недостатній баланс
 info_balance_required_description = Для цієї транзакції потрібно %@, але доступно лише %@. Щоб продовжити, вам потрібно ще %@.
 info_account_minimum_balance_title = Мінімальний баланс
-info_perpetual_funding_payments_title = Платежі фінансування
-info_perpetual_funding_payments_description = Платежі фінансування — це періодичні платежі між трейдерами, щоб утримувати ціну безстрокового контракту близькою до спотової ціни базового активу. Позитивне фінансування означає, що довгі позиції платять коротким, тоді як негативне фінансування означає, що короткі позиції платять довгим.
-info_perpetual_liquidation_price_title = Ліквідаційна ціна
-info_perpetual_liquidation_price_description = Ліквідаційна ціна – це рівень ціни, на якому ваша позиція буде автоматично закрита, щоб запобігти подальшим втратам. Коли ринкова ціна досягає цього рівня, ваша позиція ліквідується, і ви втрачаєте маржу.
-info_perpetual_open_interest_title = Відкритий інтерес
-info_perpetual_open_interest_description = Відкритий інтерес — це загальна вартість усіх незавершених безстрокових контрактів, які не були розраховані. Він дає уявлення про ринкову активність і ліквідність.
 info_no_quote_description = Не вдалося отримати котирування для вибраної пари токенів, можливо, через малу суму, брак ліквідності або технічні обмеження.
 info_stake_reserved_title = Зарезервовано для комісії мережі
 info_stake_reserved_description = Невелика сума залишається у вашому гаманці для покриття комісій за такі операції, як зняття коштів зі стейкінгу або отримання винагород.
 info_stake_apr_description = Річна процентна ставка (APR) – це річна ставка винагороди за стейкінг вашої криптовалюти.
 info_stake_frozen_required_title = Заморозьте TRX для стейкінгу
 info_stake_frozen_required_description = Стейкінг у TRON складається з двох кроків. Спершу заморозьте TRX, а потім застейкайте його, щоб отримувати винагороди.
-info_perpetual_auto_close_description = Автоматично закривайте свою позицію за встановленими ціновими рівнями. Тейк-профіт фіксує прибутки, а стоп-лос обмежує збитки.
 info_fully_diluted_valuation_title = Повністю розбавлена оцінка
 info_fully_diluted_valuation_description = Теоретична ринкова вартість, якби всі монети були в обігу. Розраховується як ціна, помножена на максимальну пропозицію.
 info_circulating_supply_description = Кількість монет, що наразі доступні та торгуються на ринку.
 info_total_supply_description = Загальна кількість існуючих монет, включаючи заблоковані або зарезервовані монети.
 info_max_supply_title = Максимальна пропозиція
 info_max_supply_description = Максимальна кількість монет, яка коли-небудь існуватиме.
-info_perpetual_funding_apr_title = APR фінансування
-info_perpetual_funding_apr_description = Річна ставка, за якою довгі позиції платять коротким (якщо ставка від'ємна — короткі платять довгим). Немає жодної комісії, пов'язаної з фінансуванням, яке є одноранговою передачею між користувачами, щоб наблизити ціну до спотової.
 info_minimum_amount_title = Мінімальна сума
 info_minimum_amount_description = У мережі %@ мінімальна сума для цієї транзакції становить %@.
 info_swap_minimum_amount_description = %@ вимагає щонайменше %@, але сума становить %@. Збільште її на %@, щоб продовжити.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = Погодитися й продовжити
 # Perpetual
 
 perpetual_positions = Позиції
-perpetual_size = Розмір
-perpetual_margin = Маржа
 perpetual_position = Позиція
 perpetual_close_position = Закрити позицію
 perpetual_pnl = PnL
 perpetual_long = Лонг
 perpetual_short = Шорт
-perpetual_entry_price = Ціна входу
 perpetual_modify = Змінити
-perpetual_reduce_position = Зменшити позицію
-perpetual_increase_position = Збільшити позицію
 perpetual_open_direction = Відкрити %@
 perpetual_close_direction = Закрити %@
-perpetual_leverage = Кредитне плече
-perpetual_auto_close = Автозакриття
-perpetual_auto_close_take_profit = Тейк-профіт
-perpetual_market_price = Ринкова ціна
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = Збільшити %@
 perpetual_reduce_direction = Зменшити %@
-perpetual_auto_close_expected_profit = Очікуваний прибуток
-perpetual_auto_close_expected_loss = Очікувані втрати
 perpetual_modify_position = Змінити позицію
-perpetual_auto_close_stop_loss = Стоп-лос
 perpetual_value = Вартість
-perpetual_unrealized_pnl = Нереалізований PnL
 perpetual_volume = Обсяг
-perpetual_all_time_pnl = PnL за весь час
-perpetual_margin_usage = Використання маржі
-perpetual_account_leverage = Кредитне плече рахунку
-perpetual_margin_cross = Крос
-perpetual_margin_isolated = Ізольована
-
-# Perpetuals
-
-perpetuals_title = Перпетуали
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = Торгувати перпетуалами
-perpetuals_markets = Ринки
-perpetuals_empty_state_no_markets_found = Ринків не знайдено
 
 # Rewards
 

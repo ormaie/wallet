@@ -3,15 +3,11 @@ package com.gemwallet.android.features.settings.viewmodels
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gemwallet.android.application.IoDispatcher
 import com.gemwallet.android.application.preferences.cases.ObservablePreferences
 import com.gemwallet.android.application.session.cases.GetCurrentCurrency
-import com.gemwallet.android.ext.runCatchingCancellable
-import com.gemwallet.android.features.settings.viewmodels.models.PerpetualSetting
-import com.gemwallet.android.features.settings.viewmodels.models.value
 import com.gemwallet.android.ui.localization.stringRes
 import com.wallet.core.primitives.Appearance
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -35,9 +31,6 @@ class PreferencesViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
 
-    private val isPerpetualEnabled = preferences.isPerpetualEnabled()
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
     private val currency = getCurrentCurrency.getCurrency()
 
     private val language = MutableStateFlow(languageText { context.resources.configuration })
@@ -45,11 +38,7 @@ class PreferencesViewModel @Inject constructor(
     val appearance = preferences.appearance()
         .stateIn(viewModelScope, SharingStarted.Eagerly, Appearance.System)
 
-    val perpetualDefaults = MutableStateFlow(settingsService.perpetualDefaults())
-
-    val perpetualOptions = settingsService.perpetualPickers()
-
-    val sections = combine(currency, isPerpetualEnabled, appearance, perpetualDefaults, language) { _, _, appearance, _, language ->
+    val sections = combine(currency, appearance, language) { _, appearance, language ->
         settingsService.preferencesSections(language, context.getString(appearance.stringRes()))
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -61,23 +50,6 @@ class PreferencesViewModel @Inject constructor(
         preferences.setAppearance(appearance)
     }
 
-    fun setPerpetualEnabled(enabled: Boolean) = viewModelScope.launch(ioDispatcher) {
-        preferences.setPerpetualEnabled(enabled)
-    }
-
-    fun setPerpetualOption(setting: PerpetualSetting, value: Int) = viewModelScope.launch(ioDispatcher) {
-        val defaults = perpetualDefaults.value
-        val updated = when (setting) {
-            PerpetualSetting.Leverage -> defaults.copy(leverage = value.toUByte())
-            PerpetualSetting.MarginType -> defaults.copy(marginType = value.toUByte())
-            PerpetualSetting.TakeProfit -> defaults.copy(takeProfitPercent = value.toUByte())
-            PerpetualSetting.StopLoss -> defaults.copy(stopLossPercent = value.toUByte())
-        }
-        runCatchingCancellable { settingsService.setPerpetualDefaults(updated) }
-            .onSuccess { perpetualDefaults.value = updated }
-            .onFailure { Log.e(TAG, "saving the perpetual defaults failed", it) }
-    }
-
     private fun languageText(configuration: () -> Configuration): String? = when {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> configuration().locales.get(0).displayLanguage.replaceFirstChar {
             if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString()
@@ -86,5 +58,3 @@ class PreferencesViewModel @Inject constructor(
         else -> null
     }
 }
-
-private const val TAG = "Preferences"

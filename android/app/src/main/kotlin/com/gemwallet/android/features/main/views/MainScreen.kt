@@ -306,8 +306,6 @@ fun MainScreen(navigator: WalletNavigator, currentTab: MutableState<String>, onW
                         WalletAction.Buy -> navigator.openBuy()
                         WalletAction.Swap -> navigator.openSwap()
                         WalletAction.Portfolio -> navigator.openPortfolio()
-                        WalletAction.Perpetuals -> navigator.openPerpetuals()
-                        is WalletAction.OpenPerpetual -> navigator.openPerpetual(action.assetId)
                         is WalletAction.OpenAsset -> navigator.openAsset(action.assetId)
                         WalletAction.OpenCollections -> navigator.openCollections()
                         is WalletAction.OpenNftCollection -> navigator.openCollection(action.collectionId)
@@ -695,15 +693,7 @@ private fun BoxScope.FrostedBackdropSurface(
 }
 
 @Composable
-private fun FloatingBottomNavItem(
-    item: BottomNavItem,
-    selected: Boolean,
-    selectedIconColor: Color,
-    selectedLabelColor: Color,
-    unselectedColor: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun FloatingBottomNavItem(item: BottomNavItem, selected: Boolean, selectedIconColor: Color, selectedLabelColor: Color, unselectedColor: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val iconScaleState = animateFloatAsState(
         targetValue = if (selected) selectedIconScale else 1f,
         animationSpec = spring(

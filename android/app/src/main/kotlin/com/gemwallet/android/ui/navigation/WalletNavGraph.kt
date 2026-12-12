@@ -46,8 +46,6 @@ import com.gemwallet.android.features.wallet.presents.WalletSearchAction
 import com.gemwallet.android.features.wallet.presents.WalletsAction
 import com.gemwallet.android.ui.LocalNavTransitionRunning
 import com.gemwallet.android.ui.components.animation.navigationSlideTransition
-import com.gemwallet.android.ui.models.actions.AmountTransactionAction
-import com.gemwallet.android.ui.models.actions.ConfirmTransactionAction
 import com.gemwallet.android.ui.navigation.routes.addAssetScreen
 import com.gemwallet.android.ui.navigation.routes.addressDetailsScreen
 import com.gemwallet.android.ui.navigation.routes.amount
@@ -59,7 +57,6 @@ import com.gemwallet.android.ui.navigation.routes.connectionsScreen
 import com.gemwallet.android.ui.navigation.routes.contactsScreen
 import com.gemwallet.android.ui.navigation.routes.fiatScreen
 import com.gemwallet.android.ui.navigation.routes.networkAssetsScreen
-import com.gemwallet.android.ui.navigation.routes.perpetualsScreen
 import com.gemwallet.android.ui.navigation.routes.portfolioScreen
 import com.gemwallet.android.ui.navigation.routes.receiveScreen
 import com.gemwallet.android.ui.navigation.routes.recipient
@@ -73,7 +70,6 @@ import com.gemwallet.android.ui.navigation.routes.walletConnectorRequest
 import com.gemwallet.android.ui.navigation.routes.walletDetailScreen
 import com.gemwallet.android.ui.navigation.routes.walletSearchScreen
 import com.gemwallet.android.ui.navigation.routes.walletsScreen
-import com.wallet.core.primitives.PortfolioType
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -131,10 +127,8 @@ fun WalletNavGraph(
                     when (action) {
                         WalletSearchAction.AddAsset -> navigator.openAddAsset()
                         WalletSearchAction.Cancel -> onCancel()
-                        WalletSearchAction.OpenPerpetuals -> navigator.openPerpetuals()
                         WalletSearchAction.OpenCollections -> navigator.openCollections()
                         is WalletSearchAction.OpenAsset -> navigator.openAsset(action.asset.id)
-                        is WalletSearchAction.OpenPerpetual -> navigator.openPerpetual(action.asset.id)
                         is WalletSearchAction.OpenRecent -> navigator.openAsset(action.asset.id)
                         is WalletSearchAction.OpenNftCollection -> navigator.openCollection(action.collectionId)
                         is WalletSearchAction.OpenNftAsset -> navigator.openCollectible(action.assetId)
@@ -159,7 +153,6 @@ fun WalletNavGraph(
                         is AssetAction.OpenNetworkAssets -> navigator.openNetworkAssets(action.chain)
                         is AssetAction.Stake -> navigator.openStake(action.assetId)
                         is AssetAction.Earn -> navigator.openEarn(action.assetId)
-                        AssetAction.OpenPerpetuals -> navigator.openPerpetuals()
                         is AssetAction.OpenPriceAlerts -> navigator.openPriceAlerts(action.assetId)
                         is AssetAction.Confirm -> navigator.openConfirmTransfer(action.input)
                     }
@@ -276,7 +269,6 @@ fun WalletNavGraph(
                         TransactionAction.Close -> onCancel()
                         is TransactionAction.OpenAsset -> navigator.openAsset(it.assetId)
                         is TransactionAction.OpenNft -> navigator.openCollectible(it.assetId)
-                        is TransactionAction.OpenPerpetual -> navigator.openAsset(it.assetId)
                         is TransactionAction.OpenSwap -> navigator.openTransactionSwap(it.fromAssetId, it.toAssetId)
                         is TransactionAction.OpenAddress -> navigator.openAddress(it.chainAddress)
                         is TransactionAction.CreateContact -> navigator.openAddContact(it.draft)
@@ -328,18 +320,6 @@ fun WalletNavGraph(
                     currentOnAuthenticationOffered(false)
                     navigator.resetToWallet()
                 },
-            )
-
-            perpetualsScreen(
-                onOpenPerpetual = navigator::openPerpetual,
-                onOpenAsset = navigator::openAsset,
-                onOpenPortfolio = { navigator.openPortfolio(PortfolioType.Perpetuals) },
-                amountAction = AmountTransactionAction(navigator::openAmount),
-                onSelectDepositAsset = navigator::openPerpetualDepositSelect,
-                confirmAction = ConfirmTransactionAction(navigator::openConfirmTransfer),
-                onCancel = onCancel,
-                onTransaction = navigator::openTransaction,
-                onGetAsset = navigator::openGetAsset,
             )
 
             rewards(onClose = onCancel)

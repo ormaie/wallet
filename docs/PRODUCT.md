@@ -49,14 +49,14 @@ Fees, prices, balances and every other value in money. Money always shows its ce
 | 5 | `+$5.00` | a gain or a loss shows its sign |
 | -1.2 | `-$1.20` | |
 
-**In list rows:** the wallet's assets, asset lists, stake and perpetual markets. A row has no room for `$0.00000783`.
+**In list rows:** the wallet's assets, asset lists and staking markets. A row has no room for `$0.00000783`.
 
 | Value | Shows as | Rule |
 |---|---|---|
 | 0.0345 | `$0.0345` | as above |
 | 0.00000783 | `<$0.0001` | under $0.0001 |
 
-**Totals and payments:** the wallet total and its gain or loss, Buy and Sell amounts and a perpetual's margin. They are counted in cents.
+**Totals and payments:** the wallet total and its gain or loss, and Buy and Sell amounts. They are counted in cents.
 
 | Value | Shows as | Rule |
 |---|---|---|
@@ -135,7 +135,7 @@ Coin and token amounts. An amount is cut, never rounded up, so the wallet never 
 - **A row is a glance.** List rows (the wallet's assets, asset lists, Activity, delegations) use the list-row formats: cut to fit, dust as `<0.0001`, large values shortened.
 - **A screen about one thing reads in full.** The asset screen, transaction details, delegation details and the amount being typed use the regular formats.
 - **What is signed is exact.** On Confirm, balance changes and approval amounts show every digit; the amount and the Network Fee use the regular formats.
-- **Totals count cents.** The wallet total and its gain or loss, Buy and Sell amounts and a perpetual position's margin always show two places.
+- **Totals count cents.** 钱包总额、总额盈亏以及买入和卖出的金额统一保留两位小数。
 - **Market sizes shorten.** Market cap, valuation, volume and open interest read `$1.24M`.
 - **A change carries its sign, a level does not.** Price change, profit and loss and Price Impact show `+` or `-`; APR, Slippage and fees never do.
 - **Numbers that should add up share one precision.** When the usual precision would show two of them the same, both are cut to the places of the difference.
@@ -279,7 +279,6 @@ If an action is unavailable, show the Not Available sheet and stop. Learn More o
 | Buy | Continue on the Buy screen, before opening the provider's checkout |
 | Sell | Continue on the Sell screen, before opening the provider's checkout |
 | Swap | Continue / Swap on the Swap screen, before preparing the trade |
-| Perpetuals | Deposit, Long, Short, Increase or Reduce before the amount screen; Modify before the options |
 | Staking | Stake on the staking screen or on a delegation, before opening the amount screen |
 | Rewards | Invite Friends, before opening the share sheet |
 
@@ -327,7 +326,7 @@ The emoji in a Toast column stands for the icon the toast shows:
 
 - A toast confirms or explains; it never asks for a decision. Anything the user must act on is an alert or a sheet.
 - A toast reuses the words the user tapped or already saw: a menu item, a button, an action's name. No toast has wording of its own.
-- A transaction never shows a toast: its Pending row in Activity and its push say how it went. Only an action that leaves no transaction to follow, such as a perpetual order, shows one after Confirm.
+- A transaction never shows a toast: its Pending row in Activity and its push say how it went.
 - When the screen the action happened on closes, the toast shows on the screen the user lands on, whichever it is; it is never lost because that screen has nowhere to show it.
 - A failure shows ❌ with the reason; a success never shows ❌.
 
@@ -353,7 +352,7 @@ A haptic is the short vibration that confirms what the user's finger just did, o
 | The user taps a word that is not the next one on "Confirm", in [Onboarding](product/onboarding.md) | Error, and the word nudges once | |
 | A scanned QR code cannot be read | Error, with its toast | |
 | Any Paste finds nothing on the clipboard | Error | nothing else shows that the tap did nothing; a copied Secret Phrase leaves the clipboard after a minute or once it is pasted, so this happens on real devices |
-| An alert asks to confirm a step that cannot be undone or changes money: deleting a wallet or a node the user added, a high Price Impact on Swap, Modify on a perpetual position | Warning | it marks the one tap to think about; an action with no confirmation, such as disconnecting a dapp, has none |
+| An alert asks to confirm a step that cannot be undone or changes money: deleting a wallet or a node the user added or a high Price Impact on Swap | Warning | it marks the one tap to think about; an action with no confirmation, such as disconnecting a dapp, has none |
 | Confirm sends or signs a transaction | Success | the one moment money moves; the transaction itself still shows no toast |
 | Confirm fails to send | Error, with its alert | |
 | Import finds the Secret Phrase, private key or address invalid | Error, with the error | the error marks the wrong words, so the field does not shake |
@@ -373,7 +372,6 @@ A haptic is the short vibration that confirms what the user's finger just did, o
 - [Swap](product/swap.md) — quotes, providers, slippage, price impact, approval
 - [Buy and Sell](product/fiat_connect.md) — buy and sell through providers
 - [Stake](product/stake.md) — validators, stake, unstake, rewards, earn
-- [Perpetuals](product/perpetuals.md) — markets, positions, leverage, take profit and stop loss
 - [NFT](product/nft.md) — collections, an NFT's details and actions, unverified collections
 - [WalletConnect](product/wallet_connector.md) — connecting dapps, requests, signing, WalletConnect Pay
 - [Price Alerts](product/price_alerts.md) — alerts on an asset's price

@@ -82,7 +82,7 @@ fun NftHeaderActions(header: GemHeaderActions, actions: List<GemCollectibleMenuR
                 }
 
                 is GemHeaderButtonAction.Send, is GemHeaderButtonAction.Receive, is GemHeaderButtonAction.Buy, is GemHeaderButtonAction.Swap,
-                GemHeaderButtonAction.Deposit, is GemHeaderButtonAction.Withdraw, GemHeaderButtonAction.SendCollectible,
+                GemHeaderButtonAction.SendCollectible,
                 -> AmountHeadAction(
                     modifier = Modifier.weight(1f),
                     title = title,

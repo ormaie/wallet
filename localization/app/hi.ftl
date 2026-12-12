@@ -203,10 +203,6 @@ settings_price_alerts_title = मूल्य अलर्ट
 settings_hide_balance = बैलेंस छिपाएँ
 settings_disable_value = %@ अक्षम करें
 settings_preferences_title = प्राथमिकताएँ
-settings_preferences_perpetual_default_leverage = डिफ़ॉल्ट उत्तोलन
-settings_preferences_perpetual_default_margin = डिफ़ॉल्ट मार्जिन
-settings_preferences_perpetual_default_take_profit = डिफ़ॉल्ट टेक प्रॉफिट
-settings_preferences_perpetual_default_stop_loss = डिफ़ॉल्ट स्टॉप लॉस
 settings_appearance_title = दिखावट
 settings_appearance_system = सिस्टम
 settings_appearance_light = हल्का
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = यह कनेक्शन एक अव
 errors_no_data_available = कोई डेटा मौजूद नहीं
 errors_dust_threshold_short = नेटवर्क इस राशि को धूल मानता है - शुल्क स्वयं राशि से अधिक है।
 errors_swap_minimum_amount = न्यूनतम व्यापार राशि है %@। कृपया अधिक राशि दर्ज करें।
-errors_perpetual_trigger_price_lower = ट्रिगर मूल्य बाजार मूल्य से कम होना चाहिए
-errors_perpetual_trigger_price_higher = ट्रिगर मूल्य बाजार मूल्य से अधिक होना चाहिए
 errors_network_error = नेटवर्क त्रुटि: %@
 errors_network_offline = इंटरनेट कनेक्शन ऑफ़लाइन प्रतीत हो रहा है।
 errors_no_internet_connection = इंटरनेट कनेक्शन नहीं है
@@ -526,8 +520,6 @@ banner_asset_status_title = संदिग्ध संपत्ति
 banner_asset_status_description = टोकन असुरक्षित या भ्रामक हो सकता है. अगर आपको इस पर पूरा भरोसा है तो ही आगे बढ़ें।
 banner_onboarding_title = आपका बटुआ तैयार है
 banner_onboarding_description = आरंभ करने के लिए क्रिप्टो खरीदें या प्राप्त करें
-banner_perpetuals_title = Hyperliquid पर सतत व्यापार करें
-banner_perpetuals_description = Hyperliquid पर्पेचुअल्स के साथ जमा करें, ट्रेड करें और कमाएं
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = इस लेनदेन �
 info_insufficient_balance_title = अपर्याप्त शेषराशि
 info_balance_required_description = इस लेनदेन के लिए %@ आवश्यक है, लेकिन केवल %@ उपलब्ध हैं। जारी रखने के लिए आपको %@ और चाहिए।
 info_account_minimum_balance_title = न्यूनतम शेष
-info_perpetual_funding_payments_title = फंडिंग भुगतान
-info_perpetual_funding_payments_description = स्थायी अनुबंध मूल्य को अंतर्निहित परिसंपत्ति के हाजिर मूल्य के करीब रखने के लिए व्यापारियों के बीच फंडिंग भुगतान आवधिक भुगतान है। सकारात्मक फंडिंग का मतलब है कि लंबी पोजीशनें छोटी पोजीशनों के लिए भुगतान करती हैं, जबकि नकारात्मक फंडिंग का मतलब है कि छोटी पोजीशनें लंबी पोजीशनों के लिए भुगतान करती हैं।
-info_perpetual_liquidation_price_title = परिसमापन मूल्य
-info_perpetual_liquidation_price_description = परिसमापन मूल्य वह मूल्य स्तर है जिस पर आगे के नुकसान को रोकने के लिए आपकी स्थिति स्वचालित रूप से बंद हो जाएगी। जब बाजार मूल्य इस स्तर पर पहुंच जाता है, तो आपकी स्थिति समाप्त हो जाती है और आप अपना मार्जिन खो देते हैं।
-info_perpetual_open_interest_title = ओपन इंटरेस्ट
-info_perpetual_open_interest_description = ओपन इंटरेस्ट उन सभी बकाया स्थायी अनुबंधों के कुल मूल्य का प्रतिनिधित्व करता है जिनका निपटान नहीं किया गया है। यह बाज़ार गतिविधि और तरलता के बारे में जानकारी प्रदान करता है।
 info_no_quote_description = चयनित टोकन जोड़ी के लिए कोटेशन लौटाने में असमर्थ, संभवतः कम राशि, तरलता की कमी, या तकनीकी सीमाओं के कारण।
 info_stake_reserved_title = नेटवर्क शुल्क के लिए आरक्षित
 info_stake_reserved_description = आपके वॉलेट में एक छोटी राशि रहती है, जो अनस्टेकिंग या पुरस्कार का दावा करने जैसे कार्यों के लिए शुल्क को कवर करती है।
 info_stake_apr_description = वार्षिक प्रतिशत दर (एपीआर) आपकी क्रिप्टोकरेंसी को स्टेक करने पर मिलने वाली वार्षिक पुरस्कार दर है।
 info_stake_frozen_required_title = स्टेक करने के लिए TRX फ़्रीज़ करें
 info_stake_frozen_required_description = TRON पर स्टेकिंग दो चरणों में होती है। पहले TRX फ़्रीज़ करें, फिर इनाम पाने के लिए उसे स्टेक करें।
-info_perpetual_auto_close_description = निर्धारित मूल्य स्तरों पर अपनी पोजीशन स्वचालित रूप से बंद करें। टेक प्रॉफिट लाभ को लॉक करता है, स्टॉप लॉस नुकसान को सीमित करता है।
 info_fully_diluted_valuation_title = पूर्णतः पतला मूल्यांकन
 info_fully_diluted_valuation_description = यदि सभी सिक्के प्रचलन में होते तो उनका सैद्धांतिक बाजार मूल्य क्या होता? इसकी गणना मूल्य को अधिकतम आपूर्ति से गुणा करके की जाती है।
 info_circulating_supply_description = बाजार में वर्तमान में उपलब्ध और कारोबार कर रहे सिक्कों की संख्या।
 info_total_supply_description = लॉक किए गए या आरक्षित सिक्कों सहित, मौजूद सिक्कों की कुल संख्या।
 info_max_supply_title = अधिकतम आपूर्ति
 info_max_supply_description = कुल मिलाकर मौजूद सिक्कों की अधिकतम संख्या।
-info_perpetual_funding_apr_title = फंडिंग एपीआर
-info_perpetual_funding_apr_description = वार्षिक दर जिस पर लॉन्ग शॉर्ट्स को भुगतान करते हैं (यदि नकारात्मक, शॉर्ट्स लॉन्ग्स को भुगतान करते हैं)। फंडिंग से जुड़ी कोई फीस नहीं है, जो कीमतों को स्पॉट कीमत की ओर बढ़ाने के लिए उपयोगकर्ताओं के बीच एक पीयर-टू-पीयर ट्रांसफर है।
 info_minimum_amount_title = न्यूनतम राशि
 info_minimum_amount_description = %@ नेटवर्क पर, इस लेनदेन की न्यूनतम राशि %@ है।
 info_swap_minimum_amount_description = %@ के लिए न्यूनतम %@ आवश्यक है, लेकिन राशि %@ है। जारी रखने के लिए इसे %@ बढ़ाएँ।
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = सहमत हों और जारी �
 # Perpetual
 
 perpetual_positions = स्थितियां
-perpetual_size = आकार
-perpetual_margin = मार्जिन
 perpetual_position = पोजीशन
 perpetual_close_position = स्थिति बंद करें
 perpetual_pnl = PnL
 perpetual_long = लॉन्ग
 perpetual_short = शॉर्ट
-perpetual_entry_price = प्रवेश मूल्य
 perpetual_modify = संशोधित करें
-perpetual_reduce_position = स्थिति कम करें
-perpetual_increase_position = स्थिति बढ़ाएँ
 perpetual_open_direction = %@ खोलें
 perpetual_close_direction = बंद करें %@
-perpetual_leverage = उत्तोलन
-perpetual_auto_close = स्वतः बंद
-perpetual_auto_close_take_profit = टेक प्रॉफिट
-perpetual_market_price = बाजार कीमत
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = %@ बढ़ाएँ
 perpetual_reduce_direction = %@ कम करें
-perpetual_auto_close_expected_profit = अपेक्षित लाभ
-perpetual_auto_close_expected_loss = अपेक्षित हानि
 perpetual_modify_position = स्थिति संशोधित करें
-perpetual_auto_close_stop_loss = स्टॉप लॉस
 perpetual_value = मूल्य
-perpetual_unrealized_pnl = अवास्तविक लाभ-हानि
 perpetual_volume = वॉल्यूम
-perpetual_all_time_pnl = सर्वकालिक लाभ एवं हानि
-perpetual_margin_usage = मार्जिन उपयोग
-perpetual_account_leverage = खाता उत्तोलन
-perpetual_margin_cross = क्रॉस
-perpetual_margin_isolated = पृथक
-
-# Perpetuals
-
-perpetuals_title = पर्पेचुअल्स
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = पर्पेचुअल्स ट्रेड करें
-perpetuals_markets = बाज़ार
-perpetuals_empty_state_no_markets_found = कोई बाज़ार नहीं मिला
 
 # Rewards
 

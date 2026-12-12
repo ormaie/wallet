@@ -146,7 +146,6 @@ pub enum GemBannerIcon {
     Warning,
     Suspicious,
     Bitcoin,
-    Perpetuals,
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]
@@ -157,7 +156,6 @@ pub enum GemBannerTitle {
     ActivateAsset,
     SuspiciousAsset,
     Onboarding,
-    TradePerpetuals,
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]
@@ -168,7 +166,6 @@ pub enum GemBannerDescription {
     ActivateAsset { asset_symbol: String, network_name: String },
     SuspiciousAsset,
     Onboarding,
-    TradePerpetuals,
 }
 
 #[derive(Debug, Clone, uniffi::Enum)]
@@ -181,7 +178,6 @@ pub enum GemWalletBannerDestination {
 pub enum GemAssetBannerDestination {
     Stake,
     ActivateAsset { transfer: GemTransferData },
-    Perpetuals,
     Url { url: String },
 }
 

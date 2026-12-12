@@ -14,7 +14,8 @@ use crate::services::error::GemServiceError;
 use std::sync::Arc;
 use strum::IntoEnumIterator;
 
-use primitives::{Asset, AssetBasic, AssetFull, AssetId, AssetPrice, AssetProperties, Chain, ConfigVersions, DateTime, FiatAssets, FiatQuoteType, Wallet, WalletId};
+use gem_hypercore::models::metadata::perpetual_coin;
+use primitives::{Asset, AssetBasic, AssetFull, AssetId, AssetPrice, AssetProperties, AssetType, Chain, ConfigVersions, DateTime, FiatAssets, FiatQuoteType, Wallet, WalletId};
 
 pub use add::GemAddAssetService;
 pub use details::GemAssetDetailsService;
@@ -79,11 +80,18 @@ impl GemAssetsService {
         if !rules::can_open(wallet, &asset_id) {
             return Ok(None);
         }
-        match self.ensure_asset(asset_id).await {
-            Ok(asset) => Ok(Some(asset)),
+        match self.navigation_asset(asset_id).await {
             Err(GemServiceError::NotFound { .. }) => Ok(None),
-            Err(error) => Err(error),
+            result => result,
         }
+    }
+
+    pub(super) async fn navigation_asset(&self, asset_id: AssetId) -> Result<Option<Asset>, GemServiceError> {
+        if perpetual_coin(&asset_id).is_some() {
+            return Ok(None);
+        }
+        let asset = self.ensure_asset(asset_id).await?;
+        Ok((asset.asset_type != AssetType::PERPETUAL).then_some(asset))
     }
 
     async fn sync_asset(&self, asset_id: AssetId) -> Result<AssetFull, GemServiceError> {

@@ -616,16 +616,6 @@ fun com.wallet.core.primitives.PortfolioChartType.toGem(): uniffi.gemstone.Portf
     com.wallet.core.primitives.PortfolioChartType.Pnl -> uniffi.gemstone.PortfolioChartType.PNL
 }
 
-fun uniffi.gemstone.PortfolioType.toPrimitives(): com.wallet.core.primitives.PortfolioType = when (this) {
-    uniffi.gemstone.PortfolioType.WALLET -> com.wallet.core.primitives.PortfolioType.Wallet
-    uniffi.gemstone.PortfolioType.PERPETUALS -> com.wallet.core.primitives.PortfolioType.Perpetuals
-}
-
-fun com.wallet.core.primitives.PortfolioType.toGem(): uniffi.gemstone.PortfolioType = when (this) {
-    com.wallet.core.primitives.PortfolioType.Wallet -> uniffi.gemstone.PortfolioType.WALLET
-    com.wallet.core.primitives.PortfolioType.Perpetuals -> uniffi.gemstone.PortfolioType.PERPETUALS
-}
-
 fun uniffi.gemstone.PriceAlertDirection.toPrimitives(): com.wallet.core.primitives.PriceAlertDirection = when (this) {
     uniffi.gemstone.PriceAlertDirection.UP -> com.wallet.core.primitives.PriceAlertDirection.Up
     uniffi.gemstone.PriceAlertDirection.DOWN -> com.wallet.core.primitives.PriceAlertDirection.Down

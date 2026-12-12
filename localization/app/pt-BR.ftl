@@ -203,10 +203,6 @@ settings_price_alerts_title = Alertas de preço
 settings_hide_balance = Ocultar saldo
 settings_disable_value = Desabilitar %@
 settings_preferences_title = Preferências
-settings_preferences_perpetual_default_leverage = Alavancagem padrão
-settings_preferences_perpetual_default_margin = Margem padrão
-settings_preferences_perpetual_default_take_profit = Take Profit padrão
-settings_preferences_perpetual_default_stop_loss = Stop Loss padrão
 settings_appearance_title = Aparência
 settings_appearance_system = Sistema
 settings_appearance_light = Claro
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = Esta conexão provém de uma fonte não co
 errors_no_data_available = Não há dados disponíveis.
 errors_dust_threshold_short = A rede considera essa quantia insignificante - a taxa cobrada é superior à própria quantia.
 errors_swap_minimum_amount = O valor mínimo de transação é %@. Por favor, insira um valor maior.
-errors_perpetual_trigger_price_lower = O preço de acionamento deve ser menor que o preço de mercado
-errors_perpetual_trigger_price_higher = O preço de acionamento deve ser maior que o preço de mercado
 errors_network_error = Erro de rede: %@
 errors_network_offline = A conexão com a internet parece estar offline.
 errors_no_internet_connection = Sem conexão com a internet
@@ -526,8 +520,6 @@ banner_asset_status_title = Ativo Suspeito
 banner_asset_status_description = O token pode ser inseguro ou enganoso. Prossiga apenas se você confiar totalmente.
 banner_onboarding_title = Sua carteira está pronta
 banner_onboarding_description = Compre ou receba criptomoedas para começar.
-banner_perpetuals_title = Negocie perpétuos no Hyperliquid
-banner_perpetuals_description = Deposite, negocie e ganhe com perpétuos Hyperliquid
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = Esta transação requer %@ p
 info_insufficient_balance_title = Saldo insuficiente
 info_balance_required_description = Esta transação requer %@, mas apenas %@ estão disponíveis. Você precisa de mais %@ para continuar.
 info_account_minimum_balance_title = Saldo mínimo
-info_perpetual_funding_payments_title = Pagamentos de financiamento
-info_perpetual_funding_payments_description = Os pagamentos de financiamento são pagamentos periódicos entre traders para manter o preço do contrato perpétuo próximo do preço à vista do ativo subjacente. O financiamento positivo significa que as posições longas pagam as posições curtas, enquanto o financiamento negativo significa que as posições curtas pagam as posições longas.
-info_perpetual_liquidation_price_title = Preço de liquidação
-info_perpetual_liquidation_price_description = O preço de liquidação é o nível de preço no qual a sua posição será automaticamente fechada para evitar novas perdas. Quando o preço de mercado atinge este nível, a sua posição é liquidada e você perde a sua margem.
-info_perpetual_open_interest_title = Contratos em Aberto
-info_perpetual_open_interest_description = Os contratos em aberto representam o valor total de todos os contratos perpétuos pendentes que não foram liquidados. Esse indicador fornece informações sobre a atividade e a liquidez do mercado.
 info_no_quote_description = Não é possível retornar uma cotação para o par de tokens selecionado, possivelmente devido à baixa quantidade, falta de liquidez ou limitações técnicas.
 info_stake_reserved_title = Reservado para taxa de rede
 info_stake_reserved_description = Uma pequena quantia fica na sua carteira para cobrir taxas de operações como remoção de stake ou resgate de recompensas.
 info_stake_apr_description = Taxa Percentual Anual (APR) é a taxa de recompensa anual por fazer stake da sua criptomoeda.
 info_stake_frozen_required_title = Congele TRX para fazer stake
 info_stake_frozen_required_description = Fazer stake na TRON tem duas etapas. Primeiro congele TRX e depois faça stake para ganhar recompensas.
-info_perpetual_auto_close_description = Feche sua posição automaticamente em níveis de preço definidos. O Take Profit garante os ganhos, o Stop Loss limita as perdas.
 info_fully_diluted_valuation_title = Avaliação totalmente diluída
 info_fully_diluted_valuation_description = O valor de mercado teórico se todas as moedas estivessem em circulação. Calculado como o preço multiplicado pela oferta máxima.
 info_circulating_supply_description = O número de moedas atualmente disponíveis e negociadas no mercado.
 info_total_supply_description = O número total de moedas existentes, incluindo moedas bloqueadas ou reservadas.
 info_max_supply_title = Fornecimento máximo
 info_max_supply_description = O número máximo de moedas que jamais existirão.
-info_perpetual_funding_apr_title = APR de financiamento
-info_perpetual_funding_apr_description = A taxa anualizada pela qual as posições compradas pagam as posições vendidas (se for negativa, as posições vendidas pagam as posições compradas). Não há taxas associadas ao financiamento, que é uma transferência ponto a ponto entre usuários para empurrar os preços em direção ao preço à vista.
 info_minimum_amount_title = Quantidade Mínima
 info_minimum_amount_description = Na rede %@, o valor mínimo para esta transação é %@.
 info_swap_minimum_amount_description = %@ requer no mínimo %@, mas o valor é %@. Aumente-o em %@ para continuar.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = Concordar e continuar
 # Perpetual
 
 perpetual_positions = Posições
-perpetual_size = Tamanho
-perpetual_margin = Margem
 perpetual_position = Posição
 perpetual_close_position = Fechar posição
 perpetual_pnl = PnL
 perpetual_long = Comprado (Long)
 perpetual_short = Vendido (Short)
-perpetual_entry_price = Preço de entrada
 perpetual_modify = Modificar
-perpetual_reduce_position = Reduzir posição
-perpetual_increase_position = Aumentar a posição
 perpetual_open_direction = Abrir %@
 perpetual_close_direction = Fechar %@
-perpetual_leverage = Alavancagem
-perpetual_auto_close = Fechamento automático
-perpetual_auto_close_take_profit = Take Profit
-perpetual_market_price = Preço de mercado
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = Aumentar %@
 perpetual_reduce_direction = Reduzir %@
-perpetual_auto_close_expected_profit = Lucro esperado
-perpetual_auto_close_expected_loss = Perda esperada
 perpetual_modify_position = Modificar posição
-perpetual_auto_close_stop_loss = Stop Loss
 perpetual_value = Valor
-perpetual_unrealized_pnl = Lucro e Perda não realizados
 perpetual_volume = Volume
-perpetual_all_time_pnl = PnL total
-perpetual_margin_usage = Utilização da margem
-perpetual_account_leverage = Alavancagem da conta
-perpetual_margin_cross = Cross
-perpetual_margin_isolated = Isolado
-
-# Perpetuals
-
-perpetuals_title = Perpétuos
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = Negociar perpétuos
-perpetuals_markets = Mercados
-perpetuals_empty_state_no_markets_found = Nenhum mercado encontrado
 
 # Rewards
 

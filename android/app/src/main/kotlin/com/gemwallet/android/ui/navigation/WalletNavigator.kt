@@ -63,9 +63,6 @@ import com.gemwallet.android.ui.navigation.routes.NetworkAssetsRoute
 import com.gemwallet.android.ui.navigation.routes.NotificationsRoute
 import com.gemwallet.android.ui.navigation.routes.PaymentSelectRoute
 import com.gemwallet.android.ui.navigation.routes.PaymentVerificationRoute
-import com.gemwallet.android.ui.navigation.routes.PerpetualDepositSelectRoute
-import com.gemwallet.android.ui.navigation.routes.PerpetualRoute
-import com.gemwallet.android.ui.navigation.routes.PerpetualsRoute
 import com.gemwallet.android.ui.navigation.routes.PortfolioRoute
 import com.gemwallet.android.ui.navigation.routes.PreferencesRoute
 import com.gemwallet.android.ui.navigation.routes.PriceAlertSelectRoute
@@ -102,7 +99,6 @@ import com.wallet.core.primitives.ChainAddress
 import com.wallet.core.primitives.FiatQuoteType
 import com.wallet.core.primitives.NFTAsset
 import com.wallet.core.primitives.NFTAssetId
-import com.wallet.core.primitives.PortfolioType
 import com.wallet.core.primitives.TransactionId
 import com.wallet.core.primitives.WalletId
 import kotlinx.coroutines.CoroutineScope
@@ -115,7 +111,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uniffi.gemstone.GemAmountRequest
-import uniffi.gemstone.GemAssetDestination
 import uniffi.gemstone.GemDeeplinkServiceInterface
 import uniffi.gemstone.GemNavigationServiceInterface
 import uniffi.gemstone.GemNavigationTab
@@ -254,15 +249,11 @@ class WalletNavigator(
     fun openExportPrivateKey(walletId: WalletId, chain: Chain) = push(ExportPrivateKeyRoute(walletId, chain))
     fun openAddAsset() = push(AddAssetRoute)
     fun openAsset(assetId: AssetId) = openTarget({ navigationService.openAsset(assetId.toIdentifier()) }) { target ->
-        when ((target as? GemNavigationTarget.Asset)?.destination) {
-            is GemAssetDestination.Asset -> push(AssetRoute(assetId))
-            is GemAssetDestination.Perpetual -> push(PerpetualRoute(assetId))
-            null -> Unit
-        }
+        if (target is GemNavigationTarget.Asset) push(AssetRoute(assetId))
     }
     fun openNetworkAssets(chain: Chain) = push(NetworkAssetsRoute(chain))
     fun openChart(assetId: AssetId) = push(ChartRoute(assetId))
-    fun openPortfolio(type: PortfolioType = PortfolioType.Wallet) = push(PortfolioRoute(type))
+    fun openPortfolio() = push(PortfolioRoute)
     fun openTransaction(transactionId: TransactionId) = session.value?.wallet?.id?.let { push(TransactionRoute(it, transactionId)) }
     fun openAddress(chainAddress: ChainAddress) = push(AddressDetailsRoute(chainAddress))
     fun openConnections() = push(ConnectionsRoute)
@@ -313,10 +304,6 @@ class WalletNavigator(
     fun openPriceAlerts(assetId: AssetId) = push(AssetPriceAlertsRoute(assetId))
     fun openSetPriceAlert(assetId: AssetId) = push(SetPriceAlertRoute(assetId))
     fun openPriceAlertSelect() = push(PriceAlertSelectRoute)
-    fun openPerpetuals() = push(PerpetualsRoute)
-    fun openPerpetual(assetId: AssetId) = push(PerpetualRoute(assetId))
-
-    fun openPerpetualDepositSelect() = push(PerpetualDepositSelectRoute)
 
     fun openEarn(assetId: AssetId) = push(EarnRoute(assetId))
 
@@ -421,7 +408,6 @@ internal fun NavKey.isConfirmFlowSegmentRoute(): Boolean = when (this) {
     is SwapSelectRoute,
     is PaymentSelectRoute,
     is PaymentVerificationRoute,
-    is PerpetualDepositSelectRoute,
     -> true
 
     else -> false

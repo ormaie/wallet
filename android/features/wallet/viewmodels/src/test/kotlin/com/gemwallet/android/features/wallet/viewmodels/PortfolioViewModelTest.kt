@@ -11,7 +11,6 @@ import com.gemwallet.android.testkit.mockPortfolioData
 import com.gemwallet.android.testkit.mockSession
 import com.wallet.core.primitives.ChartPeriod
 import com.wallet.core.primitives.ChartValuePercentage
-import com.wallet.core.primitives.PortfolioType
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
@@ -27,7 +26,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import uniffi.gemstone.ChartDateValue
@@ -37,7 +35,6 @@ import uniffi.gemstone.GemListRowTitle
 import uniffi.gemstone.GemLoadState
 import uniffi.gemstone.GemPortfolioResult
 import uniffi.gemstone.GemServiceException
-import uniffi.gemstone.PortfolioChartType
 import uniffi.gemstone.PortfolioData
 import uniffi.gemstone.PortfolioStatistic
 import uniffi.gemstone.portfolioSession
@@ -59,17 +56,12 @@ class PortfolioViewModelTest {
         every { this@mockk.invoke() } returns sessionFlow
     }
     private val service = mockk<uniffi.gemstone.GemPortfolioServiceInterface>()
-    private val allPeriods = portfolioSession(PortfolioType.Wallet.toGem()).viewState().periods
+    private val allPeriods = portfolioSession().viewState().periods
 
-    private fun stubPortfolio(type: PortfolioType, period: ChartPeriod, data: PortfolioData) {
+    private fun stubPortfolio(period: ChartPeriod, data: PortfolioData) {
         coEvery {
-            service.refresh(any(), match { request -> request.portfolioType == type.toGem() && request.period == period.toGem() })
+            service.refresh(any(), match { request -> request.period == period.toGem() })
         } answers { GemPortfolioResult(request = secondArg(), state = GemLoadState.Data, data = data) }
-    }
-
-    @Before
-    fun setUp() {
-        every { service.showPerpetuals(any(), any()) } returns false
     }
 
     @After
@@ -87,25 +79,25 @@ class PortfolioViewModelTest {
     @Test
     fun `renders chart when portfolio has values`() = runTest(testDispatcher) {
         val values = listOf(10.0, 12.0, 14.0).mapIndexed { index, value -> ChartDateValue(date = TimeUnit.SECONDS.toMillis(index + 1L), value = value) }
-        stubPortfolio(PortfolioType.Wallet, ChartPeriod.All, mockPortfolioData(charts = listOf(mockPortfolioChartData(values = values)), availablePeriods = allPeriods))
+        stubPortfolio(ChartPeriod.All, mockPortfolioData(charts = listOf(mockPortfolioChartData(values = values)), availablePeriods = allPeriods))
 
         val viewModel = createViewModel()
         advanceUntilIdle()
 
-        assertEquals(3, (viewModel.chartUIState.value.phase as? GemChartPhase.Data)?.data?.values?.size)
+        assertEquals(3, (viewModel.uiState.value.chartUIState.phase as? GemChartPhase.Data)?.data?.values?.size)
     }
 
     @Test
     fun `initial request uses all period by default`() = runTest(testDispatcher) {
         val values = listOf(1.0, 2.0).mapIndexed { index, value -> ChartDateValue(date = TimeUnit.SECONDS.toMillis(index + 1L), value = value) }
-        stubPortfolio(PortfolioType.Wallet, ChartPeriod.All, mockPortfolioData(charts = listOf(mockPortfolioChartData(values = values)), availablePeriods = allPeriods))
+        stubPortfolio(ChartPeriod.All, mockPortfolioData(charts = listOf(mockPortfolioChartData(values = values)), availablePeriods = allPeriods))
 
         val viewModel = createViewModel()
         advanceUntilIdle()
 
-        assertEquals(ChartPeriod.All, viewModel.chartUIState.value.period)
+        assertEquals(ChartPeriod.All, viewModel.uiState.value.chartUIState.period)
         coVerify(exactly = 1) {
-            service.refresh(session.wallet.toGem(), match { it.portfolioType == PortfolioType.Wallet.toGem() && it.period == ChartPeriod.All.toGem() })
+            service.refresh(session.wallet.toGem(), match { it.period == ChartPeriod.All.toGem() })
         }
     }
 
@@ -113,16 +105,16 @@ class PortfolioViewModelTest {
     fun `selecting period updates state and refetches`() = runTest(testDispatcher) {
         val allValues = listOf(1.0, 2.0).mapIndexed { index, value -> ChartDateValue(date = TimeUnit.SECONDS.toMillis(index + 1L), value = value) }
         val monthValues = listOf(1.0, 2.0, 3.0).mapIndexed { index, value -> ChartDateValue(date = TimeUnit.SECONDS.toMillis(index + 1L), value = value) }
-        stubPortfolio(PortfolioType.Wallet, ChartPeriod.All, mockPortfolioData(charts = listOf(mockPortfolioChartData(values = allValues)), availablePeriods = allPeriods))
-        stubPortfolio(PortfolioType.Wallet, ChartPeriod.Month, mockPortfolioData(charts = listOf(mockPortfolioChartData(values = monthValues)), availablePeriods = allPeriods))
+        stubPortfolio(ChartPeriod.All, mockPortfolioData(charts = listOf(mockPortfolioChartData(values = allValues)), availablePeriods = allPeriods))
+        stubPortfolio(ChartPeriod.Month, mockPortfolioData(charts = listOf(mockPortfolioChartData(values = monthValues)), availablePeriods = allPeriods))
         val viewModel = createViewModel()
         advanceUntilIdle()
-        assertEquals(2, (viewModel.chartUIState.value.phase as? GemChartPhase.Data)?.data?.values?.size)
+        assertEquals(2, (viewModel.uiState.value.chartUIState.phase as? GemChartPhase.Data)?.data?.values?.size)
 
         viewModel.setPeriod(ChartPeriod.Month)
         advanceUntilIdle()
 
-        val state = viewModel.chartUIState.value
+        val state = viewModel.uiState.value.chartUIState
         assertEquals(ChartPeriod.Month, state.period)
         assertEquals(3, (state.phase as? GemChartPhase.Data)?.data?.values?.size)
         coVerifyOrder {
@@ -133,50 +125,6 @@ class PortfolioViewModelTest {
     }
 
     @Test
-    fun `resets period when the selected period is unavailable`() = runTest(testDispatcher) {
-        val periods = listOf(ChartPeriod.Day, ChartPeriod.Week, ChartPeriod.Month).map { it.toGem() }
-        val values = listOf(1.0, 2.0, 3.0).mapIndexed { index, value -> ChartDateValue(date = TimeUnit.SECONDS.toMillis(index + 1L), value = value) }
-        stubPortfolio(
-            PortfolioType.Perpetuals,
-            ChartPeriod.All,
-            mockPortfolioData(charts = listOf(mockPortfolioChartData(chartType = PortfolioChartType.PNL), mockPortfolioChartData(chartType = PortfolioChartType.VALUE)), availablePeriods = periods),
-        )
-        stubPortfolio(
-            PortfolioType.Perpetuals,
-            ChartPeriod.Day,
-            mockPortfolioData(charts = listOf(mockPortfolioChartData(chartType = PortfolioChartType.PNL, values = values), mockPortfolioChartData(chartType = PortfolioChartType.VALUE, values = values)), availablePeriods = periods),
-        )
-
-        val viewModel = createViewModel(initialType = PortfolioType.Perpetuals)
-        advanceUntilIdle()
-
-        val state = viewModel.chartUIState.value
-        assertEquals(ChartPeriod.Day, state.period)
-        assertEquals(3, (state.phase as? GemChartPhase.Data)?.data?.values?.size)
-        coVerifyOrder {
-            service.refresh(any(), match { it.portfolioType == PortfolioType.Perpetuals.toGem() && it.period == ChartPeriod.All.toGem() })
-            service.refresh(any(), match { it.portfolioType == PortfolioType.Perpetuals.toGem() && it.period == ChartPeriod.Day.toGem() })
-        }
-    }
-
-    @Test
-    fun `starts on perpetuals when opened with perpetuals type`() = runTest(testDispatcher) {
-        val values = listOf(1.0, 2.0).mapIndexed { index, value -> ChartDateValue(date = TimeUnit.SECONDS.toMillis(index + 1L), value = value) }
-        stubPortfolio(
-            PortfolioType.Perpetuals,
-            ChartPeriod.All,
-            mockPortfolioData(charts = listOf(mockPortfolioChartData(chartType = PortfolioChartType.PNL, values = values), mockPortfolioChartData(chartType = PortfolioChartType.VALUE, values = values)), availablePeriods = allPeriods),
-        )
-
-        val viewModel = createViewModel(initialType = PortfolioType.Perpetuals)
-        advanceUntilIdle()
-
-        assertEquals(PortfolioType.Perpetuals, viewModel.selectedType.value)
-        assertEquals(2, (viewModel.chartUIState.value.phase as? GemChartPhase.Data)?.data?.values?.size)
-        coVerify(exactly = 0) { service.refresh(any(), match { it.portfolioType == PortfolioType.Wallet.toGem() }) }
-    }
-
-    @Test
     fun `a failed portfolio request shows no data and only being offline shows an error`() = runTest(testDispatcher) {
         coEvery { service.refresh(any(), any()) } answers {
             GemPortfolioResult(request = secondArg(), state = GemLoadState.Error(GemServiceException.Gateway("network down")), data = null)
@@ -184,7 +132,7 @@ class PortfolioViewModelTest {
         val failed = createViewModel()
         advanceUntilIdle()
 
-        assertEquals(GemChartPhase.NoData, failed.chartUIState.value.phase)
+        assertEquals(GemChartPhase.NoData, failed.uiState.value.chartUIState.phase)
 
         coEvery { service.refresh(any(), any()) } answers {
             GemPortfolioResult(request = secondArg(), state = GemLoadState.Error(GemServiceException.Offline()), data = null)
@@ -192,7 +140,7 @@ class PortfolioViewModelTest {
         val offline = createViewModel()
         advanceUntilIdle()
 
-        assertTrue(offline.chartUIState.value.phase is GemChartPhase.Failed)
+        assertTrue(offline.uiState.value.chartUIState.phase is GemChartPhase.Failed)
     }
 
     @Test
@@ -207,18 +155,18 @@ class PortfolioViewModelTest {
         advanceUntilIdle()
 
         coVerify(exactly = 2) { service.refresh(any(), any()) }
-        assertFalse(viewModel.isRefreshing.value)
+        assertFalse(viewModel.uiState.value.isRefreshing)
     }
 
     @Test
     fun `flat chart without variation is empty`() = runTest(testDispatcher) {
         val values = listOf(5.0, 5.0, 5.0).mapIndexed { index, value -> ChartDateValue(date = TimeUnit.SECONDS.toMillis(index + 1L), value = value) }
-        stubPortfolio(PortfolioType.Wallet, ChartPeriod.All, mockPortfolioData(charts = listOf(mockPortfolioChartData(values = values)), availablePeriods = allPeriods))
+        stubPortfolio(ChartPeriod.All, mockPortfolioData(charts = listOf(mockPortfolioChartData(values = values)), availablePeriods = allPeriods))
 
         val viewModel = createViewModel()
         advanceUntilIdle()
 
-        assertEquals(GemChartPhase.NoData, viewModel.chartUIState.value.phase)
+        assertEquals(GemChartPhase.NoData, viewModel.uiState.value.chartUIState.phase)
     }
 
     @Test
@@ -226,7 +174,6 @@ class PortfolioViewModelTest {
         val values = listOf(1.0, 2.0).mapIndexed { index, value -> ChartDateValue(date = TimeUnit.SECONDS.toMillis(index + 1L), value = value) }
         val allTimeHigh = ChartValuePercentage(date = 1L, value = 99f, percentage = 5f).toGem()
         stubPortfolio(
-            PortfolioType.Wallet,
             ChartPeriod.All,
             mockPortfolioData(charts = listOf(mockPortfolioChartData(values = values)), statistics = listOf(PortfolioStatistic.AllTimeHigh(allTimeHigh)), availablePeriods = allPeriods),
         )
@@ -234,16 +181,15 @@ class PortfolioViewModelTest {
         val viewModel = createViewModel()
         advanceUntilIdle()
 
-        val row = viewModel.statistics.value.single()
+        val row = viewModel.uiState.value.statistics.single()
         assertTrue(row is GemListRow.AllTime && row.title == GemListRowTitle.ALL_TIME_HIGH)
         assertEquals(5.0, (row as GemListRow.AllTime).change.value, 0.0)
         assertEquals(99.0, row.value.value, 0.0)
     }
 
-    private fun createViewModel(initialType: PortfolioType = PortfolioType.Wallet) = PortfolioViewModel(
+    private fun createViewModel() = PortfolioViewModel(
         service = service,
         getSession = getSession,
-        initialType = initialType,
         observeRefreshInterval = mockk(relaxed = true),
         ioDispatcher = testDispatcher,
     ).also(viewModels::add)

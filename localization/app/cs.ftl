@@ -203,10 +203,6 @@ settings_price_alerts_title = Upozornění na cenu
 settings_hide_balance = Skrýt zůstatek
 settings_disable_value = Zakázat %@
 settings_preferences_title = Předvolby
-settings_preferences_perpetual_default_leverage = Výchozí pákový efekt
-settings_preferences_perpetual_default_margin = Výchozí marže
-settings_preferences_perpetual_default_take_profit = Výchozí take profit
-settings_preferences_perpetual_default_stop_loss = Výchozí stop loss
 settings_appearance_title = Vzhled
 settings_appearance_system = Systém
 settings_appearance_light = Světlý
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = Toto spojení pochází z nedůvěryhodné
 errors_no_data_available = Nejsou k dispozici žádná data
 errors_dust_threshold_short = Síť toto množství považuje za prach – poplatek je vyšší než samotné množství.
 errors_swap_minimum_amount = Minimální částka obchodu je %@. Zadejte prosím vyšší částku.
-errors_perpetual_trigger_price_lower = Spouštěcí cena musí být nižší než tržní cena
-errors_perpetual_trigger_price_higher = Spouštěcí cena musí být vyšší než tržní cena
 errors_network_error = Chyba sítě: %@
 errors_network_offline = Zdá se, že je internetové připojení offline.
 errors_no_internet_connection = Žádné připojení k internetu
@@ -526,8 +520,6 @@ banner_asset_status_title = Podezřelé aktivum
 banner_asset_status_description = Token může být nebezpečný nebo zavádějící. Pokračujte, pouze pokud tomu plně důvěřujete.
 banner_onboarding_title = Vaše peněženka je připravena
 banner_onboarding_description = Kupte si nebo přijměte kryptoměny a začněte
-banner_perpetuals_title = Obchodujte Perpetuals na Hyperliquid
-banner_perpetuals_description = Vkládejte, obchodujte a vydělávejte s Hyperliquid perpetuals
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = Tato transakce vyžaduje %@ 
 info_insufficient_balance_title = Nedostatečný zůstatek
 info_balance_required_description = Tato transakce vyžaduje %@, ale k dispozici je pouze %@. K pokračování potřebujete ještě %@.
 info_account_minimum_balance_title = Minimální zůstatek
-info_perpetual_funding_payments_title = Financování plateb
-info_perpetual_funding_payments_description = Platby financování jsou pravidelné platby mezi obchodníky, jejichž cílem je udržet stálou smluvní cenu blízkou spotové ceně podkladového aktiva. Pozitivní financování znamená, že dlouhé pozice platí krátké pozice, zatímco negativní financování znamená, že krátké pozice platí dlouhé pozice.
-info_perpetual_liquidation_price_title = Likvidační cena
-info_perpetual_liquidation_price_description = Likvidační cena je cenová hladina, na které bude vaše pozice automaticky uzavřena, aby se předešlo dalším ztrátám. Když tržní cena dosáhne této úrovně, vaše pozice je zlikvidována a ztrácíte marži.
-info_perpetual_open_interest_title = Otevřený úrok
-info_perpetual_open_interest_description = Otevřený úrok představuje celkovou hodnotu všech nesplacených trvalých smluv, které nebyly vypořádány. Poskytuje pohled na tržní aktivitu a likviditu.
 info_no_quote_description = Nelze vrátit cenovou nabídku pro vybraný pár tokenů, pravděpodobně z důvodu nízkého množství, nedostatku likvidity nebo technických omezení.
 info_stake_reserved_title = Rezervováno pro síťový poplatek
 info_stake_reserved_description = Malá částka vám zůstane v peněžence na pokrytí poplatků za operace, jako je zrušení stakingu nebo nárokování odměn.
 info_stake_apr_description = Roční procentní sazba (RPSN) je roční odměna za staking vaší kryptoměny.
 info_stake_frozen_required_title = Zmrazte TRX pro staking
 info_stake_frozen_required_description = Staking na TRONu má dva kroky. Nejprve zmrazte TRX, poté jej stakujte a získejte odměny.
-info_perpetual_auto_close_description = Automaticky uzavřete svou pozici na stanovených cenových úrovních. Funkce Take Profit blokuje zisky, Stop Loss omezuje ztráty.
 info_fully_diluted_valuation_title = Plně zředěné ocenění
 info_fully_diluted_valuation_description = Teoretická tržní hodnota, pokud by všechny mince byly v oběhu. Vypočítá se jako cena vynásobená maximální nabídkou.
 info_circulating_supply_description = Počet mincí aktuálně dostupných a obchodovaných na trhu.
 info_total_supply_description = Celkový počet existujících mincí, včetně uzamčených nebo rezervovaných mincí.
 info_max_supply_title = Maximální nabídka
 info_max_supply_description = Maximální počet mincí, které kdy budou existovat.
-info_perpetual_funding_apr_title = Financování RPSN
-info_perpetual_funding_apr_description = Anualizovaná sazba, jakou longs platí shorts (pokud jsou záporné, shorts platí longs). S financováním nejsou spojeny žádné poplatky, což je peer-to-peer převod mezi uživateli za účelem tlačení cen směrem k spotové ceně.
 info_minimum_amount_title = Minimální částka
 info_minimum_amount_description = V síti %@ je minimální částka pro tuto transakci %@.
 info_swap_minimum_amount_description = %@ vyžaduje minimálně %@, ale částka je %@. Pro pokračování ji navyšte o %@.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = Souhlasit a pokračovat
 # Perpetual
 
 perpetual_positions = Pozice
-perpetual_size = Velikost
-perpetual_margin = Marže
 perpetual_position = Pozice
 perpetual_close_position = Zavřít pozici
 perpetual_pnl = PnL
 perpetual_long = Long
 perpetual_short = Short
-perpetual_entry_price = Vstupní cena
 perpetual_modify = Upravit
-perpetual_reduce_position = Snížit pozici
-perpetual_increase_position = Zvýšit pozici
 perpetual_open_direction = Otevřít %@
 perpetual_close_direction = Zavřít %@
-perpetual_leverage = Finanční páka
-perpetual_auto_close = Automatické zavření
-perpetual_auto_close_take_profit = Take profit
-perpetual_market_price = Tržní cena
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = Zvýšení %@
 perpetual_reduce_direction = Snížit %@
-perpetual_auto_close_expected_profit = Očekávaný zisk
-perpetual_auto_close_expected_loss = Očekávaná ztráta
 perpetual_modify_position = Upravit pozici
-perpetual_auto_close_stop_loss = Zastavit ztrátu
 perpetual_value = Hodnota
-perpetual_unrealized_pnl = Nerealizovaný zisk/ztráta
 perpetual_volume = Objem
-perpetual_all_time_pnl = Celkový PnL
-perpetual_margin_usage = Využití marže
-perpetual_account_leverage = Pákový efekt účtu
-perpetual_margin_cross = Cross
-perpetual_margin_isolated = Izolovaný
-
-# Perpetuals
-
-perpetuals_title = Perpetuals
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = Obchodovat Perpetuals
-perpetuals_markets = Trhy
-perpetuals_empty_state_no_markets_found = Nenalezeny žádné trhy
 
 # Rewards
 

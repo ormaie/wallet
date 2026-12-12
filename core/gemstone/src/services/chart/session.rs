@@ -1,14 +1,13 @@
 use primitives::{Asset, AssetLink, AssetMarket, AssetPrice, ChartCandleStick, ChartPeriod, Currency, Price, PriceAlert};
 
 use super::GemChart;
+use super::candles::{GemCandleChart, candle_chart};
 use super::model::{GemChartData, GemChartStyle};
 use super::rules;
 use super::zoom::GemChartZoom;
 use crate::models::list::GemGroup;
 use crate::models::state::GemLoadState;
 use crate::services::error::GemServiceError;
-use crate::services::perpetual::chart::candle_chart;
-use crate::services::perpetual::model::GemCandleChart;
 
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]
 #[allow(clippy::large_enum_variant)]
@@ -173,7 +172,7 @@ impl GemChartSession {
         let candles = rules::candles_with_price(&self.candles, price);
         let chart = candles
             .last()
-            .and_then(|last| candle_chart(&candles, self.period, rules::candle_price_decimals(last.close), self.currency.clone(), None, &[], self.zoom, utc_offset_seconds));
+            .and_then(|last| candle_chart(&candles, self.period, rules::candle_price_decimals(last.close), self.currency.clone(), self.zoom, utc_offset_seconds));
         match (chart, &self.candles_error) {
             (Some(chart), _) => GemChartPhase::Candles { chart },
             (None, _) if self.needs_candles => GemChartPhase::Loading,

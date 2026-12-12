@@ -1,30 +1,18 @@
-use primitives::{Currency, PerpetualMarginType, Release};
+use primitives::{Currency, Release};
 
-use crate::config::perpetual_config;
 use crate::config::public::PublicUrl;
 use crate::config::social::community_links;
 use crate::formatted_number::GemFormattedNumber;
 use crate::models::list::{GemGroup, GemListRow, GemListRowIcon, GemListRowTitle, GemListSectionFooter, GemListSectionTitle, GemRowAction, GemUrlTarget};
-use crate::percentage::GemPercentageStyle;
 use crate::services::currency;
 use crate::services::localization::GemLocalizedText;
 use crate::services::security::GemLockPeriod;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
-pub struct GemPerpetualDefaults {
-    pub leverage: u8,
-    pub margin_type: u8,
-    pub take_profit_percent: u8,
-    pub stop_loss_percent: u8,
-}
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct PreferencesInput {
     pub currency: Currency,
     pub language: Option<String>,
     pub appearance: String,
-    pub perpetuals_enabled: bool,
-    pub perpetual_defaults: GemPerpetualDefaults,
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
@@ -42,56 +30,6 @@ pub fn leverage_option(value: u8) -> GemPickerOption {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, uniffi::Record)]
-pub struct GemPerpetualPickers {
-    pub leverage: Vec<GemPickerOption>,
-    pub margin_type: Vec<GemPickerOption>,
-    pub take_profit: Vec<GemPickerOption>,
-    pub stop_loss: Vec<GemPickerOption>,
-}
-
-pub fn perpetual_pickers() -> GemPerpetualPickers {
-    GemPerpetualPickers {
-        leverage: perpetual_config::LEVERAGE_OPTIONS.iter().map(|value| leverage_option(*value)).collect(),
-        margin_type: perpetual_config::MARGIN_TYPE_OPTIONS
-            .into_iter()
-            .map(|margin_type| GemPickerOption {
-                value: margin_type_value(&margin_type),
-                label: GemLocalizedText::MarginType { margin_type },
-            })
-            .collect(),
-        take_profit: autoclose_options(perpetual_config::TAKE_PROFIT_PERCENT_OPTIONS),
-        stop_loss: autoclose_options(perpetual_config::STOP_LOSS_PERCENT_OPTIONS),
-    }
-}
-
-pub fn margin_type_value(margin_type: &PerpetualMarginType) -> u8 {
-    perpetual_config::MARGIN_TYPE_OPTIONS.iter().position(|option| option == margin_type).unwrap_or_default() as u8
-}
-
-pub fn margin_type(value: u8) -> PerpetualMarginType {
-    perpetual_config::MARGIN_TYPE_OPTIONS.get(value as usize).cloned().unwrap_or(PerpetualMarginType::Isolated)
-}
-
-fn autoclose_options(values: &[u8]) -> Vec<GemPickerOption> {
-    values
-        .iter()
-        .map(|value| GemPickerOption {
-            value: *value,
-            label: autoclose_label(*value),
-        })
-        .collect()
-}
-
-fn autoclose_label(percent: u8) -> GemLocalizedText {
-    match percent {
-        0 => GemLocalizedText::None,
-        percent => GemLocalizedText::Number {
-            number: GemFormattedNumber::percentage(percent as f64, GemPercentageStyle::UnsignedCompact),
-        },
-    }
-}
-
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct GemSecurityInput {
     pub authentication_enabled: bool,
@@ -101,52 +39,18 @@ pub struct GemSecurityInput {
 
 pub fn preferences_sections(input: PreferencesInput) -> Vec<GemGroup> {
     let link = |title: GemListRowTitle, value: Option<String>, icon: GemListRowIcon, action: GemRowAction| GemListRow::Link { title, value, icon, action };
-    let picker = |title: GemListRowTitle, value: GemLocalizedText, action: GemRowAction| GemListRow::Picker {
-        title,
-        value,
-        icon: GemListRowIcon::None,
-        action,
-    };
-    let pickers = perpetual_pickers();
-    let label = |options: &[GemPickerOption], value: u8| options.iter().find(|option| option.value == value).map(|option| option.label.clone()).unwrap_or(GemLocalizedText::None);
-    vec![
-        GemGroup::untitled(
-            [
-                Some(link(GemListRowTitle::Currency, Some(currency::rules::currency_text(&input.currency)), GemListRowIcon::Currency, GemRowAction::Currency)),
-                input.language.map(|language| link(GemListRowTitle::Language, Some(language), GemListRowIcon::Language, GemRowAction::Language)),
-                Some(link(GemListRowTitle::Appearance, Some(input.appearance), GemListRowIcon::Appearance, GemRowAction::Appearance)),
-                Some(link(GemListRowTitle::Networks, None, GemListRowIcon::Networks, GemRowAction::Networks)),
-                Some(link(GemListRowTitle::Contacts, None, GemListRowIcon::Contacts, GemRowAction::Contacts)),
-            ]
-            .into_iter()
-            .flatten()
-            .collect(),
-        ),
-        GemGroup::untitled(
-            [
-                Some(GemListRow::toggle(GemListRowTitle::Perpetuals, GemListRowIcon::Perpetuals, input.perpetuals_enabled, GemRowAction::Perpetuals)),
-                input
-                    .perpetuals_enabled
-                    .then(|| picker(GemListRowTitle::PerpetualLeverage, label(&pickers.leverage, input.perpetual_defaults.leverage), GemRowAction::PerpetualLeverage)),
-                input
-                    .perpetuals_enabled
-                    .then(|| picker(GemListRowTitle::PerpetualMarginType, label(&pickers.margin_type, input.perpetual_defaults.margin_type), GemRowAction::PerpetualMarginType)),
-                input.perpetuals_enabled.then(|| {
-                    picker(
-                        GemListRowTitle::PerpetualTakeProfit,
-                        label(&pickers.take_profit, input.perpetual_defaults.take_profit_percent),
-                        GemRowAction::PerpetualTakeProfit,
-                    )
-                }),
-                input
-                    .perpetuals_enabled
-                    .then(|| picker(GemListRowTitle::PerpetualStopLoss, label(&pickers.stop_loss, input.perpetual_defaults.stop_loss_percent), GemRowAction::PerpetualStopLoss)),
-            ]
-            .into_iter()
-            .flatten()
-            .collect(),
-        ),
-    ]
+    vec![GemGroup::untitled(
+        [
+            Some(link(GemListRowTitle::Currency, Some(currency::rules::currency_text(&input.currency)), GemListRowIcon::Currency, GemRowAction::Currency)),
+            input.language.map(|language| link(GemListRowTitle::Language, Some(language), GemListRowIcon::Language, GemRowAction::Language)),
+            Some(link(GemListRowTitle::Appearance, Some(input.appearance), GemListRowIcon::Appearance, GemRowAction::Appearance)),
+            Some(link(GemListRowTitle::Networks, None, GemListRowIcon::Networks, GemRowAction::Networks)),
+            Some(link(GemListRowTitle::Contacts, None, GemListRowIcon::Contacts, GemRowAction::Contacts)),
+        ]
+        .into_iter()
+        .flatten()
+        .collect(),
+    )]
 }
 
 pub fn notifications_sections(push_enabled: bool) -> Vec<GemGroup> {
@@ -293,97 +197,17 @@ mod tests {
         assert!(matches!(notifications_sections(false)[0].rows()[0], GemListRow::Toggle { is_on: false, .. }));
     }
 
-    fn preferences_input(perpetuals_enabled: bool, language: Option<&str>) -> PreferencesInput {
+    fn preferences_input(language: Option<&str>) -> PreferencesInput {
         PreferencesInput {
             currency: Currency::GBP,
             language: language.map(str::to_string),
             appearance: "System".to_string(),
-            perpetuals_enabled,
-            perpetual_defaults: GemPerpetualDefaults {
-                leverage: 5,
-                margin_type: 1,
-                take_profit_percent: 25,
-                stop_loss_percent: 10,
-            },
         }
     }
 
     #[test]
-    fn test_the_perpetual_defaults_show_only_once_perpetuals_are_on() {
-        assert_eq!(
-            preferences_sections(preferences_input(false, Some("English"))).last().map(|section| section.rows()),
-            Some(vec![GemListRow::toggle(GemListRowTitle::Perpetuals, GemListRowIcon::Perpetuals, false, GemRowAction::Perpetuals)])
-        );
-        assert_eq!(
-            preferences_sections(preferences_input(true, Some("English")))
-                .last()
-                .map(|section| section.rows().iter().filter_map(row_title).collect::<Vec<_>>()),
-            Some(vec![
-                GemListRowTitle::Perpetuals,
-                GemListRowTitle::PerpetualLeverage,
-                GemListRowTitle::PerpetualMarginType,
-                GemListRowTitle::PerpetualTakeProfit,
-                GemListRowTitle::PerpetualStopLoss
-            ])
-        );
-    }
-
-    #[test]
-    fn test_the_perpetual_pickers_name_every_option_and_the_rows_show_the_saved_one() {
-        let pickers = perpetual_pickers();
-
-        assert_eq!(pickers.leverage.first().map(|option| option.value), Some(1));
-        assert!(
-            pickers
-                .leverage
-                .iter()
-                .all(|option| matches!(option.label, GemLocalizedText::Number { ref number } if number.value == option.value as f64 && number.unit == crate::formatted_number::GemNumberUnit::Multiplier))
-        );
-        assert_eq!(pickers.take_profit.first().map(|option| option.label.clone()), Some(GemLocalizedText::None), "no take profit reads as none");
-        assert_eq!(
-            pickers.margin_type.iter().map(|option| option.label.clone()).collect::<Vec<_>>(),
-            vec![
-                GemLocalizedText::MarginType { margin_type: PerpetualMarginType::Isolated },
-                GemLocalizedText::MarginType { margin_type: PerpetualMarginType::Cross }
-            ],
-            "isolated comes first as the default"
-        );
-        let rows = preferences_sections(preferences_input(true, None)).last().map(|section| section.rows()).unwrap_or_default();
-        assert_eq!(
-            rows[1..],
-            [
-                GemListRow::Picker {
-                    title: GemListRowTitle::PerpetualLeverage,
-                    value: leverage_option(5).label,
-                    icon: GemListRowIcon::None,
-                    action: GemRowAction::PerpetualLeverage,
-                },
-                GemListRow::Picker {
-                    title: GemListRowTitle::PerpetualMarginType,
-                    value: GemLocalizedText::MarginType { margin_type: PerpetualMarginType::Cross },
-                    icon: GemListRowIcon::None,
-                    action: GemRowAction::PerpetualMarginType,
-                },
-                GemListRow::Picker {
-                    title: GemListRowTitle::PerpetualTakeProfit,
-                    value: autoclose_label(25),
-                    icon: GemListRowIcon::None,
-                    action: GemRowAction::PerpetualTakeProfit,
-                },
-                GemListRow::Picker {
-                    title: GemListRowTitle::PerpetualStopLoss,
-                    value: autoclose_label(10),
-                    icon: GemListRowIcon::None,
-                    action: GemRowAction::PerpetualStopLoss,
-                },
-            ],
-            "each row reads its own saved value through the option label"
-        );
-    }
-
-    #[test]
     fn test_the_preference_rows_carry_the_flagged_currency_and_drop_the_language_a_platform_cannot_set() {
-        let sections = preferences_sections(preferences_input(false, Some("English")));
+        let sections = preferences_sections(preferences_input(Some("English")));
 
         assert_eq!(
             sections.first().and_then(|section| section.rows().first().cloned()),
@@ -399,7 +223,7 @@ mod tests {
             Some(vec![GemListRowTitle::Currency, GemListRowTitle::Language, GemListRowTitle::Appearance, GemListRowTitle::Networks, GemListRowTitle::Contacts])
         );
         assert_eq!(
-            preferences_sections(preferences_input(false, None)).first().map(|section| section.rows().iter().filter_map(row_title).collect::<Vec<_>>()),
+            preferences_sections(preferences_input(None)).first().map(|section| section.rows().iter().filter_map(row_title).collect::<Vec<_>>()),
             Some(vec![GemListRowTitle::Currency, GemListRowTitle::Appearance, GemListRowTitle::Networks, GemListRowTitle::Contacts])
         );
     }

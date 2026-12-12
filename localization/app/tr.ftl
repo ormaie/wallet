@@ -203,10 +203,6 @@ settings_price_alerts_title = Fiyat Uyarıları
 settings_hide_balance = Bakiyeyi Gizle
 settings_disable_value = %@ özelliğini devre dışı bırak
 settings_preferences_title = Tercihler
-settings_preferences_perpetual_default_leverage = Varsayılan Kaldıraç
-settings_preferences_perpetual_default_margin = Varsayılan Marj
-settings_preferences_perpetual_default_take_profit = Varsayılan Take Profit
-settings_preferences_perpetual_default_stop_loss = Varsayılan Stop Loss
 settings_appearance_title = Görünüm
 settings_appearance_system = Sistem
 settings_appearance_light = Açık
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = Bu bağlantı güvenilir olmayan bir kayna
 errors_no_data_available = Veri mevcut değil
 errors_dust_threshold_short = Ağ bu miktarı toz olarak değerlendiriyor; ücret miktarın kendisinden daha yüksek.
 errors_swap_minimum_amount = Minimum işlem tutarı %@. Lütfen daha yüksek bir tutar girin.
-errors_perpetual_trigger_price_lower = Tetikleme fiyatı piyasa fiyatından düşük olmalıdır
-errors_perpetual_trigger_price_higher = Tetikleme fiyatı piyasa fiyatından yüksek olmalıdır
 errors_network_error = Ağ hatası: %@
 errors_network_offline = İnternet bağlantısı kesilmiş gibi görünüyor.
 errors_no_internet_connection = İnternet bağlantısı yok
@@ -526,8 +520,6 @@ banner_asset_status_title = Şüpheli Varlık
 banner_asset_status_description = Token güvenli olmayabilir veya yanıltıcı olabilir. Yalnızca tamamen güveniyorsanız devam edin.
 banner_onboarding_title = Cüzdanınız hazır
 banner_onboarding_description = Başlamak için kripto satın alın veya alın
-banner_perpetuals_title = Hyperliquid'de Perpetuals işlemi yapın
-banner_perpetuals_description = Hyperliquid Perpetuals ile para yatırın, işlem yapın ve kazanın
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = Bu işlem %@ ağ ücreti iç
 info_insufficient_balance_title = Yetersiz Bakiye
 info_balance_required_description = Bu işlem %@ gerektirir, ancak yalnızca %@ kullanılabilir. Devam etmek için %@ daha gerekiyor.
 info_account_minimum_balance_title = Minimum bakiye
-info_perpetual_funding_payments_title = Finansman Ödemeleri
-info_perpetual_funding_payments_description = Fonlama ödemeleri, daimi sözleşme fiyatını dayanak varlığın spot fiyatına yakın tutmak için yatırımcılar arasında yapılan periyodik ödemelerdir. Pozitif fonlama, uzun pozisyonların kısa pozisyonlara ödeme yaptığı anlamına gelirken, negatif fonlama, kısa pozisyonların uzun pozisyonlara ödeme yaptığı anlamına gelir.
-info_perpetual_liquidation_price_title = Tasfiye Fiyatı
-info_perpetual_liquidation_price_description = Tasfiye fiyatı, daha fazla kaybın önlenmesi amacıyla pozisyonunuzun otomatik olarak kapatılacağı fiyat seviyesidir. Piyasa fiyatı bu seviyeye ulaştığında pozisyonunuz tasfiye edilir ve marjınızı kaybedersiniz.
-info_perpetual_open_interest_title = Açık Pozisyon
-info_perpetual_open_interest_description = Açık pozisyon, henüz kapatılmamış tüm daimi sözleşmelerin toplam değerini temsil eder. Piyasa faaliyetleri ve likidite hakkında bilgi sağlar.
 info_no_quote_description = Seçilen token çifti için bir fiyat teklifi döndürülemiyor; bunun nedeni muhtemelen düşük miktar, likidite eksikliği veya teknik sınırlamalar olabilir.
 info_stake_reserved_title = Ağ ücreti için ayrıldı
 info_stake_reserved_description = Cüzdanınızda, stake'lerinizi iptal etme veya ödül talep etme gibi işlemlerin ücretlerini karşılamak için küçük bir miktar kalır.
 info_stake_apr_description = Yıllık Yüzde Oranı (APR), kripto paranızı stake ettiğinizde kazanacağınız yıllık ödül oranıdır.
 info_stake_frozen_required_title = Stake için TRX'i dondurun
 info_stake_frozen_required_description = TRON'da staking iki adımdan oluşur. Önce TRX'i dondurun, ardından ödül kazanmak için stake edin.
-info_perpetual_auto_close_description = Pozisyonunuzu belirlenen fiyat seviyelerinde otomatik olarak kapatın. Kâr Al özelliği kazançlarınızı sabitler, Zarar Durdur özelliği ise kayıplarınızı sınırlar.
 info_fully_diluted_valuation_title = Tamamen Seyreltilmiş Değerleme
 info_fully_diluted_valuation_description = Tüm coin'lerin dolaşımda olması durumunda teorik piyasa değeri. Fiyatın maksimum arzla çarpılmasıyla hesaplanır.
 info_circulating_supply_description = Piyasada şu anda mevcut olan ve işlem gören kripto para birimi sayısı.
 info_total_supply_description = Kilitli veya rezerve edilmiş paralar da dahil olmak üzere mevcut toplam para sayısı.
 info_max_supply_title = Maksimum Arz
 info_max_supply_description = Var olabilecek maksimum coin sayısı.
-info_perpetual_funding_apr_title = Finansman APR'si
-info_perpetual_funding_apr_description = Uzun pozisyonların kısa pozisyonlara ödeme yaptığı yıllık oran (negatifse kısa pozisyonlar uzun pozisyonlara öder). Fiyatları spot fiyata doğru itmek için kullanıcılar arasında eşler arası transfer olan finansmanla ilgili herhangi bir ücret yoktur.
 info_minimum_amount_title = Asgari Tutar
 info_minimum_amount_description = %@ ağında, bu işlem için minimum tutar %@.
 info_swap_minimum_amount_description = %@ en az %@ gerektirir, ancak tutar %@. Devam etmek için %@ artırın.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = Kabul et ve Devam Et
 # Perpetual
 
 perpetual_positions = Pozisyonlar
-perpetual_size = Boyut
-perpetual_margin = Marj
 perpetual_position = Pozisyon
 perpetual_close_position = Pozisyonu Kapat
 perpetual_pnl = PnL
 perpetual_long = Uzun
 perpetual_short = Kısa
-perpetual_entry_price = Giriş Fiyatı
 perpetual_modify = Değiştir
-perpetual_reduce_position = Pozisyonu Azalt
-perpetual_increase_position = Pozisyonu Artır
 perpetual_open_direction = %@ Pozisyon Aç
 perpetual_close_direction = %@ Pozisyonu Kapat
-perpetual_leverage = Kaldıraç
-perpetual_auto_close = Otomatik Kapatma
-perpetual_auto_close_take_profit = Kar al
-perpetual_market_price = Piyasa Fiyatı
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = %@ Pozisyonu Artır
 perpetual_reduce_direction = %@ Pozisyonu Azalt
-perpetual_auto_close_expected_profit = Beklenen kar
-perpetual_auto_close_expected_loss = Beklenen kayıp
 perpetual_modify_position = Pozisyonu Değiştir
-perpetual_auto_close_stop_loss = Zarar durdurma
 perpetual_value = Değer
-perpetual_unrealized_pnl = Gerçekleşmemiş Kar ve Zarar
 perpetual_volume = Hacim
-perpetual_all_time_pnl = Toplam PnL
-perpetual_margin_usage = Marj Kullanımı
-perpetual_account_leverage = Hesap Kaldıracı
-perpetual_margin_cross = Çapraz
-perpetual_margin_isolated = İzole
-
-# Perpetuals
-
-perpetuals_title = Perpetuals
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = Perpetuals al-sat
-perpetuals_markets = Piyasalar
-perpetuals_empty_state_no_markets_found = Hiçbir piyasa bulunamadı
 
 # Rewards
 

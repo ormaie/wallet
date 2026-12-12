@@ -23,12 +23,10 @@ import com.gemwallet.android.features.assets.viewmodels.select.models.ListSelect
 import com.gemwallet.android.features.assets.viewmodels.select.models.SelectSearch
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.models.navigation.RouteArgument
-import com.wallet.core.primitives.PerpetualData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +36,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import uniffi.gemstone.GemAssetSelectionServiceInterface
-import uniffi.gemstone.GemPerpetualMarketItem
 import uniffi.gemstone.GemSelectAssetState
 import uniffi.gemstone.GemSelectAssetType
 import uniffi.gemstone.GemWalletSearchResultsInput
@@ -76,18 +73,13 @@ class AssetsResultsViewModel @Inject constructor(
     private val isPullRefreshing = MutableStateFlow(false)
     val refreshing: StateFlow<Boolean> = isPullRefreshing
 
-    private val perpetuals: Flow<List<PerpetualData>> = walletSearchQuery.perpetuals(scope.toGem().searchKey(query), scope, assetsSearchLimit(query))
-
-    private val content: StateFlow<SearchContent<GemWalletSearchResultsView>?> = combine(getSession(), isSearching, sections, perpetuals) { session, searching, sections, perpetuals ->
-        session?.wallet?.let { wallet ->
+    private val content: StateFlow<SearchContent<GemWalletSearchResultsView>?> = combine(getSession(), isSearching, sections) { session, searching, sections ->
+        session?.let {
             val assets = sections.pinned + sections.unpinned
             val input = GemWalletSearchResultsInput(
-                wallet = wallet.toGem(),
-                scope = scope.toGem(),
                 isLoading = searching,
                 assetIds = assets.map { it.asset.id.toIdentifier() },
                 pinnedAssetIds = sections.pinned.map { it.asset.id.toIdentifier() },
-                perpetuals = perpetuals.map { it.toGem() },
             )
             SearchContent(service.walletSearchResultsView(input), assets)
         }
@@ -98,7 +90,6 @@ class AssetsResultsViewModel @Inject constructor(
     val state: StateFlow<GemWalletSearchState> = content.select(viewModelScope, emptySearchState(GemSelectAssetState.LOADING)) { it.view.state }
     val pinnedAssets: StateFlow<List<AssetInfoDataAggregate>> = content.select(viewModelScope, emptyList()) { it.assets(it.view.pinnedAssetIds) }
     val assets: StateFlow<List<AssetInfoDataAggregate>> = content.select(viewModelScope, emptyList()) { it.assets(it.view.assetIds) }
-    val perpetualItems: StateFlow<List<GemPerpetualMarketItem>> = content.select(viewModelScope, emptyList()) { it.view.perpetuals }
 
     init {
         queryState.setTextAndPlaceCursorAtEnd(query)

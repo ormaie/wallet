@@ -153,7 +153,6 @@ remote:
   - Node
   - NodeState
   - Latency
-  - PortfolioType
   - PortfolioChartType
   - PortfolioMarginUsage
   - PortfolioChartData
@@ -267,8 +266,6 @@ mocks:
   - GemAssetItemTrailing
   - GemAssetRowStyle
   - GemAuthenticationPreview
-  - GemAutocloseDraft
-  - GemAutocloseDraftField
   - GemChainRow
   - GemChart
   - GemChartBounds
@@ -308,7 +305,6 @@ mocks:
   - GemHeaderButton
   - GemHeaderButtonAction
   - GemInfoTopic
-  - GemLeverageSelection
   - GemLocalizedText
   - GemNetworkFeeScreen
   - GemNftEntry
@@ -321,11 +317,6 @@ mocks:
   - GemNumberUnit:
       code: USD
   - GemPaymentRecipient
-  - GemPerpetualAmountSession
-  - GemPerpetualDetails
-  - GemPerpetualPositionAction
-  - GemPerpetualTransferData
-  - GemPickerOption
   - GemPrecision
   - GemProviderKind
   - GemProviderRow
@@ -586,23 +577,6 @@ records:
       defaults:
         images.preview.mimeType: '""'
         status: com.wallet.core.primitives.VerificationStatus.Unverified
-  Perpetual:
-    ios: PerpetualRecord
-    android: DbPerpetual
-  PerpetualPosition:
-    keys: [walletId]
-    ios: PerpetualPositionRecord
-    android:
-      record: DbPerpetualPosition
-      fields:
-        takeProfitPrice: takeProfit.price
-        takeProfitType: takeProfit.order_type
-        takeProfitOrderId: takeProfit.order_id
-        stopLossPrice: stopLoss.price
-        stopLossType: stopLoss.order_type
-        stopLossOrderId: stopLoss.order_id
-      defaults:
-        entryPrice: "0.0"
   PriceAlert:
     keys: [id]
     ios: PriceAlertRecord

@@ -13,7 +13,6 @@ import com.gemwallet.android.ui.navigation.routes.RecipientRoute
 import com.gemwallet.android.ui.navigation.routes.SendSelectRoute
 import kotlinx.coroutines.flow.first
 import uniffi.gemstone.GemAmountRequest
-import uniffi.gemstone.GemAmountTransfer
 import uniffi.gemstone.GemPaymentServiceInterface
 import uniffi.gemstone.GemPaymentTarget
 import uniffi.gemstone.Payment
@@ -29,7 +28,7 @@ class PaymentNavigation @Inject constructor(private val getSession: GetSession, 
             is GemPaymentTarget.Verify -> listOf(PaymentVerificationRoute(target.url, target.link))
 
             is GemPaymentTarget.Amount -> listOfNotNull(
-                target.asset.id.toAssetId()?.let { AmountRoute(it, GemAmountRequest.Transfer(GemAmountTransfer.Send(target.payment))) },
+                target.asset.id.toAssetId()?.let { AmountRoute(it, GemAmountRequest.Transfer(target.payment)) },
             )
 
             is GemPaymentTarget.Recipient -> listOfNotNull(

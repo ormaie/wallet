@@ -203,10 +203,6 @@ settings_price_alerts_title = قیمت کے انتباہات
 settings_hide_balance = بیلنس چھپائیں
 settings_disable_value = غیر فعال کریں %@
 settings_preferences_title = ترجیحات
-settings_preferences_perpetual_default_leverage = ڈیفالٹ لیوریج
-settings_preferences_perpetual_default_margin = ڈیفالٹ مارجن
-settings_preferences_perpetual_default_take_profit = ڈیفالٹ ٹیک پرافٹ
-settings_preferences_perpetual_default_stop_loss = ڈیفالٹ اسٹاپ لاس
 settings_appearance_title = ظاہری شکل
 settings_appearance_system = سسٹم
 settings_appearance_light = روشن
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = یہ کنکشن ایک ناقابل اعت
 errors_no_data_available = کوئی ڈیٹا دستیاب نہیں ہے
 errors_dust_threshold_short = نیٹ ورک اس رقم کو دھول سمجھتا ہے — فیس خود رقم سے زیادہ ہے۔
 errors_swap_minimum_amount = کم از کم تجارتی رقم %@ ہے۔ براہ کرم زیادہ رقم درج کریں۔
-errors_perpetual_trigger_price_lower = ٹرگر قیمت مارکیٹ قیمت سے کم ہونی چاہیے
-errors_perpetual_trigger_price_higher = ٹرگر قیمت مارکیٹ قیمت سے زیادہ ہونی چاہیے
 errors_network_error = نیٹ ورک کی خرابی: %@
 errors_network_offline = انٹرنیٹ کنکشن آف لائن معلوم ہوتا ہے۔
 errors_no_internet_connection = انٹرنیٹ کنکشن نہیں ہے
@@ -526,8 +520,6 @@ banner_asset_status_title = مشکوک اثاثہ
 banner_asset_status_description = ٹوکن غیر محفوظ یا گمراہ کن ہو سکتا ہے۔ صرف اس صورت میں آگے بڑھیں جب آپ کو اس پر مکمل اعتماد ہو۔
 banner_onboarding_title = آپ کا والیٹ تیار ہے
 banner_onboarding_description = شروع کرنے کے لیے کریپٹو خریدیں یا وصول کریں۔
-banner_perpetuals_title = Hyperliquid پر Perpetuals ٹریڈ کریں
-banner_perpetuals_description = Hyperliquid perpetual کے ساتھ جمع کریں، تجارت کریں اور کمائیں۔
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = اس لین دین کے لی
 info_insufficient_balance_title = ناکافی بیلنس
 info_balance_required_description = اس لین دین کے لیے %@ درکار ہے، لیکن صرف %@ دستیاب ہے۔ جاری رکھنے کے لیے آپ کو مزید %@ درکار ہیں۔
 info_account_minimum_balance_title = کم از کم بیلنس
-info_perpetual_funding_payments_title = فنڈز کی ادائیگی
-info_perpetual_funding_payments_description = فنڈنگ کی ادائیگیاں تاجروں کے درمیان متواتر ادائیگیاں ہوتی ہیں تاکہ دائمی معاہدے کی قیمت کو بنیادی اثاثہ کی جگہ کی قیمت کے قریب رکھا جا سکے۔ مثبت فنڈنگ کا مطلب ہے لانگ پوزیشنز شارٹ پوزیشنز ادا کرتی ہیں، جبکہ منفی فنڈنگ کا مطلب ہے کہ شارٹ پوزیشنز لانگ پوزیشنز ادا کرتی ہیں۔
-info_perpetual_liquidation_price_title = لیکویڈیشن کی قیمت
-info_perpetual_liquidation_price_description = لیکویڈیشن پرائس قیمت کی سطح ہے جس پر مزید نقصانات کو روکنے کے لیے آپ کی پوزیشن خود بخود بند ہو جائے گی۔ جب مارکیٹ کی قیمت اس سطح تک پہنچ جاتی ہے، تو آپ کی پوزیشن ختم ہو جاتی ہے اور آپ اپنا مارجن کھو دیتے ہیں۔
-info_perpetual_open_interest_title = کھلی دلچسپی
-info_perpetual_open_interest_description = کھلی دلچسپی ان تمام بقایا دائمی معاہدوں کی کل قیمت کی نمائندگی کرتی ہے جن کا تصفیہ نہیں ہوا ہے۔ یہ مارکیٹ کی سرگرمی اور لیکویڈیٹی کے بارے میں بصیرت فراہم کرتا ہے۔
 info_no_quote_description = ممکنہ طور پر کم رقم، لیکویڈیٹی کی کمی، یا تکنیکی حدود کی وجہ سے منتخب کردہ ٹوکن جوڑے کے لیے کوئی اقتباس واپس کرنے سے قاصر ہے۔
 info_stake_reserved_title = نیٹ ورک فیس کے لیے محفوظ ہے
 info_stake_reserved_description = ایک چھوٹی سی رقم آپ کے والیٹ میں رہ جاتی ہے تاکہ ان کارروائیوں کے لیے فیس کو پورا کیا جا سکے جیسے کہ ان اسٹیکنگ یا انعامات کا دعویٰ کرنا۔
 info_stake_apr_description = سالانہ فیصدی شرح (APR) آپ کی کریپٹو کرنسی کو اسٹیک کرنے کے لیے سالانہ انعام کی شرح ہے۔
 info_stake_frozen_required_title = اسٹیک کرنے کے لیے TRX منجمد کریں
 info_stake_frozen_required_description = TRON پر اسٹیکنگ دو مراحل میں ہوتی ہے۔ پہلے TRX منجمد کریں، پھر انعامات کمانے کے لیے اسے اسٹیک کریں۔
-info_perpetual_auto_close_description = اپنی پوزیشن کو مقررہ قیمت کی سطح پر خودکار طور پر بند کریں۔ ٹیک پرافٹ منافع کو محفوظ کرتا ہے، اسٹاپ لاس نقصان کو محدود کرتا ہے۔
 info_fully_diluted_valuation_title = مکمل طور پر کمزور تشخیص
 info_fully_diluted_valuation_description = نظریاتی مارکیٹ کی قیمت اگر تمام سکے گردش میں تھے۔ قیمت کو زیادہ سے زیادہ سپلائی سے ضرب کے حساب سے شمار کیا جاتا ہے۔
 info_circulating_supply_description = سککوں کی تعداد جو فی الحال دستیاب ہے اور مارکیٹ میں تجارت کر رہے ہیں۔
 info_total_supply_description = موجود سکوں کی کل تعداد، بشمول مقفل یا محفوظ سکے
 info_max_supply_title = زیادہ سے زیادہ سپلائی
 info_max_supply_description = سکوں کی زیادہ سے زیادہ تعداد جو کبھی موجود ہوں گے۔
-info_perpetual_funding_apr_title = فنڈنگ APR
-info_perpetual_funding_apr_description = سالانہ شرح جس پر لانگ شارٹس ادا کرتا ہے (اگر منفی، شارٹس لانگ ادا کرتے ہیں)۔ فنڈنگ سے وابستہ کوئی فیس نہیں ہے، جو کہ قیمتوں کو اسپاٹ پرائس کی طرف دھکیلنے کے لیے صارفین کے درمیان پیئر ٹو پیئر ٹرانسفر ہے۔
 info_minimum_amount_title = کم از کم رقم
 info_minimum_amount_description = %@ نیٹ ورک پر، اس ٹرانزیکشن کی کم از کم رقم %@ ہے۔
 info_swap_minimum_amount_description = %@ کے لیے کم از کم %@ درکار ہے، لیکن رقم %@ ہے۔ جاری رکھنے کے لیے اسے %@ بڑھائیں۔
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = اتفاق کریں اور جاری رکھی�
 # Perpetual
 
 perpetual_positions = عہدے
-perpetual_size = سائز
-perpetual_margin = مارجن
 perpetual_position = پوزیشن
 perpetual_close_position = پوزیشن بند کریں
 perpetual_pnl = PnL
 perpetual_long = لانگ
 perpetual_short = شارٹ
-perpetual_entry_price = داخلے کی قیمت
 perpetual_modify = ترمیم کریں
-perpetual_reduce_position = پوزیشن کو کم کریں
-perpetual_increase_position = پوزیشن میں اضافہ کریں
 perpetual_open_direction = کھولیں %@
 perpetual_close_direction = بند کریں %@
-perpetual_leverage = لیوریج
-perpetual_auto_close = آٹو بند
-perpetual_auto_close_take_profit = منافع لے لو
-perpetual_market_price = بازاری قیمت
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = اضافہ کریں %@
 perpetual_reduce_direction = کم کریں %@
-perpetual_auto_close_expected_profit = متوقع منافع
-perpetual_auto_close_expected_loss = متوقع نقصان
 perpetual_modify_position = پوزیشن میں ترمیم کریں
-perpetual_auto_close_stop_loss = اسٹاپ لاس
 perpetual_value = قدر
-perpetual_unrealized_pnl = غیر حقیقی PnL
 perpetual_volume = حجم
-perpetual_all_time_pnl = ہر وقت PnL
-perpetual_margin_usage = مارجن کا استعمال
-perpetual_account_leverage = اکاؤنٹ لیوریج
-perpetual_margin_cross = کراس
-perpetual_margin_isolated = الگ تھلگ
-
-# Perpetuals
-
-perpetuals_title = Perpetuals
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = Perpetuals ٹریڈ کریں
-perpetuals_markets = منڈیاں
-perpetuals_empty_state_no_markets_found = کوئی بازار نہیں ملا
 
 # Rewards
 

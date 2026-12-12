@@ -16,8 +16,6 @@ sealed interface WalletAction {
     data object Buy : Navigation
     data object Swap : Navigation
     data object Portfolio : Navigation
-    data object Perpetuals : Navigation
-    data class OpenPerpetual(val assetId: AssetId) : Navigation
     data class OpenAsset(val assetId: AssetId) : Navigation
     data object OpenCollections : Navigation
     data class OpenNftCollection(val collectionId: String) : Navigation

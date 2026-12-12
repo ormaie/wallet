@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use primitives::currency::Currency;
-use primitives::{Asset, AssetBasic, AssetId, PerpetualId, Wallet, WalletType};
+use primitives::{Asset, AssetBasic, AssetId, Wallet, WalletType};
 
 use super::model::{
     GemAssetAction, GemAssetFilter, GemSelectAssetFlow, GemSelectAssetType, GemSelectAssetWalletFlow, GemWalletSearchInput, GemWalletSearchLimits, GemWalletSearchResultsInput, GemWalletSearchResultsView, GemWalletSearchView,
@@ -11,7 +11,6 @@ use crate::services::chain::rules as chain_rules;
 
 use crate::services::balance::GemBalanceService;
 use crate::services::error::GemServiceError;
-use crate::services::perpetual::GemPerpetualService;
 use crate::services::preferences::GemPreferencesService;
 use crate::services::search::{GemSearchScope, GemSearchService};
 use crate::services::swap::GemSwapService;
@@ -25,7 +24,6 @@ pub struct GemAssetSelectionService {
     balances: Arc<GemBalanceService>,
     recent_activity: Arc<GemRecentActivityService>,
     preferences: Arc<GemPreferencesService>,
-    perpetuals: Arc<GemPerpetualService>,
     session: Arc<GemWalletSessionService>,
     swap: Arc<GemSwapService>,
 }
@@ -38,7 +36,6 @@ impl GemAssetSelectionService {
         balances: Arc<GemBalanceService>,
         recent_activity: Arc<GemRecentActivityService>,
         preferences: Arc<GemPreferencesService>,
-        perpetuals: Arc<GemPerpetualService>,
         session: Arc<GemWalletSessionService>,
         swap: Arc<GemSwapService>,
     ) -> Self {
@@ -47,7 +44,6 @@ impl GemAssetSelectionService {
             balances,
             recent_activity,
             preferences,
-            perpetuals,
             session,
             swap,
         }
@@ -56,11 +52,6 @@ impl GemAssetSelectionService {
     pub fn flow(&self, select_type: GemSelectAssetType) -> GemSelectAssetFlow {
         let assets = match &select_type {
             GemSelectAssetType::SwapReceive { pay_asset_id: Some(pay_asset_id) } => Some(GemAssetFilter::from(self.swap.supported_assets(pay_asset_id.clone()))),
-            GemSelectAssetType::Deposit => self
-                .session
-                .current_wallet_id()
-                .ok()
-                .map(|wallet_id| GemAssetFilter::asset_ids(self.perpetuals.deposit_assets(wallet_id).into_iter().map(|asset| asset.id).collect())),
             _ => None,
         };
         rules::select_asset_flow(select_type, assets)
@@ -72,14 +63,12 @@ impl GemAssetSelectionService {
 
     pub fn wallet_search_view(&self, input: GemWalletSearchInput) -> GemWalletSearchView {
         let shows_recents = self.flow(GemSelectAssetType::WalletSearch).shows_recents(!input.query.is_empty(), input.recents > 0);
-        let shows_perpetuals = self.shows_perpetuals(&input.wallet);
         let shows_add_token = self.wallet_flow(GemSelectAssetType::WalletSearch, input.wallet.clone()).shows_add_token;
-        rules::wallet_search_view(input, shows_recents, shows_perpetuals, shows_add_token)
+        rules::wallet_search_view(input, shows_recents, shows_add_token)
     }
 
     pub fn wallet_search_results_view(&self, input: GemWalletSearchResultsInput) -> GemWalletSearchResultsView {
-        let shows_perpetuals = self.shows_perpetuals(&input.wallet);
-        rules::wallet_search_results_view(input, shows_perpetuals)
+        rules::wallet_search_results_view(input)
     }
 
     pub fn get_currency(&self) -> Currency {
@@ -117,17 +106,7 @@ impl GemAssetSelectionService {
         Ok(GemToast::pinned(asset.name, pinned))
     }
 
-    pub async fn set_perpetual_pinned(&self, perpetual_id: PerpetualId, name: String, pinned: bool) -> Result<GemToast, GemServiceError> {
-        self.perpetuals.set_pinned(perpetual_id, name, pinned).await
-    }
-
     pub async fn add_recent(&self, action: GemAssetAction, asset: Asset) -> Result<(), GemServiceError> {
         self.recent_activity.add_recent(action, asset).await
-    }
-}
-
-impl GemAssetSelectionService {
-    fn shows_perpetuals(&self, wallet: &Wallet) -> bool {
-        self.preferences.show_perpetuals(wallet.wallet_type, wallet.chains())
     }
 }

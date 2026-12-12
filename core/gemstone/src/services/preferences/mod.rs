@@ -11,9 +11,8 @@ use primitives::ChartPeriod;
 
 use crate::services::chart::GemChartStyle;
 use primitives::currency::Currency;
-use primitives::{Appearance, AssetId, Chain, ConfigResponse, Device, PerpetualMarginType, WalletType};
+use primitives::{Appearance, AssetId, Chain, ConfigResponse, Device, WalletType};
 
-use crate::config::perpetual_config;
 use crate::services::assets::AssetList;
 use primitives::unix_seconds;
 
@@ -23,7 +22,6 @@ const PRICE_ALERTS_ENABLED: &str = "price_alerts_enabled";
 const CURRENCY: &str = "currency";
 const CHART_PERIOD: &str = "chart_period";
 const CHART_STYLE_CANDLES: &str = "chart_style_candles";
-const PERPETUAL_CHART_PERIOD: &str = "perpetual_chart_period";
 const PUSH_NOTIFICATIONS_ENABLED: &str = "is_push_notifications_enabled";
 const NOTIFICATIONS_ASKED_AT: &str = "notifications_asked_at";
 const PUSH_NOTIFICATIONS_DECLINED: &str = "push_notifications_declined";
@@ -34,14 +32,7 @@ const SELL_ASSETS_VERSION: &str = "sell_assets_version";
 const SWAP_ASSETS_VERSION: &str = "swap_assets_version";
 const ASSET_UPDATED_AT: &str = "asset_updated_at";
 const EXPLORER_NAME: &str = "explorer_name";
-const PERPETUAL_MARKETS_UPDATED_AT: &str = "perpetual_markets_updated_at";
-const PERPETUAL_PRICES_UPDATED_AT: &str = "perpetual_prices_updated_at";
 const SWAP_SLIPPAGE_BPS: &str = "swap_slippage_bps";
-const PERPETUAL_LEVERAGE: &str = "perpetual_leverage";
-const PERPETUAL_MARGIN_TYPE: &str = "perpetual_margin_type";
-const PERPETUAL_TAKE_PROFIT: &str = "perpetual_take_profit";
-const PERPETUAL_STOP_LOSS: &str = "perpetual_stop_loss";
-const IS_PERPETUAL_ENABLED: &str = "is_perpetual_enabled";
 const IS_HIDE_BALANCE_ENABLED: &str = "is_hide_balance_enabled";
 const IS_DEVELOPER_ENABLED: &str = "is_developer_enabled";
 const IS_ACCEPT_TERMS_COMPLETED: &str = "is_accept_terms_completed";
@@ -83,14 +74,6 @@ impl GemPreferencesService {
 
     pub fn is_push_notifications_enabled(&self) -> bool {
         self.store.get(PUSH_NOTIFICATIONS_ENABLED.to_string()).as_deref() == Some("true")
-    }
-
-    pub fn is_perpetual_enabled(&self) -> bool {
-        rules::flag(self.store.get(IS_PERPETUAL_ENABLED.to_string()))
-    }
-
-    pub fn set_perpetual_enabled(&self, enabled: bool) -> Result<(), GemServiceError> {
-        self.set_observed(IS_PERPETUAL_ENABLED, enabled.to_string())
     }
 
     pub fn is_hide_balance_enabled(&self) -> bool {
@@ -166,10 +149,6 @@ impl GemPreferencesService {
         self.store.set(NOTIFICATIONS_ASKED_AT.to_string(), now.to_string())
     }
 
-    pub fn show_perpetuals(&self, wallet_type: WalletType, chains: Vec<Chain>) -> bool {
-        crate::services::perpetual::rules::show_perpetuals(self.is_perpetual_enabled(), wallet_type, &chains)
-    }
-
     pub fn get_chart_period(&self) -> ChartPeriod {
         self.store.get(CHART_PERIOD.to_string()).and_then(|value| ChartPeriod::from_str(&value).ok()).unwrap_or(ChartPeriod::Day)
     }
@@ -199,38 +178,6 @@ impl GemPreferencesService {
         crate::services::wallet::rules::show_collections(wallet_type, &chains)
     }
 
-    pub fn get_perpetual_leverage(&self) -> u8 {
-        rules::percent_or_default(self.store.get(PERPETUAL_LEVERAGE.to_string()), perpetual_config::DEFAULT_LEVERAGE)
-    }
-
-    pub fn set_perpetual_leverage(&self, leverage: u8) -> Result<(), GemServiceError> {
-        self.set_observed(PERPETUAL_LEVERAGE, leverage.to_string())
-    }
-
-    pub fn get_perpetual_margin_type(&self) -> PerpetualMarginType {
-        self.store.get(PERPETUAL_MARGIN_TYPE.to_string()).and_then(|value| value.parse().ok()).unwrap_or(PerpetualMarginType::Isolated)
-    }
-
-    pub fn set_perpetual_margin_type(&self, margin_type: PerpetualMarginType) -> Result<(), GemServiceError> {
-        self.set_observed(PERPETUAL_MARGIN_TYPE, margin_type.as_ref().to_string())
-    }
-
-    pub fn get_perpetual_take_profit_percent(&self) -> u8 {
-        rules::percent_or_default(self.store.get(PERPETUAL_TAKE_PROFIT.to_string()), perpetual_config::DEFAULT_TAKE_PROFIT_PERCENT)
-    }
-
-    pub fn set_perpetual_take_profit_percent(&self, percent: u8) -> Result<(), GemServiceError> {
-        self.set_observed(PERPETUAL_TAKE_PROFIT, percent.to_string())
-    }
-
-    pub fn get_perpetual_stop_loss_percent(&self) -> u8 {
-        rules::percent_or_default(self.store.get(PERPETUAL_STOP_LOSS.to_string()), perpetual_config::DEFAULT_STOP_LOSS_PERCENT)
-    }
-
-    pub fn set_perpetual_stop_loss_percent(&self, percent: u8) -> Result<(), GemServiceError> {
-        self.set_observed(PERPETUAL_STOP_LOSS, percent.to_string())
-    }
-
     pub fn get_swap_slippage_bps(&self) -> Option<u32> {
         rules::swap_slippage_bps(self.store.get(SWAP_SLIPPAGE_BPS.to_string()))
     }
@@ -242,12 +189,6 @@ impl GemPreferencesService {
         }
     }
 
-    pub fn get_perpetual_chart_period(&self) -> ChartPeriod {
-        self.store.get(PERPETUAL_CHART_PERIOD.to_string()).and_then(|value| ChartPeriod::from_str(&value).ok()).unwrap_or(ChartPeriod::Day)
-    }
-    pub fn set_perpetual_chart_period(&self, period: ChartPeriod) -> Result<(), GemServiceError> {
-        self.store.set(PERPETUAL_CHART_PERIOD.to_string(), period.as_ref().to_string())
-    }
     fn is_push_notifications_declined(&self) -> bool {
         self.store.get(PUSH_NOTIFICATIONS_DECLINED.to_string()).as_deref() == Some("true")
     }
@@ -270,22 +211,6 @@ impl GemPreferencesService {
 
     pub fn set_skipped_app_version(&self, version: String) -> Result<(), GemServiceError> {
         self.store.set(SKIPPED_APP_VERSION.to_string(), version)
-    }
-
-    pub fn get_perpetual_markets_updated_at(&self) -> Option<i64> {
-        self.get_timestamp(PERPETUAL_MARKETS_UPDATED_AT)
-    }
-
-    pub fn set_perpetual_markets_updated_at(&self, timestamp: Option<i64>) -> Result<(), GemServiceError> {
-        self.set_timestamp(PERPETUAL_MARKETS_UPDATED_AT, timestamp)
-    }
-
-    pub fn get_perpetual_prices_updated_at(&self) -> Option<i64> {
-        self.get_timestamp(PERPETUAL_PRICES_UPDATED_AT)
-    }
-
-    pub fn set_perpetual_prices_updated_at(&self, timestamp: Option<i64>) -> Result<(), GemServiceError> {
-        self.set_timestamp(PERPETUAL_PRICES_UPDATED_AT, timestamp)
     }
 
     fn get_timestamp(&self, key: &str) -> Option<i64> {
@@ -422,15 +347,14 @@ mod tests {
 
         service.set_currency(Currency::EUR).unwrap();
         service.set_developer_enabled(true).unwrap();
-        service.set_perpetual_enabled(true).unwrap();
-        assert_eq!(count(), 3);
+        assert_eq!(count(), 2);
 
         service.set_price_alerts_enabled(true).unwrap();
         service.set_device_registered(true).unwrap();
-        assert_eq!(count(), 3, "internal bookkeeping does not redraw the apps");
+        assert_eq!(count(), 2, "internal bookkeeping does not redraw the apps");
 
         service.clear().unwrap();
-        assert_eq!(count(), 4);
+        assert_eq!(count(), 3);
     }
 
     #[test]

@@ -18,7 +18,6 @@ pub enum GemTransactionFilter {
     Swaps,
     Stake,
     SmartContract,
-    Perpetuals,
     Others,
 }
 
@@ -268,7 +267,6 @@ pub enum GemTransactionHeaderAction {
     Asset { asset_id: AssetId },
     Nft { asset_id: NFTAssetId },
     Swap { from_asset_id: AssetId, to_asset_id: AssetId },
-    Perpetual { asset_id: AssetId },
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]

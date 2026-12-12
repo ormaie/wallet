@@ -41,24 +41,12 @@ fun AssetScreen(onAction: (AssetAction.Navigation) -> Unit) {
         onAction = { action ->
             when (action) {
                 AssetAction.Refresh -> viewModel.refresh()
-
                 AssetAction.TransactionsEndReached -> viewModel.onTransactionsEndReached()
-
                 AssetAction.Pin -> viewModel.pin()
-
                 AssetAction.Add -> viewModel.add()
-
                 AssetAction.TogglePriceAlert -> viewModel.togglePriceAlert()
-
                 is AssetAction.CloseBanner -> viewModel.closeBanner(action.key)
-
                 is AssetAction.OpenUrl -> uriHandler.open(context, action.url)
-
-                AssetAction.OpenPerpetuals -> {
-                    viewModel.enablePerpetuals()
-                    onAction(AssetAction.OpenPerpetuals)
-                }
-
                 is AssetAction.Navigation -> onAction(action)
             }
         },

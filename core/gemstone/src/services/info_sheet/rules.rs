@@ -38,8 +38,6 @@ pub fn sheet(topic: &GemInfoTopic, platform: Platform) -> GemInfoSheet {
         GemInfoTopic::NoQuote => info_sheet(GemInfoTitle::NoQuote, GemInfoDescription::NoQuote, GemInfoImage::Logo, learn_more(DocsUrl::NoQuotes)),
         GemInfoTopic::PriceImpact => info_sheet(GemInfoTitle::PriceImpact, GemInfoDescription::PriceImpact, GemInfoImage::Logo, learn_more(DocsUrl::PriceImpact)),
         GemInfoTopic::Slippage => info_sheet(GemInfoTitle::Slippage, GemInfoDescription::Slippage, GemInfoImage::Logo, learn_more(DocsUrl::Slippage)),
-        GemInfoTopic::OpenInterest => info_sheet(GemInfoTitle::OpenInterest, GemInfoDescription::OpenInterest, GemInfoImage::Logo, learn_more(DocsUrl::PerpetualsOpenInterest)),
-        GemInfoTopic::FundingApr => info_sheet(GemInfoTitle::FundingApr, GemInfoDescription::FundingApr, GemInfoImage::Logo, learn_more(DocsUrl::PerpetualsFundingRate)),
         GemInfoTopic::StakeApr { chain } => info_sheet(GemInfoTitle::Apr, GemInfoDescription::Apr, chain_logo(*chain), learn_more(DocsUrl::StakingAPR)),
         GemInfoTopic::StakeLockTime { chain } => info_sheet(GemInfoTitle::LockTime, GemInfoDescription::LockTime, chain_logo(*chain), learn_more(DocsUrl::StakingLockTime)),
         GemInfoTopic::StakeActivating { chain } => info_sheet(
@@ -61,9 +59,6 @@ pub fn sheet(topic: &GemInfoTopic, platform: Platform) -> GemInfoSheet {
             GemInfoImage::TransactionState { icon: icon.clone(), tone: *tone },
             learn_more(DocsUrl::TransactionStatus),
         ),
-        GemInfoTopic::AutoClose => info_sheet(GemInfoTitle::AutoClose, GemInfoDescription::AutoClose, GemInfoImage::Logo, learn_more(DocsUrl::PerpetualsAutoclose)),
-        GemInfoTopic::LiquidationPrice => info_sheet(GemInfoTitle::LiquidationPrice, GemInfoDescription::LiquidationPrice, GemInfoImage::Logo, learn_more(DocsUrl::PerpetualsLiquidationPrice)),
-        GemInfoTopic::FundingPayments => info_sheet(GemInfoTitle::FundingPayments, GemInfoDescription::FundingPayments, GemInfoImage::Logo, learn_more(DocsUrl::PerpetualsFundingPayments)),
         GemInfoTopic::FullyDilutedValuation => info_sheet(GemInfoTitle::FullyDilutedValuation, GemInfoDescription::FullyDilutedValuation, GemInfoImage::Logo, None),
         GemInfoTopic::CirculatingSupply => info_sheet(GemInfoTitle::CirculatingSupply, GemInfoDescription::CirculatingSupply, GemInfoImage::Logo, None),
         GemInfoTopic::TotalSupply => info_sheet(GemInfoTitle::TotalSupply, GemInfoDescription::TotalSupply, GemInfoImage::Logo, None),

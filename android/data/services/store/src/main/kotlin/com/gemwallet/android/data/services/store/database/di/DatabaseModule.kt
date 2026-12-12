@@ -16,8 +16,6 @@ import com.gemwallet.android.data.services.store.database.GemDatabase
 import com.gemwallet.android.data.services.store.database.InAppNotificationsDao
 import com.gemwallet.android.data.services.store.database.NftDao
 import com.gemwallet.android.data.services.store.database.NodesDao
-import com.gemwallet.android.data.services.store.database.PerpetualDao
-import com.gemwallet.android.data.services.store.database.PerpetualPositionDao
 import com.gemwallet.android.data.services.store.database.PriceAlertsDao
 import com.gemwallet.android.data.services.store.database.PricesDao
 import com.gemwallet.android.data.services.store.database.RoomStoreTransactionRunner
@@ -144,14 +142,6 @@ object DatabaseModule {
     @Singleton
     @Provides
     fun provideAssetListDao(db: GemDatabase): AssetListDao = db.assetListDao()
-
-    @Singleton
-    @Provides
-    fun providePerpetualDao(db: GemDatabase): PerpetualDao = db.perpetualDao()
-
-    @Singleton
-    @Provides
-    fun providePerpetualPositionDao(db: GemDatabase): PerpetualPositionDao = db.perpetualPositionDao()
 
     @Singleton
     @Provides

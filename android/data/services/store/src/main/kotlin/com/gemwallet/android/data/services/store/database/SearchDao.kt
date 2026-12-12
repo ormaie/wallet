@@ -17,21 +17,12 @@ interface SearchDao {
     @Query("DELETE FROM search WHERE `query` = :query AND assetId IS NOT NULL")
     suspend fun deleteAssets(query: String)
 
-    @Query("DELETE FROM search WHERE `query` = :query AND perpetualId IS NOT NULL")
-    suspend fun deletePerpetuals(query: String)
-
     @Query("DELETE FROM search WHERE `query` = :query AND listId IS NOT NULL")
     suspend fun deleteLists(query: String)
 
     @Transaction
     suspend fun putAssets(query: String, records: List<DbSearch>) {
         deleteAssets(query)
-        insert(records)
-    }
-
-    @Transaction
-    suspend fun putPerpetuals(query: String, records: List<DbSearch>) {
-        deletePerpetuals(query)
         insert(records)
     }
 
@@ -43,7 +34,4 @@ interface SearchDao {
 
     @Query("SELECT COUNT(*) FROM search WHERE `query` = :query AND assetId IS NOT NULL")
     fun hasAssetPriorities(query: String): Flow<Int>
-
-    @Query("SELECT COUNT(*) FROM search WHERE `query` = :query AND perpetualId IS NOT NULL")
-    fun hasPerpetualPriorities(query: String): Flow<Int>
 }

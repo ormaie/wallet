@@ -4,35 +4,21 @@ use std::sync::{Arc, Mutex, PoisonError};
 use gem_bitcoin::signer::{build_transfer_psbt, decode_psbt_base64, extract_signed_psbt_transaction};
 use gem_derivation::default_derivation_path;
 use gem_evm::eip712::hash_typed_data;
-use gem_evm::signer::{
-    Eip1559Transaction, attach_typed_data_signature, build_unsigned_eip1559_transactions,
-};
-use gem_hypercore::signer::{
-    HyperCoreSignStep, build_hypercore_sign_steps, complete_hypercore_user_step,
-};
+use gem_evm::signer::{Eip1559Transaction, attach_typed_data_signature, build_unsigned_eip1559_transactions};
+use gem_hypercore::signer::{HyperCoreSignStep, build_hypercore_sign_steps, complete_hypercore_user_step};
 use gem_solana::signer::{UnsignedSolanaTransaction, build_unsigned_solana_transaction};
 use gem_tron::signer::{UnsignedTronTransaction, build_unsigned_tron_transactions};
 use primitives::swap::SwapQuoteDataType;
-use primitives::{
-    BitcoinChain, Chain, ChainType, SignerError, SignerInput, TransactionInputType, TransactionType,
-    TransferDataOutputType, decode_hex, hex,
-};
+use primitives::{BitcoinChain, Chain, ChainType, SignerError, SignerInput, TransactionInputType, TransactionType, TransferDataOutputType, decode_hex, hex};
 use swapper::Quote;
 use swapper::permit2_data::PermitSingle;
 
 use super::error::sign_error;
-use super::{
-    GemConfirmData, GemConfirmError, GemConfirmInput, GemConfirmTransferService, GemSubmitResult,
-    SendInput,
-};
+use super::{GemConfirmData, GemConfirmError, GemConfirmInput, GemConfirmTransferService, GemSubmitResult, SendInput};
 use crate::models::transaction::GemSignedTransaction;
-use crate::signer::{
-    expected_transaction_types, payment_approval_signer_input, swap_transfer_signer_input,
-};
+use crate::signer::{expected_transaction_types, payment_approval_signer_input, swap_transfer_signer_input};
 use crate::ur::{
-    EthDataType, SolSignType, TronDataType, UrDecoder, UrReceiveOutcome,
-    decode_signature_ur, encode_crypto_psbt, encode_eth_sign_request, encode_sol_sign_request,
-    encode_tron_sign_request, extract_eip712_chain_id, generate_request_id,
+    EthDataType, SolSignType, TronDataType, UrDecoder, UrReceiveOutcome, decode_signature_ur, encode_crypto_psbt, encode_eth_sign_request, encode_sol_sign_request, encode_tron_sign_request, extract_eip712_chain_id, generate_request_id,
     parse_master_fingerprint,
 };
 
@@ -115,10 +101,7 @@ enum PendingQrTask {
 impl PendingQrTask {
     fn ur_type(&self) -> &'static str {
         match self {
-            Self::Permit2 { .. }
-            | Self::EvmTransaction { .. }
-            | Self::EvmTypedData { .. }
-            | Self::HyperCoreTypedData { .. } => "eth-sign-request",
+            Self::Permit2 { .. } | Self::EvmTransaction { .. } | Self::EvmTypedData { .. } | Self::HyperCoreTypedData { .. } => "eth-sign-request",
             Self::BitcoinPsbt { .. } => "crypto-psbt",
             Self::SolanaTransaction { .. } => "sol-sign-request",
             Self::TronTransaction { .. } => "tron-sign-request",
@@ -183,11 +166,7 @@ impl QrSignState {
 enum StepResolution {
     Progress { received: u32, expected: u32 },
     SignedTransaction(GemSignedTransaction),
-    SignedPermit2 {
-        quote: Quote,
-        permit_single: PermitSingle,
-        signature: Vec<u8>,
-    },
+    SignedPermit2 { quote: Quote, permit_single: PermitSingle, signature: Vec<u8> },
 }
 
 #[derive(uniffi::Object)]
@@ -197,10 +176,7 @@ pub struct GemQrSignSession {
 }
 
 impl GemQrSignSession {
-    pub(super) fn prepare(
-        service: Arc<GemConfirmTransferService>,
-        input: SendInput,
-    ) -> Result<Arc<Self>, GemConfirmError> {
+    pub(super) fn prepare(service: Arc<GemConfirmTransferService>, input: SendInput) -> Result<Arc<Self>, GemConfirmError> {
         let chain = input.confirm.input.transfer.input_type.get_asset().chain();
         let master_fingerprint = service
             .qr_signer_xfp(&input.wallet.id)
@@ -210,29 +186,18 @@ impl GemQrSignSession {
             .map_err(|error| qr_sign_error(chain, error.to_string()))?;
 
         let transfer = &input.confirm.input.transfer;
-        if let (Some(quote), Some(approval)) = (
-            &input.swap_quote,
-            transfer
-                .input_type
-                .get_swap_data()
-                .ok()
-                .and_then(|swap| swap.data.permit2.clone()),
-        ) {
+        if let (Some(quote), Some(approval)) = (&input.swap_quote, transfer.input_type.get_swap_data().ok().and_then(|swap| swap.data.permit2.clone())) {
             if chain.chain_type() != ChainType::Ethereum || chain == Chain::Tempo {
                 return Err(qr_sign_error(chain, format!("Permit2 QR signing is not supported on {chain}")));
             }
             let (permit_single, message) = service.swap.permit2_signing_data(quote, &approval)?;
-            let typed_data_json = from_utf8(&message.data)
-                .map_err(|_| qr_sign_error(chain, "invalid Permit2 EIP-712 UTF-8".to_string()))?
-                .to_string();
-            hash_typed_data(&typed_data_json)
-                .map_err(|error| sign_error(&transfer.input_type, error.into()))?;
+            let typed_data_json = from_utf8(&message.data).map_err(|_| qr_sign_error(chain, "invalid Permit2 EIP-712 UTF-8".to_string()))?.to_string();
+            hash_typed_data(&typed_data_json).map_err(|error| sign_error(&transfer.input_type, error.into()))?;
             let account = &input.confirm.input.from;
             let derivation_path = effective_derivation_path(chain, &account.derivation_path);
             let address_bytes = decode_evm_address(&account.address, chain)?;
             let request_id = generate_request_id().map_err(|error| qr_sign_error(chain, error.to_string()))?;
-            let chain_id = extract_eip712_chain_id(&typed_data_json)
-                .or_else(|| input.confirm.metadata.get_chain_id().ok().and_then(|id| id.parse::<u64>().ok()));
+            let chain_id = extract_eip712_chain_id(&typed_data_json).or_else(|| input.confirm.metadata.get_chain_id().ok().and_then(|id| id.parse::<u64>().ok()));
             let ur_frames = encode_eth_sign_request(
                 request_id,
                 typed_data_json.as_bytes(),
@@ -268,10 +233,7 @@ impl GemQrSignSession {
         }
 
         let slots = build_qr_slots(&input, master_fingerprint)?;
-        let pending_count = slots
-            .iter()
-            .filter(|slot| matches!(slot, QrSlot::Pending(_)))
-            .count() as u32;
+        let pending_count = slots.iter().filter(|slot| matches!(slot, QrSlot::Pending(_))).count() as u32;
         if pending_count == 0 {
             return Err(qr_sign_error(chain, "transaction requires no QR signature".to_string()));
         }
@@ -293,10 +255,7 @@ impl GemQrSignSession {
 #[uniffi::export]
 impl GemQrSignSession {
     pub fn current_step(&self) -> Option<GemQrSignStep> {
-        self.state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .current_step()
+        self.state.lock().unwrap_or_else(PoisonError::into_inner).current_step()
     }
 
     pub async fn receive_frame(&self, payload: String) -> Result<GemQrSignOutcome, GemConfirmError> {
@@ -304,11 +263,7 @@ impl GemQrSignSession {
             let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
             let chain = state.input.confirm.input.transfer.input_type.get_asset().chain();
             let input_type = state.input.confirm.input.transfer.input_type.clone();
-            let Some(pending_index) = state
-                .slots
-                .iter()
-                .position(|slot| matches!(slot, QrSlot::Pending(_)))
-            else {
+            let Some(pending_index) = state.slots.iter().position(|slot| matches!(slot, QrSlot::Pending(_))) else {
                 return Ok(GemQrSignOutcome::ReadyToSubmit);
             };
 
@@ -333,31 +288,19 @@ impl GemQrSignSession {
                         None => Ok(GemQrSignOutcome::ReadyToSubmit),
                     };
                 }
-                StepResolution::SignedPermit2 {
-                    quote,
-                    permit_single,
-                    signature,
-                } => {
+                StepResolution::SignedPermit2 { quote, permit_single, signature } => {
                     state.decoder = UrDecoder::new();
-                    (
-                        state.input.clone(),
-                        state.master_fingerprint,
-                        quote,
-                        permit_single,
-                        signature,
-                    )
+                    (state.input.clone(), state.master_fingerprint, quote, permit_single, signature)
                 }
             }
         };
 
         let (current_input, master_fingerprint, quote, permit_single, signature) = permit_rebuild;
-        let rebuilt_transfer = Box::pin(self.service.swap.build_transfer_with_permit_signature(
-            &current_input.wallet,
-            &quote,
-            &current_input.confirm.input.transfer,
-            permit_single,
-            signature,
-        ))
+        let rebuilt_transfer = Box::pin(
+            self.service
+                .swap
+                .build_transfer_with_permit_signature(&current_input.wallet, &quote, &current_input.confirm.input.transfer, permit_single, signature),
+        )
         .await?;
 
         let updated_input = SendInput {
@@ -372,10 +315,7 @@ impl GemQrSignSession {
             ..current_input
         };
         let new_slots = build_qr_slots(&updated_input, master_fingerprint)?;
-        let new_pending = new_slots
-            .iter()
-            .filter(|slot| matches!(slot, QrSlot::Pending(_)))
-            .count() as u32;
+        let new_pending = new_slots.iter().filter(|slot| matches!(slot, QrSlot::Pending(_))).count() as u32;
 
         let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
         state.input = updated_input;
@@ -392,48 +332,31 @@ impl GemQrSignSession {
         let (input, signed) = {
             let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
             let chain = state.input.confirm.input.transfer.input_type.get_asset().chain();
-            let signed = state
-                .all_ready()
-                .ok_or_else(|| qr_sign_error(chain, "QR signing is not complete".to_string()))?;
+            let signed = state.all_ready().ok_or_else(|| qr_sign_error(chain, "QR signing is not complete".to_string()))?;
             (state.input.clone(), signed)
         };
         Box::pin(self.service.finish_submit(input, signed)).await
     }
 }
 
-fn resolve_incoming_frame(
-    decoder: &mut UrDecoder,
-    task: &PendingQrTask,
-    input_type: &TransactionInputType,
-    chain: Chain,
-    payload: &str,
-) -> Result<StepResolution, GemConfirmError> {
+fn resolve_incoming_frame(decoder: &mut UrDecoder, task: &PendingQrTask, input_type: &TransactionInputType, chain: Chain, payload: &str) -> Result<StepResolution, GemConfirmError> {
     let trimmed = payload.trim();
     if let PendingQrTask::BitcoinPsbt {
-        signer_input,
-        transaction_type,
-        sequence,
-        ..
+        signer_input, transaction_type, sequence, ..
     } = task
     {
         if trimmed.starts_with(PSBT_BASE64_PREFIX) {
-            let psbt_bytes = decode_psbt_base64(trimmed)
-                .map_err(|error| sign_error(input_type, error.into()))?;
-            let raw_tx = extract_signed_psbt_transaction(BitcoinChain::Bitcoin, signer_input, &psbt_bytes)
-                .map_err(|error| sign_error(input_type, error.into()))?;
+            let psbt_bytes = decode_psbt_base64(trimmed).map_err(|error| sign_error(input_type, error.into()))?;
+            let raw_tx = extract_signed_psbt_transaction(BitcoinChain::Bitcoin, signer_input, &psbt_bytes).map_err(|error| sign_error(input_type, error.into()))?;
             return Ok(StepResolution::SignedTransaction(GemSignedTransaction {
                 data: raw_tx,
                 transaction_type: transaction_type.clone(),
                 sequence: *sequence,
             }));
         }
-        if trimmed.len() >= PSBT_MAGIC_HEX.len()
-            && trimmed[..PSBT_MAGIC_HEX.len()].eq_ignore_ascii_case(PSBT_MAGIC_HEX)
-        {
-            let psbt_bytes = hex::decode(trimmed)
-                .map_err(|error| qr_sign_error(chain, format!("invalid hex PSBT: {error}")))?;
-            let raw_tx = extract_signed_psbt_transaction(BitcoinChain::Bitcoin, signer_input, &psbt_bytes)
-                .map_err(|error| sign_error(input_type, error.into()))?;
+        if trimmed.len() >= PSBT_MAGIC_HEX.len() && trimmed[..PSBT_MAGIC_HEX.len()].eq_ignore_ascii_case(PSBT_MAGIC_HEX) {
+            let psbt_bytes = hex::decode(trimmed).map_err(|error| qr_sign_error(chain, format!("invalid hex PSBT: {error}")))?;
+            let raw_tx = extract_signed_psbt_transaction(BitcoinChain::Bitcoin, signer_input, &psbt_bytes).map_err(|error| sign_error(input_type, error.into()))?;
             return Ok(StepResolution::SignedTransaction(GemSignedTransaction {
                 data: raw_tx,
                 transaction_type: transaction_type.clone(),
@@ -442,9 +365,7 @@ fn resolve_incoming_frame(
         }
     }
 
-    let outcome = decoder
-        .receive(trimmed)
-        .map_err(|error| qr_sign_error(chain, error.to_string()))?;
+    let outcome = decoder.receive(trimmed).map_err(|error| qr_sign_error(chain, error.to_string()))?;
 
     let UrReceiveOutcome::Complete { ur_type, cbor } = outcome else {
         let UrReceiveOutcome::Progress { received, expected } = outcome else {
@@ -456,8 +377,7 @@ fn resolve_incoming_frame(
         });
     };
 
-    let decoded = decode_signature_ur(&ur_type, &cbor)
-        .map_err(|error| qr_sign_error(chain, error.to_string()))?;
+    let decoded = decode_signature_ur(&ur_type, &cbor).map_err(|error| qr_sign_error(chain, error.to_string()))?;
 
     match task {
         PendingQrTask::Permit2 {
@@ -469,14 +389,8 @@ fn resolve_incoming_frame(
             ..
         } => {
             verify_ur_response(&decoded.ur_type, "eth-signature", decoded.request_id, *request_id, chain)?;
-            let signature_hex = attach_typed_data_signature(
-                typed_data_json.as_bytes(),
-                &decoded.signature_bytes,
-                sender_address,
-            )
-            .map_err(|error| sign_error(input_type, error.into()))?;
-            let signature = decode_hex(&signature_hex)
-                .map_err(|error| qr_sign_error(chain, error.to_string()))?;
+            let signature_hex = attach_typed_data_signature(typed_data_json.as_bytes(), &decoded.signature_bytes, sender_address).map_err(|error| sign_error(input_type, error.into()))?;
+            let signature = decode_hex(&signature_hex).map_err(|error| qr_sign_error(chain, error.to_string()))?;
             Ok(StepResolution::SignedPermit2 {
                 quote: quote.clone(),
                 permit_single: permit_single.clone(),
@@ -492,9 +406,7 @@ fn resolve_incoming_frame(
             ..
         } => {
             verify_ur_response(&decoded.ur_type, "eth-signature", decoded.request_id, *request_id, chain)?;
-            let raw = transaction
-                .attach_signature(&decoded.signature_bytes, sender_address)
-                .map_err(|error| sign_error(input_type, error.into()))?;
+            let raw = transaction.attach_signature(&decoded.signature_bytes, sender_address).map_err(|error| sign_error(input_type, error.into()))?;
             Ok(StepResolution::SignedTransaction(GemSignedTransaction {
                 data: hex::encode(raw),
                 transaction_type: transaction_type.clone(),
@@ -509,12 +421,7 @@ fn resolve_incoming_frame(
             ..
         } => {
             verify_ur_response(&decoded.ur_type, "eth-signature", decoded.request_id, *request_id, chain)?;
-            let data = attach_typed_data_signature(
-                typed_data_json.as_bytes(),
-                &decoded.signature_bytes,
-                sender_address,
-            )
-            .map_err(|error| sign_error(input_type, error.into()))?;
+            let data = attach_typed_data_signature(typed_data_json.as_bytes(), &decoded.signature_bytes, sender_address).map_err(|error| sign_error(input_type, error.into()))?;
             Ok(StepResolution::SignedTransaction(GemSignedTransaction {
                 data,
                 transaction_type: transaction_type.clone(),
@@ -522,23 +429,12 @@ fn resolve_incoming_frame(
             }))
         }
         PendingQrTask::BitcoinPsbt {
-            signer_input,
-            transaction_type,
-            sequence,
-            ..
+            signer_input, transaction_type, sequence, ..
         } => {
             if decoded.ur_type != "crypto-psbt" {
-                return Err(qr_sign_error(
-                    chain,
-                    format!("expected crypto-psbt QR response, got {}", decoded.ur_type),
-                ));
+                return Err(qr_sign_error(chain, format!("expected crypto-psbt QR response, got {}", decoded.ur_type)));
             }
-            let data = extract_signed_psbt_transaction(
-                BitcoinChain::Bitcoin,
-                signer_input,
-                &decoded.signature_bytes,
-            )
-            .map_err(|error| sign_error(input_type, error.into()))?;
+            let data = extract_signed_psbt_transaction(BitcoinChain::Bitcoin, signer_input, &decoded.signature_bytes).map_err(|error| sign_error(input_type, error.into()))?;
             Ok(StepResolution::SignedTransaction(GemSignedTransaction {
                 data,
                 transaction_type: transaction_type.clone(),
@@ -553,10 +449,7 @@ fn resolve_incoming_frame(
             ..
         } => {
             verify_ur_response(&decoded.ur_type, "sol-signature", decoded.request_id, *request_id, chain)?;
-            let data = transaction
-                .clone()
-                .attach_signature(&decoded.signature_bytes)
-                .map_err(|error| sign_error(input_type, error.into()))?;
+            let data = transaction.clone().attach_signature(&decoded.signature_bytes).map_err(|error| sign_error(input_type, error.into()))?;
             Ok(StepResolution::SignedTransaction(GemSignedTransaction {
                 data,
                 transaction_type: transaction_type.clone(),
@@ -571,9 +464,7 @@ fn resolve_incoming_frame(
             ..
         } => {
             verify_ur_response(&decoded.ur_type, "tron-signature", decoded.request_id, *request_id, chain)?;
-            let data = transaction
-                .attach_signature(&decoded.signature_bytes)
-                .map_err(|error| sign_error(input_type, error.into()))?;
+            let data = transaction.attach_signature(&decoded.signature_bytes).map_err(|error| sign_error(input_type, error.into()))?;
             Ok(StepResolution::SignedTransaction(GemSignedTransaction {
                 data,
                 transaction_type: transaction_type.clone(),
@@ -591,14 +482,7 @@ fn resolve_incoming_frame(
             ..
         } => {
             verify_ur_response(&decoded.ur_type, "eth-signature", decoded.request_id, *request_id, chain)?;
-            let data = complete_hypercore_user_step(
-                typed_data_json,
-                action_json,
-                *timestamp,
-                &decoded.signature_bytes,
-                sender_address,
-            )
-            .map_err(|error| sign_error(input_type, error.into()))?;
+            let data = complete_hypercore_user_step(typed_data_json, action_json, *timestamp, &decoded.signature_bytes, sender_address).map_err(|error| sign_error(input_type, error.into()))?;
             Ok(StepResolution::SignedTransaction(GemSignedTransaction {
                 data,
                 transaction_type: transaction_type.clone(),
@@ -608,34 +492,19 @@ fn resolve_incoming_frame(
     }
 }
 
-fn verify_ur_response(
-    actual_type: &str,
-    expected_type: &str,
-    response_request_id: Option<[u8; 16]>,
-    expected_request_id: [u8; 16],
-    chain: Chain,
-) -> Result<(), GemConfirmError> {
+fn verify_ur_response(actual_type: &str, expected_type: &str, response_request_id: Option<[u8; 16]>, expected_request_id: [u8; 16], chain: Chain) -> Result<(), GemConfirmError> {
     if actual_type != expected_type {
-        return Err(qr_sign_error(
-            chain,
-            format!("expected {expected_type} QR response, got {actual_type}"),
-        ));
+        return Err(qr_sign_error(chain, format!("expected {expected_type} QR response, got {actual_type}")));
     }
     if let Some(actual_id) = response_request_id
         && actual_id != expected_request_id
     {
-        return Err(qr_sign_error(
-            chain,
-            "QR signature response belongs to a different request".to_string(),
-        ));
+        return Err(qr_sign_error(chain, "QR signature response belongs to a different request".to_string()));
     }
     Ok(())
 }
 
-fn build_qr_slots(
-    send_input: &SendInput,
-    master_fingerprint: Option<u32>,
-) -> Result<Vec<QrSlot>, GemConfirmError> {
+fn build_qr_slots(send_input: &SendInput, master_fingerprint: Option<u32>) -> Result<Vec<QrSlot>, GemConfirmError> {
     let raw_signer_input = send_input.signer_input()?;
     let original_input_type = &send_input.confirm.input.transfer.input_type;
     let chain = original_input_type.get_asset().chain();
@@ -643,64 +512,17 @@ fn build_qr_slots(
     let derivation_path = effective_derivation_path(chain, &account.derivation_path);
 
     let (effective_input, forced_single_type) = match &raw_signer_input.input.input_type {
-        TransactionInputType::Swap {
-            from_asset,
-            swap_data,
-            ..
-        } if swap_data.data.data_type == SwapQuoteDataType::Transfer => (
-            swap_transfer_signer_input(&raw_signer_input, from_asset, swap_data),
-            Some(TransactionType::Swap),
-        ),
+        TransactionInputType::Swap { from_asset, swap_data, .. } if swap_data.data.data_type == SwapQuoteDataType::Transfer => (swap_transfer_signer_input(&raw_signer_input, from_asset, swap_data), Some(TransactionType::Swap)),
         _ => (raw_signer_input, None),
     };
 
     match chain.chain_type() {
-        ChainType::Ethereum if chain != Chain::Tempo => build_evm_slots(
-            chain,
-            original_input_type,
-            &effective_input,
-            forced_single_type,
-            &account.address,
-            &derivation_path,
-            master_fingerprint,
-        ),
-        ChainType::Bitcoin if chain == Chain::Bitcoin => build_bitcoin_slots(
-            chain,
-            original_input_type,
-            &effective_input,
-            forced_single_type,
-            &derivation_path,
-            account.extended_public_key.as_deref(),
-            master_fingerprint,
-        ),
-        ChainType::Solana if chain == Chain::Solana => build_solana_slots(
-            chain,
-            original_input_type,
-            &effective_input,
-            forced_single_type,
-            &derivation_path,
-            master_fingerprint,
-        ),
-        ChainType::Tron if chain == Chain::Tron => build_tron_slots(
-            chain,
-            original_input_type,
-            &effective_input,
-            forced_single_type,
-            &derivation_path,
-            master_fingerprint,
-        ),
-        ChainType::HyperCore if chain == Chain::HyperCore => build_hypercore_slots(
-            chain,
-            original_input_type,
-            &effective_input,
-            &account.address,
-            &derivation_path,
-            master_fingerprint,
-        ),
-        _ => Err(qr_sign_error(
-            chain,
-            format!("QR cold wallet signing is not supported for {chain}"),
-        )),
+        ChainType::Ethereum if chain != Chain::Tempo => build_evm_slots(chain, original_input_type, &effective_input, forced_single_type, &account.address, &derivation_path, master_fingerprint),
+        ChainType::Bitcoin if chain == Chain::Bitcoin => build_bitcoin_slots(chain, original_input_type, &effective_input, forced_single_type, &derivation_path, account.extended_public_key.as_deref(), master_fingerprint),
+        ChainType::Solana if chain == Chain::Solana => build_solana_slots(chain, original_input_type, &effective_input, forced_single_type, &derivation_path, master_fingerprint),
+        ChainType::Tron if chain == Chain::Tron => build_tron_slots(chain, original_input_type, &effective_input, forced_single_type, &derivation_path, master_fingerprint),
+        ChainType::HyperCore if chain == Chain::HyperCore => build_hypercore_slots(chain, original_input_type, &effective_input, &account.address, &derivation_path, master_fingerprint),
+        _ => Err(qr_sign_error(chain, format!("QR cold wallet signing is not supported for {chain}"))),
     }
 }
 
@@ -721,11 +543,8 @@ fn build_evm_slots(
         let mut slots = Vec::new();
         if let Some(approval) = &extra.approval {
             let approve_input = payment_approval_signer_input(signer_input, asset, approval);
-            let mut approve_txs = build_unsigned_eip1559_transactions(&approve_input)
-                .map_err(|error| sign_error(original_input_type, error.into()))?;
-            let approve_tx = approve_txs
-                .pop()
-                .ok_or_else(|| qr_sign_error(chain, "missing payment approval transaction".to_string()))?;
+            let mut approve_txs = build_unsigned_eip1559_transactions(&approve_input).map_err(|error| sign_error(original_input_type, error.into()))?;
+            let approve_tx = approve_txs.pop().ok_or_else(|| qr_sign_error(chain, "missing payment approval transaction".to_string()))?;
             let request_id = generate_request_id().map_err(|error| qr_sign_error(chain, error.to_string()))?;
             let ur_frames = encode_eth_sign_request(
                 request_id,
@@ -749,14 +568,10 @@ fn build_evm_slots(
         }
 
         let raw_typed_data = extra.data.clone().unwrap_or_default();
-        let typed_data_json = from_utf8(&raw_typed_data)
-            .map_err(|_| qr_sign_error(chain, "payment typed data must be valid UTF-8".to_string()))?
-            .to_string();
-        hash_typed_data(&typed_data_json)
-            .map_err(|error| sign_error(original_input_type, error.into()))?;
+        let typed_data_json = from_utf8(&raw_typed_data).map_err(|_| qr_sign_error(chain, "payment typed data must be valid UTF-8".to_string()))?.to_string();
+        hash_typed_data(&typed_data_json).map_err(|error| sign_error(original_input_type, error.into()))?;
         let request_id = generate_request_id().map_err(|error| qr_sign_error(chain, error.to_string()))?;
-        let chain_id = extract_eip712_chain_id(&typed_data_json)
-            .or_else(|| signer_input.input.metadata.get_chain_id().ok().and_then(|id| id.parse::<u64>().ok()));
+        let chain_id = extract_eip712_chain_id(&typed_data_json).or_else(|| signer_input.input.metadata.get_chain_id().ok().and_then(|id| id.parse::<u64>().ok()));
         let ur_frames = encode_eth_sign_request(
             request_id,
             typed_data_json.as_bytes(),
@@ -778,15 +593,13 @@ fn build_evm_slots(
         return Ok(slots);
     }
 
-    let transactions = build_unsigned_eip1559_transactions(signer_input)
-        .map_err(|error| sign_error(original_input_type, error.into()))?;
+    let transactions = build_unsigned_eip1559_transactions(signer_input).map_err(|error| sign_error(original_input_type, error.into()))?;
     if transactions.is_empty() {
         return Err(qr_sign_error(chain, "signer returned no transactions".to_string()));
     }
     let tx_types = match forced_single_type {
         Some(single_type) => vec![single_type; transactions.len()],
-        None => expected_transaction_types(chain, signer_input, transactions.len())
-            .map_err(|error| sign_error(original_input_type, error.into()))?,
+        None => expected_transaction_types(chain, signer_input, transactions.len()).map_err(|error| sign_error(original_input_type, error.into()))?,
     };
     let base_sequence = signer_input.input.metadata.get_sequence().ok();
 
@@ -831,14 +644,7 @@ fn build_bitcoin_slots(
     if !matches!(signer_input.input_type, TransactionInputType::Transfer { .. }) {
         return Err(qr_sign_error(chain, "unsupported Bitcoin transaction type for PSBT signing".to_string()));
     }
-    let psbt_bytes = build_transfer_psbt(
-        BitcoinChain::Bitcoin,
-        signer_input,
-        master_fingerprint.unwrap_or(0).to_be_bytes(),
-        derivation_path,
-        extended_public_key,
-    )
-    .map_err(|error| sign_error(original_input_type, error.into()))?;
+    let psbt_bytes = build_transfer_psbt(BitcoinChain::Bitcoin, signer_input, master_fingerprint.unwrap_or(0).to_be_bytes(), derivation_path, extended_public_key).map_err(|error| sign_error(original_input_type, error.into()))?;
     let ur_frames = encode_crypto_psbt(&psbt_bytes);
     let transaction_type = forced_single_type.unwrap_or_else(|| signer_input.input_type.transaction_type());
     Ok(vec![QrSlot::Pending(PendingQrTask::BitcoinPsbt {
@@ -857,22 +663,11 @@ fn build_solana_slots(
     derivation_path: &str,
     master_fingerprint: Option<u32>,
 ) -> Result<Vec<QrSlot>, GemConfirmError> {
-    let unsigned = build_unsigned_solana_transaction(signer_input)
-        .map_err(|error| sign_error(original_input_type, error.into()))?;
-    let message_bytes = unsigned
-        .message_bytes()
-        .map_err(|error| sign_error(original_input_type, error.into()))?;
+    let unsigned = build_unsigned_solana_transaction(signer_input).map_err(|error| sign_error(original_input_type, error.into()))?;
+    let message_bytes = unsigned.message_bytes().map_err(|error| sign_error(original_input_type, error.into()))?;
     let request_id = generate_request_id().map_err(|error| qr_sign_error(chain, error.to_string()))?;
-    let ur_frames = encode_sol_sign_request(
-        request_id,
-        &message_bytes,
-        derivation_path,
-        master_fingerprint,
-        Some(unsigned.sender_bytes()),
-        QR_SIGN_ORIGIN,
-        SolSignType::Transaction,
-    )
-    .map_err(|error| qr_sign_error(chain, error.to_string()))?;
+    let ur_frames =
+        encode_sol_sign_request(request_id, &message_bytes, derivation_path, master_fingerprint, Some(unsigned.sender_bytes()), QR_SIGN_ORIGIN, SolSignType::Transaction).map_err(|error| qr_sign_error(chain, error.to_string()))?;
     let transaction_type = forced_single_type.unwrap_or_else(|| signer_input.input_type.transaction_type());
     Ok(vec![QrSlot::Pending(PendingQrTask::SolanaTransaction {
         request_id,
@@ -891,15 +686,13 @@ fn build_tron_slots(
     derivation_path: &str,
     master_fingerprint: Option<u32>,
 ) -> Result<Vec<QrSlot>, GemConfirmError> {
-    let transactions = build_unsigned_tron_transactions(signer_input)
-        .map_err(|error| sign_error(original_input_type, error.into()))?;
+    let transactions = build_unsigned_tron_transactions(signer_input).map_err(|error| sign_error(original_input_type, error.into()))?;
     if transactions.is_empty() {
         return Err(qr_sign_error(chain, "signer returned no transactions".to_string()));
     }
     let tx_types = match forced_single_type {
         Some(single_type) => vec![single_type; transactions.len()],
-        None => expected_transaction_types(chain, signer_input, transactions.len())
-            .map_err(|error| sign_error(original_input_type, error.into()))?,
+        None => expected_transaction_types(chain, signer_input, transactions.len()).map_err(|error| sign_error(original_input_type, error.into()))?,
     };
     let base_sequence = signer_input.input.metadata.get_sequence().ok();
 
@@ -930,22 +723,13 @@ fn build_tron_slots(
         .collect()
 }
 
-fn build_hypercore_slots(
-    chain: Chain,
-    original_input_type: &TransactionInputType,
-    signer_input: &SignerInput,
-    sender_address: &str,
-    derivation_path: &str,
-    master_fingerprint: Option<u32>,
-) -> Result<Vec<QrSlot>, GemConfirmError> {
+fn build_hypercore_slots(chain: Chain, original_input_type: &TransactionInputType, signer_input: &SignerInput, sender_address: &str, derivation_path: &str, master_fingerprint: Option<u32>) -> Result<Vec<QrSlot>, GemConfirmError> {
     let address_bytes = decode_evm_address(sender_address, chain)?;
-    let steps = build_hypercore_sign_steps(signer_input)
-        .map_err(|error| sign_error(original_input_type, error.into()))?;
+    let steps = build_hypercore_sign_steps(signer_input).map_err(|error| sign_error(original_input_type, error.into()))?;
     if steps.is_empty() {
         return Err(qr_sign_error(chain, "signer returned no HyperCore steps".to_string()));
     }
-    let tx_types = expected_transaction_types(chain, signer_input, steps.len())
-        .map_err(|error| sign_error(original_input_type, error.into()))?;
+    let tx_types = expected_transaction_types(chain, signer_input, steps.len()).map_err(|error| sign_error(original_input_type, error.into()))?;
     let base_sequence = signer_input.input.metadata.get_sequence().ok();
 
     steps
@@ -955,20 +739,10 @@ fn build_hypercore_slots(
         .map(|(position, (step, transaction_type))| {
             let sequence = base_sequence.map(|seq| seq + position as u64);
             match step {
-                HyperCoreSignStep::Ready(data) => Ok(QrSlot::Ready(GemSignedTransaction {
-                    data,
-                    transaction_type,
-                    sequence,
-                })),
-                HyperCoreSignStep::RequiresUserTypedData {
-                    typed_data_json,
-                    action_json,
-                    timestamp,
-                } => {
-                    hash_typed_data(&typed_data_json)
-                        .map_err(|error| sign_error(original_input_type, error.into()))?;
-                    let request_id = generate_request_id()
-                        .map_err(|error| qr_sign_error(chain, error.to_string()))?;
+                HyperCoreSignStep::Ready(data) => Ok(QrSlot::Ready(GemSignedTransaction { data, transaction_type, sequence })),
+                HyperCoreSignStep::RequiresUserTypedData { typed_data_json, action_json, timestamp } => {
+                    hash_typed_data(&typed_data_json).map_err(|error| sign_error(original_input_type, error.into()))?;
+                    let request_id = generate_request_id().map_err(|error| qr_sign_error(chain, error.to_string()))?;
                     let chain_id = extract_eip712_chain_id(&typed_data_json);
                     let ur_frames = encode_eth_sign_request(
                         request_id,
@@ -999,19 +773,12 @@ fn build_hypercore_slots(
 
 fn effective_derivation_path(chain: Chain, account_path: &str) -> String {
     let trimmed = account_path.trim();
-    if trimmed.is_empty() {
-        default_derivation_path(chain).to_string()
-    } else {
-        trimmed.to_string()
-    }
+    if trimmed.is_empty() { default_derivation_path(chain).to_string() } else { trimmed.to_string() }
 }
 
 fn decode_evm_address(address: &str, chain: Chain) -> Result<[u8; 20], GemConfirmError> {
-    let bytes = decode_hex(address)
-        .map_err(|error| qr_sign_error(chain, format!("invalid EVM sender address: {error}")))?;
-    bytes
-        .try_into()
-        .map_err(|_| qr_sign_error(chain, "EVM sender address must be 20 bytes".to_string()))
+    let bytes = decode_hex(address).map_err(|error| qr_sign_error(chain, format!("invalid EVM sender address: {error}")))?;
+    bytes.try_into().map_err(|_| qr_sign_error(chain, "EVM sender address must be 20 bytes".to_string()))
 }
 
 fn qr_sign_error(chain: Chain, msg: String) -> GemConfirmError {
@@ -1033,9 +800,7 @@ pub(super) fn input_requires_qr_sign(input: &SendInput) -> bool {
     let Ok(steps) = build_hypercore_sign_steps(&signer_input) else {
         return true;
     };
-    steps
-        .iter()
-        .any(|step| matches!(step, HyperCoreSignStep::RequiresUserTypedData { .. }))
+    steps.iter().any(|step| matches!(step, HyperCoreSignStep::RequiresUserTypedData { .. }))
 }
 
 #[cfg(test)]
@@ -1045,31 +810,20 @@ mod tests {
     use std::sync::atomic::Ordering;
 
     use futures::executor::block_on;
-    use gem_bitcoin::testkit::signer_mock::{
-        TEST_PRIVATE_KEY as BTC_TEST_PRIVATE_KEY, mock_p2wpkh_transfer_input,
-        sign_p2wpkh_psbt_for_test,
-    };
+    use gem_bitcoin::testkit::signer_mock::{TEST_PRIVATE_KEY as BTC_TEST_PRIVATE_KEY, mock_p2wpkh_transfer_input, sign_p2wpkh_psbt_for_test};
     use gem_derivation::derive_account_from_private_key;
     use gem_evm::eip712::hash_typed_data;
     use gem_hash::keccak::keccak256;
     use gem_hash::sha2::sha256;
     use num_bigint::BigInt;
     use primitives::swap::Permit2ApprovalData;
-    use primitives::transaction_load_metadata::AgentPrivateKey;
-    use primitives::{
-        Account, Asset, AssetId, Chain, GasPriceType, HyperliquidOrder, PerpetualConfirmData,
-        PerpetualDirection, PerpetualType, TransactionFee, TransactionInputType,
-        TransactionLoadMetadata, Wallet, WalletId, hex,
-    };
+    use primitives::{Account, Asset, AssetId, Chain, GasPriceType, TransactionFee, TransactionInputType, TransactionLoadMetadata, Wallet, WalletId, hex};
     use signer::{Ed25519KeyPair, SignatureScheme, Signer, secp256k1_public_key};
-    use serde_json::{Value, from_str};
     use swapper::testkit::MockSwapper;
     use swapper::{Quote, QuoteDataInput, SwapperProvider};
 
     use super::*;
-    use crate::services::confirm::testkit::{
-        ConfirmTestkit, TEST_TRON_RECIPIENT, broadcast_failed, mock_swap_transfer,
-    };
+    use crate::services::confirm::testkit::{ConfirmTestkit, TEST_TRON_RECIPIENT, broadcast_failed, mock_swap_transfer};
     use crate::services::swap::GemSwapService;
     use crate::services::swap::rules as swap_rules;
     use crate::services::transfer::{GemRecipient, GemTransferData};
@@ -1079,7 +833,6 @@ mod tests {
 
     const COLD_KEY: [u8; 32] = [0x22; 32];
     const WRONG_KEY: [u8; 32] = [0x33; 32];
-    const AGENT_KEY_HEX: &str = "4444444444444444444444444444444444444444444444444444444444444444";
 
     fn decode_ur_frames(frames: &[String]) -> (String, CborValue) {
         let mut decoder = UrDecoder::new();
@@ -1093,10 +846,7 @@ mod tests {
 
     fn build_signature_ur(ur_type: &str, request_id: &[u8], signature: &[u8]) -> String {
         let cbor = encode_cbor(&CborValue::Map(vec![
-            (
-                CborValue::Unsigned(1),
-                CborValue::Tag(37, Box::new(CborValue::Bytes(request_id.to_vec()))),
-            ),
+            (CborValue::Unsigned(1), CborValue::Tag(37, Box::new(CborValue::Bytes(request_id.to_vec())))),
             (CborValue::Unsigned(2), CborValue::Bytes(signature.to_vec())),
         ]));
         UrEncoder::encode(ur_type, &cbor, cbor.len()).remove(0)
@@ -1105,9 +855,7 @@ mod tests {
     fn sign_eth_request_frames(frames: &[String], private_key: &[u8], override_id: Option<[u8; 16]>) -> String {
         let (ur_type, root) = decode_ur_frames(frames);
         assert_eq!(ur_type, "eth-sign-request");
-        let req_id = override_id
-            .map(Vec::from)
-            .unwrap_or_else(|| root.map_get_uint(1).unwrap().as_bytes().unwrap().to_vec());
+        let req_id = override_id.map(Vec::from).unwrap_or_else(|| root.map_get_uint(1).unwrap().as_bytes().unwrap().to_vec());
         let sign_data = root.map_get_uint(2).unwrap().as_bytes().unwrap();
         let data_type = root.map_get_uint(3).unwrap().as_uint().unwrap();
         let digest = match data_type {
@@ -1132,18 +880,13 @@ mod tests {
         block_on(async {
             let wallet = qr_wallet_for(Chain::Ethereum, &COLD_KEY);
             let testkit = ConfirmTestkit::new(wallet.clone(), wallet.clone());
-            testkit
-                .wallet_preferences
-                .set_qr_signer_xfp(wallet.id.clone(), Some("73c5da0a".to_string()))
-                .unwrap();
+            testkit.wallet_preferences.set_qr_signer_xfp(wallet.id.clone(), Some("73c5da0a".to_string())).unwrap();
 
             let recipient = wallet.accounts[0].address.clone();
             let transfer = GemTransferData {
                 recipient: GemRecipient::address(recipient),
                 value: BigInt::from(1_000_000_000_000_000u64),
-                ..GemTransferData::mock(TransactionInputType::Transfer {
-                    asset: Asset::mock_eth(),
-                })
+                ..GemTransferData::mock(TransactionInputType::Transfer { asset: Asset::mock_eth() })
             };
             let confirmation = testkit.service.clone().confirmation(wallet.clone(), transfer.clone(), None);
             let view = confirmation.view_state(confirmation.screen());
@@ -1178,26 +921,14 @@ mod tests {
     #[test]
     fn test_evm_permit2_two_step_qr_swap_roundtrip() {
         block_on(async {
-            let swapper = MockSwapper::new(SwapperProvider::UniswapV3, |request| {
-                Ok(Quote::mock_with_request(request))
-            });
+            let swapper = MockSwapper::new(SwapperProvider::UniswapV3, |request| Ok(Quote::mock_with_request(request)));
             let builds = swapper.builds();
             let wallet = qr_wallet_for(Chain::Ethereum, &COLD_KEY);
-            let testkit = ConfirmTestkit::with_swap(
-                wallet.clone(),
-                Arc::new(GemSwapService::mock_with_swappers(vec![Box::new(swapper)])),
-            );
-            testkit
-                .wallet_preferences
-                .set_qr_signer_xfp(wallet.id.clone(), Some("unknown".to_string()))
-                .unwrap();
+            let testkit = ConfirmTestkit::with_swap(wallet.clone(), Arc::new(GemSwapService::mock_with_swappers(vec![Box::new(swapper)])));
+            testkit.wallet_preferences.set_qr_signer_xfp(wallet.id.clone(), Some("unknown".to_string())).unwrap();
 
             let transfer = mock_swap_transfer(&wallet.accounts[0].address, Some(Permit2ApprovalData::mock()));
-            let quote = Quote::mock_with_request(
-                &swap_rules::requote_request(&wallet, &transfer, &transfer.value)
-                    .unwrap()
-                    .1,
-            );
+            let quote = Quote::mock_with_request(&swap_rules::requote_request(&wallet, &transfer, &transfer.value).unwrap().1);
             let input = SendInput::mock_signed_by(wallet, transfer, Some(quote));
             let session = GemQrSignSession::prepare(testkit.service.clone(), input).unwrap();
 
@@ -1205,16 +936,10 @@ mod tests {
             assert_eq!(step1.step_index, 1);
             assert_eq!(step1.total_steps, 2);
             let (_, step1_cbor) = decode_ur_frames(&step1.ur_frames);
-            assert_eq!(
-                step1_cbor.map_get_uint(5).unwrap().unwrap_tags().map_get_uint(2),
-                None,
-                "unknown xfp must omit keypath source_fingerprint"
-            );
+            assert_eq!(step1_cbor.map_get_uint(5).unwrap().unwrap_tags().map_get_uint(2), None, "unknown xfp must omit keypath source_fingerprint");
 
             let sig1 = sign_eth_request_frames(&step1.ur_frames, &COLD_KEY, None);
-            let GemQrSignOutcome::NextStep { step: step2 } =
-                Box::pin(session.receive_frame(sig1)).await.unwrap()
-            else {
+            let GemQrSignOutcome::NextStep { step: step2 } = Box::pin(session.receive_frame(sig1)).await.unwrap() else {
                 panic!("expected NextStep after Permit2 signature");
             };
             assert_eq!(step2.step_index, 2);
@@ -1222,10 +947,7 @@ mod tests {
             assert!(matches!(builds.lock().unwrap().as_slice(), [QuoteDataInput::Permit2(_)]));
 
             let sig2 = sign_eth_request_frames(&step2.ur_frames, &COLD_KEY, None);
-            assert_eq!(
-                Box::pin(session.receive_frame(sig2)).await.unwrap(),
-                GemQrSignOutcome::ReadyToSubmit
-            );
+            assert_eq!(Box::pin(session.receive_frame(sig2)).await.unwrap(), GemQrSignOutcome::ReadyToSubmit);
             let err = Box::pin(session.submit()).await.unwrap_err();
             assert!(broadcast_failed(&err));
         });
@@ -1244,18 +966,13 @@ mod tests {
                 ..Wallet::mock_with_accounts(vec![btc_account.clone()])
             };
             let testkit = ConfirmTestkit::new(wallet.clone(), wallet.clone());
-            testkit
-                .wallet_preferences
-                .set_qr_signer_xfp(wallet.id.clone(), Some("73c5da0a".to_string()))
-                .unwrap();
+            testkit.wallet_preferences.set_qr_signer_xfp(wallet.id.clone(), Some("73c5da0a".to_string())).unwrap();
 
             let transfer = GemTransferData {
                 use_max_amount: false,
                 recipient: GemRecipient::address(p2wpkh_input.input.destination_address.clone()),
                 value: BigInt::from(10_000u64),
-                ..GemTransferData::mock(TransactionInputType::Transfer {
-                    asset: Asset::mock_btc(),
-                })
+                ..GemTransferData::mock(TransactionInputType::Transfer { asset: Asset::mock_btc() })
             };
             let send_input = SendInput {
                 wallet,
@@ -1283,8 +1000,7 @@ mod tests {
             assert_eq!(step.ur_type, "crypto-psbt");
             let (_, psbt_cbor) = decode_ur_frames(&step.ur_frames);
             let unsigned_psbt = psbt_cbor.as_bytes().unwrap();
-            let (signed_psbt_bytes, signed_psbt_b64) =
-                sign_p2wpkh_psbt_for_test(unsigned_psbt, &BTC_TEST_PRIVATE_KEY);
+            let (signed_psbt_bytes, signed_psbt_b64) = sign_p2wpkh_psbt_for_test(unsigned_psbt, &BTC_TEST_PRIVATE_KEY);
 
             let ur_response_frames = encode_crypto_psbt(&signed_psbt_bytes);
             let mut last_outcome = None;
@@ -1296,10 +1012,7 @@ mod tests {
             assert!(broadcast_failed(&err));
 
             let session_b64 = GemQrSignSession::prepare(testkit.service.clone(), send_input).unwrap();
-            assert_eq!(
-                Box::pin(session_b64.receive_frame(signed_psbt_b64)).await.unwrap(),
-                GemQrSignOutcome::ReadyToSubmit
-            );
+            assert_eq!(Box::pin(session_b64.receive_frame(signed_psbt_b64)).await.unwrap(), GemQrSignOutcome::ReadyToSubmit);
         });
     }
 
@@ -1308,18 +1021,13 @@ mod tests {
         block_on(async {
             let sol_wallet = qr_wallet_for(Chain::Solana, &COLD_KEY);
             let sol_testkit = ConfirmTestkit::new(sol_wallet.clone(), sol_wallet.clone());
-            sol_testkit
-                .wallet_preferences
-                .set_qr_signer_xfp(sol_wallet.id.clone(), Some("73c5da0a".to_string()))
-                .unwrap();
+            sol_testkit.wallet_preferences.set_qr_signer_xfp(sol_wallet.id.clone(), Some("73c5da0a".to_string())).unwrap();
             let sol_recipient = sol_wallet.accounts[0].address.clone();
             let sol_transfer = GemTransferData {
                 use_max_amount: false,
                 recipient: GemRecipient::address(sol_recipient),
                 value: BigInt::from(100_000u64),
-                ..GemTransferData::mock(TransactionInputType::Transfer {
-                    asset: Asset::mock_sol(),
-                })
+                ..GemTransferData::mock(TransactionInputType::Transfer { asset: Asset::mock_sol() })
             };
             let sol_input = SendInput {
                 wallet: sol_wallet.clone(),
@@ -1344,25 +1052,17 @@ mod tests {
             let sol_msg = sol_cbor.map_get_uint(2).unwrap().as_bytes().unwrap();
             let sol_sig = Ed25519KeyPair::from_private_key(&COLD_KEY).unwrap().sign(sol_msg);
             let sol_resp = build_signature_ur("sol-signature", sol_req_id, &sol_sig);
-            assert_eq!(
-                Box::pin(sol_session.receive_frame(sol_resp)).await.unwrap(),
-                GemQrSignOutcome::ReadyToSubmit
-            );
+            assert_eq!(Box::pin(sol_session.receive_frame(sol_resp)).await.unwrap(), GemQrSignOutcome::ReadyToSubmit);
             assert!(broadcast_failed(&Box::pin(sol_session.submit()).await.unwrap_err()));
 
             let tron_wallet = qr_wallet_for(Chain::Tron, &COLD_KEY);
             let tron_testkit = ConfirmTestkit::new(tron_wallet.clone(), tron_wallet.clone());
-            tron_testkit
-                .wallet_preferences
-                .set_qr_signer_xfp(tron_wallet.id.clone(), Some("73c5da0a".to_string()))
-                .unwrap();
+            tron_testkit.wallet_preferences.set_qr_signer_xfp(tron_wallet.id.clone(), Some("73c5da0a".to_string())).unwrap();
             let tron_transfer = GemTransferData {
                 use_max_amount: false,
                 recipient: GemRecipient::address(TEST_TRON_RECIPIENT.to_string()),
                 value: BigInt::from(1_000_000u64),
-                ..GemTransferData::mock(TransactionInputType::Transfer {
-                    asset: Asset::from_chain(Chain::Tron),
-                })
+                ..GemTransferData::mock(TransactionInputType::Transfer { asset: Asset::from_chain(Chain::Tron) })
             };
             let tron_input = SendInput {
                 wallet: tron_wallet.clone(),
@@ -1393,96 +1093,8 @@ mod tests {
 
             let good_tron_sig = Signer::sign_digest(SignatureScheme::Secp256k1, &tron_digest, &COLD_KEY).unwrap();
             let good_tron_resp = build_signature_ur("tron-signature", tron_req_id, &good_tron_sig);
-            assert_eq!(
-                Box::pin(tron_session.receive_frame(good_tron_resp)).await.unwrap(),
-                GemQrSignOutcome::ReadyToSubmit
-            );
+            assert_eq!(Box::pin(tron_session.receive_frame(good_tron_resp)).await.unwrap(), GemQrSignOutcome::ReadyToSubmit);
             assert!(broadcast_failed(&Box::pin(tron_session.submit()).await.unwrap_err()));
-        });
-    }
-
-    #[test]
-    fn test_hypercore_ready_only_skips_qr_and_approve_agent_preserves_order() {
-        block_on(async {
-            let wallet = qr_wallet_for(Chain::HyperCore, &COLD_KEY);
-            let agent_addr = derive_account_from_private_key(&hex::decode(AGENT_KEY_HEX).unwrap(), Chain::Ethereum)
-                .unwrap()
-                .address;
-            let testkit = ConfirmTestkit::new(wallet.clone(), wallet.clone());
-            testkit
-                .wallet_preferences
-                .set_qr_signer_xfp(wallet.id.clone(), Some("73c5da0a".to_string()))
-                .unwrap();
-
-            let perp_type = TransactionInputType::Perpetual {
-                asset: Asset::from_chain(Chain::HyperCore),
-                perpetual_type: PerpetualType::Open {
-                    data: PerpetualConfirmData::mock(PerpetualDirection::Long, 0, None, None),
-                },
-            };
-            let build_input = |approve_agent_required: bool| {
-                let transfer = GemTransferData {
-                    use_max_amount: false,
-                    value: BigInt::from(100_000_000u64),
-                    ..GemTransferData::mock(perp_type.clone())
-                };
-                SendInput {
-                    wallet: wallet.clone(),
-                    confirm: GemConfirmData {
-                        input: GemConfirmInput {
-                            from: wallet.accounts[0].clone(),
-                            transfer: transfer.clone(),
-                        },
-                        metadata: TransactionLoadMetadata::Hyperliquid {
-                            order: Some(HyperliquidOrder {
-                                approve_agent_required,
-                                agent_address: agent_addr.clone(),
-                                agent_private_key: Arc::new(AgentPrivateKey::new(AGENT_KEY_HEX.to_string())),
-                                ..HyperliquidOrder::mock()
-                            }),
-                        },
-                        ..GemConfirmData::mock(Chain::HyperCore, transfer.input_type)
-                    },
-                    value: BigInt::from(100_000_000u64),
-                    network_fee: BigInt::from(0u64),
-                    simulation: None,
-                    swap_quote: None,
-                }
-            };
-
-            let ready_only = build_input(false);
-            assert!(!input_requires_qr_sign(&ready_only));
-            let err = Box::pin(testkit.service.submit(ready_only)).await.unwrap_err();
-            assert!(broadcast_failed(&err));
-            assert!(testkit.passwords.create_requests.lock().unwrap().is_empty());
-
-            let needs_approval = build_input(true);
-            assert!(input_requires_qr_sign(&needs_approval));
-            let session = GemQrSignSession::prepare(testkit.service.clone(), needs_approval).unwrap();
-            let step = session.current_step().unwrap();
-            assert_eq!(step.step_index, 1);
-            assert_eq!(step.total_steps, 1);
-            let sig = sign_eth_request_frames(&step.ur_frames, &COLD_KEY, None);
-            assert_eq!(
-                Box::pin(session.receive_frame(sig)).await.unwrap(),
-                GemQrSignOutcome::ReadyToSubmit
-            );
-            let ready_txs = session.state.lock().unwrap().all_ready().unwrap();
-            let action_types: Vec<String> = ready_txs
-                .iter()
-                .map(|tx| {
-                    let parsed: Value = from_str(&tx.data).unwrap();
-                    parsed["action"]["type"].as_str().unwrap().to_string()
-                })
-                .collect();
-            assert_eq!(action_types, vec!["approveAgent", "updateLeverage", "order"]);
-            assert_eq!(
-                ready_txs
-                    .iter()
-                    .map(|tx| tx.transaction_type.clone())
-                    .collect::<Vec<_>>(),
-                vec![TransactionType::PerpetualOpenPosition; 3]
-            );
         });
     }
 }

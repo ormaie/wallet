@@ -203,10 +203,6 @@ settings_price_alerts_title = Alerte de preț
 settings_hide_balance = Ascundeți soldul
 settings_disable_value = Dezactivați %@
 settings_preferences_title = Preferințe
-settings_preferences_perpetual_default_leverage = Levier implicit
-settings_preferences_perpetual_default_margin = Marjă implicită
-settings_preferences_perpetual_default_take_profit = Take Profit implicit
-settings_preferences_perpetual_default_stop_loss = Stop Loss implicit
 settings_appearance_title = Aspect
 settings_appearance_system = Sistem
 settings_appearance_light = Luminos
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = Această conexiune provine dintr-o sursă 
 errors_no_data_available = Nu sunt disponibile date
 errors_dust_threshold_short = Rețeaua consideră această cantitate drept praf - taxa este mai mare decât suma în sine.
 errors_swap_minimum_amount = Suma minimă a tranzacției este %@. Vă rugăm să introduceți o sumă mai mare.
-errors_perpetual_trigger_price_lower = Prețul de declanșare trebuie să fie mai mic decât prețul pieței
-errors_perpetual_trigger_price_higher = Prețul de declanșare trebuie să fie mai mare decât prețul pieței
 errors_network_error = Eroare de rețea: %@
 errors_network_offline = Conexiunea la internet pare să fie offline.
 errors_no_internet_connection = Nicio conexiune la internet
@@ -526,8 +520,6 @@ banner_asset_status_title = Activ suspect
 banner_asset_status_description = Tokenul poate fi nesigur sau înșelător. Continuați doar dacă aveți deplină încredere în el.
 banner_onboarding_title = Portofelul tău este gata
 banner_onboarding_description = Cumpără sau primește criptomonede pentru a începe
-banner_perpetuals_title = Tranzacționează Perpetuals pe Hyperliquid
-banner_perpetuals_description = Depuneți, tranzacționați și câștigați cu Hyperliquid perpetuals
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = Această tranzacție necesit
 info_insufficient_balance_title = Sold insuficient
 info_balance_required_description = Această tranzacție necesită %@, dar sunt disponibili doar %@. Mai aveți nevoie de %@ pentru a continua.
 info_account_minimum_balance_title = Sold minim
-info_perpetual_funding_payments_title = Plăți de finanțare
-info_perpetual_funding_payments_description = Plățile de finanțare sunt plăți periodice între comercianți pentru a menține prețul contractului perpetuu aproape de prețul spot al activului suport. Finanțarea pozitivă înseamnă că pozițiile lungi plătesc poziții scurte, în timp ce finanțarea negativă înseamnă că pozițiile scurte plătesc poziții lungi.
-info_perpetual_liquidation_price_title = Preț de lichidare
-info_perpetual_liquidation_price_description = Prețul de lichidare este nivelul prețului la care poziția dvs. va fi închisă automat pentru a preveni alte pierderi. Când prețul pieței atinge acest nivel, poziția ta este lichidată și îți pierzi marja.
-info_perpetual_open_interest_title = Interes deschis
-info_perpetual_open_interest_description = Interesul deschis reprezintă valoarea totală a tuturor contractelor perpetue restante care nu au fost decontate. Oferă o perspectivă asupra activității pieței și a lichidității.
 info_no_quote_description = Nu se poate returna o cotație pentru perechea de tokenuri selectată, posibil din cauza sumei mici, a lipsei de lichiditate sau a limitărilor tehnice.
 info_stake_reserved_title = Rezervat pentru comision de rețea
 info_stake_reserved_description = O sumă mică rămâne în portofelul tău pentru a acoperi comisioanele aferente operațiunilor precum unstaking-ul sau revendicarea recompenselor.
 info_stake_apr_description = Rata anuală procentuală (APR) este rata anuală de recompensă pentru plasarea criptomonedei tale.
 info_stake_frozen_required_title = Îngheață TRX pentru staking
 info_stake_frozen_required_description = Stakingul pe TRON are doi pași. Mai întâi îngheață TRX, apoi pune-l în staking pentru a câștiga recompense.
-info_perpetual_auto_close_description = Închide automat poziția la nivelurile de preț stabilite. Funcția Take Profit blochează câștigurile, iar funcția Stop Loss limitează pierderile.
 info_fully_diluted_valuation_title = Evaluare complet diluată
 info_fully_diluted_valuation_description = Valoarea teoretică de piață ar rezulta în cazul în care toate monedele ar fi în circulație. Calculată ca preț înmulțit cu oferta maximă.
 info_circulating_supply_description = Numărul de monede disponibile în prezent și tranzacționate pe piață.
 info_total_supply_description = Numărul total de monede existente, inclusiv monedele blocate sau rezervate.
 info_max_supply_title = Aprovizionare maximă
 info_max_supply_description = Numărul maxim de monede care vor exista vreodată.
-info_perpetual_funding_apr_title = APR finanțare
-info_perpetual_funding_apr_description = Rata anualizată la care plățile lungi plătesc scurt-uri (dacă este negativ, scurt-urile plătesc lungi). Nu există taxe asociate cu finanțarea, care este un transfer peer-to-peer între utilizatori pentru a împinge prețurile către prețul spot.
 info_minimum_amount_title = Suma minima
 info_minimum_amount_description = În rețeaua %@, suma minimă pentru această tranzacție este %@.
 info_swap_minimum_amount_description = %@ necesită minimum %@, dar suma este %@. Măriți-o cu %@ pentru a continua.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = De acord și continua
 # Perpetual
 
 perpetual_positions = Poziții
-perpetual_size = Dimensiune
-perpetual_margin = Marjă
 perpetual_position = Poziţie
 perpetual_close_position = Închide poziția
 perpetual_pnl = PnL
 perpetual_long = Lung
 perpetual_short = Scurt
-perpetual_entry_price = Preț de intrare
 perpetual_modify = Modifică
-perpetual_reduce_position = Reduceți poziția
-perpetual_increase_position = Creșteți poziția
 perpetual_open_direction = Deschide %@
 perpetual_close_direction = Închide %@
-perpetual_leverage = Efect de levier
-perpetual_auto_close = Închidere automată
-perpetual_auto_close_take_profit = Take Profit
-perpetual_market_price = Prețul de piață
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = Creștere %@
 perpetual_reduce_direction = Reduceți %@
-perpetual_auto_close_expected_profit = Profit așteptat
-perpetual_auto_close_expected_loss = Pierderea așteptată
 perpetual_modify_position = Modificare poziție
-perpetual_auto_close_stop_loss = Stop Loss
 perpetual_value = Valoare
-perpetual_unrealized_pnl = PnL nerealizat
 perpetual_volume = Volum
-perpetual_all_time_pnl = PnL din toate timpurile
-perpetual_margin_usage = Utilizarea marjei
-perpetual_account_leverage = Levierul contului
-perpetual_margin_cross = Cruce
-perpetual_margin_isolated = Izolat
-
-# Perpetuals
-
-perpetuals_title = Perpetue
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = Tranzacționează perpetue
-perpetuals_markets = Piețele
-perpetuals_empty_state_no_markets_found = Nu s-au găsit piețe
 
 # Rewards
 

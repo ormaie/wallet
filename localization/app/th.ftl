@@ -203,10 +203,6 @@ settings_price_alerts_title = การแจ้งเตือนราคา
 settings_hide_balance = ซ่อนยอดคงเหลือ
 settings_disable_value = ปิดใช้งาน %@
 settings_preferences_title = การตั้งค่า
-settings_preferences_perpetual_default_leverage = เลเวอเรจเริ่มต้น
-settings_preferences_perpetual_default_margin = มาร์จินเริ่มต้น
-settings_preferences_perpetual_default_take_profit = Take Profit เริ่มต้น
-settings_preferences_perpetual_default_stop_loss = Stop Loss เริ่มต้น
 settings_appearance_title = ลักษณะที่ปรากฏ
 settings_appearance_system = ระบบ
 settings_appearance_light = สว่าง
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = การเชื่อมต่อนี
 errors_no_data_available = ไม่มีข้อมูล
 errors_dust_threshold_short = เครือข่ายถือว่าจำนวนนี้เป็นแค่ฝุ่น เพราะค่าธรรมเนียมนั้นสูงกว่าจำนวนที่แท้จริง
 errors_swap_minimum_amount = จำนวนเงินขั้นต่ำในการซื้อขายคือ %@ กรุณาป้อนจำนวนเงินที่สูงกว่านี้
-errors_perpetual_trigger_price_lower = ราคา Trigger ควรต่ำกว่าราคาตลาด
-errors_perpetual_trigger_price_higher = ราคา Trigger ควรสูงกว่าราคาตลาด
 errors_network_error = เกิดข้อผิดพลาดเครือข่าย: %@
 errors_network_offline = ดูเหมือนว่าการเชื่อมต่ออินเทอร์เน็ตจะออฟไลน์
 errors_no_internet_connection = ไม่มีการเชื่อมต่ออินเทอร์เน็ต
@@ -526,8 +520,6 @@ banner_asset_status_title = ทรัพย์สินที่น่าสง�
 banner_asset_status_description = โทเค็นอาจไม่ปลอดภัยหรือทำให้เข้าใจผิด ดำเนินการต่อเมื่อคุณเชื่อถืออย่างเต็มที่เท่านั้น
 banner_onboarding_title = กระเป๋าเงินของคุณพร้อมแล้ว
 banner_onboarding_description = ซื้อหรือรับ crypto เพื่อเริ่มต้น
-banner_perpetuals_title = ซื้อขาย Perpetuals บน Hyperliquid
-banner_perpetuals_description = ฝาก ซื้อขาย และรับรายได้ด้วย Hyperliquid perpetuals
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = ธุรกรรมนี�
 info_insufficient_balance_title = ยอดเงินคงเหลือไม่เพียงพอ
 info_balance_required_description = ธุรกรรมนี้ต้องใช้ %@ แต่มีเพียง %@ เท่านั้น คุณต้องการอีก %@ เพื่อดำเนินการต่อ
 info_account_minimum_balance_title = ยอดคงเหลือขั้นต่ำ
-info_perpetual_funding_payments_title = การชำระเงินเงินทุน
-info_perpetual_funding_payments_description = การจ่ายเงินเป็นงวด ๆ ระหว่างเทรดเดอร์เพื่อรักษาราคาสัญญาถาวรให้ใกล้กับราคาสปอตของสินทรัพย์อ้างอิง funding ที่เป็นบวกหมายถึงตำแหน่ง Long จ่ายให้ตำแหน่ง Short ในขณะที่ funding ติดลบหมายถึงตำแหน่ง Short จ่ายให้ตำแหน่ง Long
-info_perpetual_liquidation_price_title = ราคาการชำระบัญชี
-info_perpetual_liquidation_price_description = ราคาการชำระบัญชีคือระดับราคาที่สถานะของคุณจะถูกปิดโดยอัตโนมัติเพื่อป้องกันการสูญเสียเพิ่มเติม เมื่อราคาตลาดถึงระดับนี้ ตำแหน่งของคุณจะถูกชำระบัญชีและคุณจะสูญเสียหลักประกัน
-info_perpetual_open_interest_title = Open Interest
-info_perpetual_open_interest_description = ดอกเบี้ยคงเหลือแสดงถึงมูลค่ารวมของสัญญาระยะยาวคงค้างทั้งหมดที่ยังไม่ได้ชำระ ให้ข้อมูลเชิงลึกเกี่ยวกับกิจกรรมทางการตลาดและสภาพคล่อง
 info_no_quote_description = ไม่สามารถส่งคืนใบเสนอราคาสำหรับคู่โทเค็นที่เลือกได้ อาจเป็นเพราะจำนวนเงินน้อย ขาดสภาพคล่อง หรือข้อจำกัดทางเทคนิค
 info_stake_reserved_title = สงวนไว้สำหรับค่าธรรมเนียมเครือข่าย
 info_stake_reserved_description = เงินจำนวนเล็กน้อยจะอยู่ในกระเป๋าเงินของคุณเพื่อชำระค่าธรรมเนียมการดำเนินการ เช่น การเลิกสเตคหรือการรับรางวัล
 info_stake_apr_description = อัตราเปอร์เซ็นต์ต่อปี (APR) คืออัตราผลตอบแทนรายปีสำหรับการสเตคสกุลเงินดิจิทัลของคุณ
 info_stake_frozen_required_title = ฟรีซ TRX เพื่อสเตค
 info_stake_frozen_required_description = การสเตคบน TRON มีสองขั้นตอน ก่อนอื่นฟรีซ TRX จากนั้นสเตคเพื่อรับรางวัล
-info_perpetual_auto_close_description = ปิดสถานะของคุณโดยอัตโนมัติเมื่อถึงระดับราคาที่กำหนด Take Profit ล็อกกำไร Stop Loss จำกัดการขาดทุน
 info_fully_diluted_valuation_title = การประเมินมูลค่าแบบเจือจางเต็มที่
 info_fully_diluted_valuation_description = มูลค่าตลาดตามทฤษฎีหากเหรียญทั้งหมดหมุนเวียนอยู่ในระบบ คำนวณจากราคาคูณด้วยจำนวนเหรียญสูงสุดที่มีอยู่
 info_circulating_supply_description = จำนวนเหรียญที่มีอยู่และซื้อขายกันในตลาด ณ ปัจจุบัน
 info_total_supply_description = จำนวนเหรียญทั้งหมดที่มีอยู่ รวมทั้งเหรียญที่ถูกล็อกหรือสงวนไว้
 info_max_supply_title = แม็กซ์ซัพพลาย
 info_max_supply_description = จำนวนเหรียญสูงสุดที่จะมีอยู่ตลอดไป
-info_perpetual_funding_apr_title = Funding APR
-info_perpetual_funding_apr_description = อัตรารายปีที่สัญญา Long จ่าย Short (หากติดลบ Short จะจ่าย Long) ไม่มีค่าธรรมเนียมที่เกี่ยวข้องกับการระดมทุน ซึ่งเป็นการโอนแบบเพียร์ทูเพียร์ระหว่างผู้ใช้เพื่อดันราคาไปสู่ราคาสปอต
 info_minimum_amount_title = จำนวนเงินขั้นต่ำ
 info_minimum_amount_description = บนเครือข่าย %@ จำนวนขั้นต่ำสำหรับธุรกรรมนี้คือ %@
 info_swap_minimum_amount_description = %@ ต้องใช้อย่างน้อย %@ แต่จำนวนคือ %@ เพิ่มอีก %@ เพื่อดำเนินการต่อ
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = เห็นด้วยและดำเน
 # Perpetual
 
 perpetual_positions = ตำแหน่ง
-perpetual_size = ขนาด
-perpetual_margin = มาร์จิน
 perpetual_position = ตำแหน่ง
 perpetual_close_position = ปิดตำแหน่ง
 perpetual_pnl = PnL
 perpetual_long = Long
 perpetual_short = Short
-perpetual_entry_price = ราคาเข้า
 perpetual_modify = แก้ไข
-perpetual_reduce_position = ลดตำแหน่ง
-perpetual_increase_position = เพิ่มตำแหน่ง
 perpetual_open_direction = เปิด %@
 perpetual_close_direction = ปิด %@
-perpetual_leverage = อัตราทดทางการเงิน
-perpetual_auto_close = ปิดอัตโนมัติ
-perpetual_auto_close_take_profit = รับผลกำไร
-perpetual_market_price = ราคาตลาด
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = เพิ่ม %@
 perpetual_reduce_direction = ลด %@
-perpetual_auto_close_expected_profit = กำไรที่คาดหวัง
-perpetual_auto_close_expected_loss = การสูญเสียที่คาดว่าจะเกิดขึ้น
 perpetual_modify_position = ปรับเปลี่ยนตำแหน่ง
-perpetual_auto_close_stop_loss = สต็อปลอส
 perpetual_value = ค่า
-perpetual_unrealized_pnl = กำไรขาดทุนที่ยังไม่เกิดขึ้นจริง
 perpetual_volume = ปริมาณ
-perpetual_all_time_pnl = กำไรขาดทุนตลอดกาล
-perpetual_margin_usage = การใช้มาร์จิน
-perpetual_account_leverage = เลเวอเรจของบัญชี
-perpetual_margin_cross = Cross
-perpetual_margin_isolated = Isolated
-
-# Perpetuals
-
-perpetuals_title = Perpetuals
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = ซื้อขาย Perpetuals
-perpetuals_markets = ตลาด
-perpetuals_empty_state_no_markets_found = ไม่พบตลาด
 
 # Rewards
 

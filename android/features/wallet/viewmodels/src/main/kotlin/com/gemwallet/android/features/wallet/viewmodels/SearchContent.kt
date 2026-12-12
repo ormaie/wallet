@@ -23,8 +23,6 @@ internal fun emptySearchState(phase: GemSelectAssetState) = GemWalletSearchState
     showsRecents = false,
     showsPinned = false,
     showsAssets = false,
-    showsPinnedPerpetuals = false,
-    showsPerpetuals = false,
     showsLists = false,
     showsNfts = false,
 )

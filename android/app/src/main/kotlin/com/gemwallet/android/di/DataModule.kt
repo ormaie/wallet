@@ -20,7 +20,6 @@ import uniffi.gemstone.GemConfirmTransferServiceInterface
 import uniffi.gemstone.GemExplorerService
 import uniffi.gemstone.GemGateway
 import uniffi.gemstone.GemNodeService
-import uniffi.gemstone.GemPerpetualService
 import uniffi.gemstone.GemPreferencesService
 import uniffi.gemstone.GemPriceService
 import uniffi.gemstone.GemRecentActivityService
@@ -62,7 +61,6 @@ object DataModule {
         balanceService: GemBalanceService,
         recentActivity: GemRecentActivityService,
         preferencesService: GemPreferencesService,
-        perpetualService: GemPerpetualService,
         walletSessionService: GemWalletSessionService,
         swapService: GemSwapService,
     ): GemAssetSelectionServiceInterface = GemAssetSelectionService(
@@ -70,7 +68,6 @@ object DataModule {
         balanceService,
         recentActivity,
         preferencesService,
-        perpetualService,
         walletSessionService,
         swapService,
     )

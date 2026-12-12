@@ -9,7 +9,7 @@ flowchart LR
     A[Wallet opens from what is stored] --> B[Name, total, actions, asset rows, banner]
     B --> C[Prices arrive live]
     B --> D[Pull to refresh] --> E[Balances, new tokens and NFTs, all at once]
-    B --> F[Search] --> G[Assets, perpetuals and NFTs, grouped] --> H[Add a missing asset]
+    B --> F[Search] --> G[Assets and NFTs, grouped] --> H[Add a missing asset]
     B --> I[Tap an asset] --> J[Asset screen]
 ```
 
@@ -17,7 +17,7 @@ flowchart LR
 2. Pinned assets come first, then the rest by value.
 3. Send, Receive and Buy show for every wallet that can sign, and Swap where a swap is possible.
 4. Pull-to-refresh updates the screen in place; [Refresh](#refresh) says what each refresh loads.
-5. One search covers assets, perpetuals and NFTs, grouped, and an asset the wallet does not have can be added from the result.
+5. 搜索结果按资产和 NFT 分组。可以从结果中把缺少的资产添加到钱包。
 
 | When | Expected | Why |
 |---|---|---|
@@ -119,7 +119,7 @@ flowchart LR
 | A wallet imported from a private key shows its key | the security reminders and the warning above the key name the private key, never the Secret Phrase | the phrase wording on a key screen misled users (#1394) |
 | A wallet is deleted | the app switches to the next wallet: Multi-Coin first, then the oldest | |
 | The last wallet is deleted | the app returns to onboarding | |
-| A wallet that trades perpetuals is deleted | the Hyperliquid key that signed its orders leaves the device with it, unless another wallet on the device has the same address | the key keeps trading the account until its approval expires |
+| A wallet with a HyperCore spot trading key is deleted | the Hyperliquid key used for spot swaps leaves the device with it, unless another wallet on the device has the same address | the key keeps trading the account until its approval expires |
 | The Hyperliquid key of a deleted wallet cannot be removed | the wallet and its Secret Phrase or private key are still deleted | the secret leaving the device matters more than a trading key whose approval expires |
 | A network is retired | it is no longer offered anywhere; Multi-Coin wallets lose its account and everything stored for it; watch-only wallets on it are removed; a single-network or private key wallet on it stays with its address, so its Secret Phrase or private key can still be shown | the network no longer works, but deleting a wallet that holds a key could lose that key for good |
 

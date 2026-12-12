@@ -21,10 +21,9 @@ use swapper::swapper::GemSwapper as Swapper;
 use yielder::Yielder;
 
 use primitives::TransactionInputType;
-use primitives::perpetual::{PerpetualAccountPositions, PerpetualData};
 use primitives::{
-    Asset, AssetBalance, AssetId, BroadcastOptions, Chain, ChartCandleStick, ChartPeriod, ContractCallData, DelegationBase, DelegationValidator, EarnType, FeeRate, Latency, NodeStatus, PerpetualAccountMode, Transaction,
-    TransactionLoadData, TransactionLoadInput, TransactionLoadMetadata, TransactionPreloadInput, TransactionUpdate,
+    Asset, AssetBalance, AssetId, BroadcastOptions, Chain, ContractCallData, DelegationBase, DelegationValidator, EarnType, FeeRate, Latency, NodeStatus, Transaction, TransactionLoadData, TransactionLoadInput, TransactionLoadMetadata,
+    TransactionPreloadInput, TransactionUpdate,
 };
 
 #[derive(uniffi::Object)]
@@ -41,14 +40,6 @@ impl std::fmt::Debug for GemGateway {
 }
 
 impl GemGateway {
-    pub async fn get_positions(&self, chain: Chain, address: String) -> Result<PerpetualAccountPositions, GatewayError> {
-        self.with_provider(chain, |provider| async move { provider.get_positions(address).await }).await
-    }
-
-    pub async fn get_perpetuals_data(&self, chain: Chain) -> Result<Vec<PerpetualData>, GatewayError> {
-        self.with_provider(chain, |provider| async move { provider.get_perpetuals_data().await }).await
-    }
-
     pub async fn get_balance_coin(&self, chain: Chain, address: String) -> Result<AssetBalance, GatewayError> {
         self.with_provider(chain, |provider| async move { provider.get_balance_coin(address).await }).await
     }
@@ -145,21 +136,6 @@ impl GemGateway {
 
     pub async fn get_staking_delegations(&self, chain: Chain, address: String) -> Result<Vec<DelegationBase>, GatewayError> {
         self.with_provider(chain, |provider| async move { provider.get_staking_delegations(address).await }).await
-    }
-
-    pub async fn get_perpetual_account_mode(&self, chain: Chain, address: String) -> Result<PerpetualAccountMode, GatewayError> {
-        self.with_provider(chain, |provider| async move { provider.get_perpetual_account_mode(address).await }).await
-    }
-
-    pub async fn get_perpetual_candlesticks(&self, chain: Chain, symbol: String, period: String) -> Result<Vec<ChartCandleStick>, GatewayError> {
-        let chart_period = ChartPeriod::new(period.clone()).ok_or_else(|| GatewayError::PlatformError {
-            msg: format!("Unknown chart period: {}", period),
-        })?;
-        self.with_provider(chain, |provider| async move { provider.get_perpetual_candlesticks(symbol, chart_period).await }).await
-    }
-
-    pub async fn get_perpetual_portfolio(&self, chain: Chain, address: String, mode: PerpetualAccountMode) -> Result<primitives::portfolio::PerpetualPortfolio, GatewayError> {
-        self.with_provider(chain, |provider| async move { provider.get_perpetual_portfolio(address, mode).await }).await
     }
 }
 

@@ -5,7 +5,7 @@ pub(crate) mod testkit;
 use std::sync::Arc;
 
 use crate::services::localization::GemLocalizedText;
-use primitives::{Asset, AssetFiatValue, AssetId, Banner, Currency, NFTData, TotalFiatValue, Wallet, WalletId, WalletListItem};
+use primitives::{Asset, AssetFiatValue, AssetId, Banner, Currency, NFTData, Wallet, WalletListItem};
 
 use crate::services::asset_discovery::GemAssetDiscoveryService;
 use crate::services::assets::model::{GemRowText, GemValueHeader, GemValueHeaderSubtitleIcon};
@@ -23,14 +23,12 @@ use crate::services::wallet::model::GemWalletRow;
 use crate::services::wallet::rules as wallet_rules;
 use crate::services::wallet_preferences::{GemDiscoveryStep, GemWalletPreferencesService};
 use crate::services::wallet_session::GemWalletSessionService;
-pub use rules::GemPerpetualCollateral;
 
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct GemWalletHomeViewState {
     pub wallet_row: GemWalletRow,
     pub header: GemValueHeader,
     pub show_collections: bool,
-    pub shows_perpetuals: bool,
     pub banner: Option<GemWalletBanner>,
     pub pinned_asset_ids: Vec<AssetId>,
     pub asset_ids: Vec<AssetId>,
@@ -74,12 +72,12 @@ impl GemWalletHomeService {
         self.preferences.get_currency()
     }
 
-    pub fn view_state(&self, wallet: Wallet, balances: Vec<AssetFiatValue>, perpetual: Option<GemPerpetualCollateral>, banners: Vec<Banner>, asset_ids: Vec<AssetId>, pinned_asset_ids: Vec<AssetId>) -> GemWalletHomeViewState {
+    pub fn view_state(&self, wallet: Wallet, balances: Vec<AssetFiatValue>, banners: Vec<Banner>, asset_ids: Vec<AssetId>, pinned_asset_ids: Vec<AssetId>) -> GemWalletHomeViewState {
         let chains = wallet.chains();
         let wallet_type = wallet.wallet_type;
         let wallet_row = wallet_rules::row(&WalletListItem::from(&wallet));
         let is_wallet_empty = balances.iter().all(|balance| balance.amount == 0.0);
-        let total_value = self.total_fiat_value(wallet.id.clone(), balances, perpetual);
+        let total_value = balance_rules::total_fiat_value(&balances);
         let visible_banners = self.banners.visible_banners(&GemBannerContext::wallet(wallet, is_wallet_empty), banners);
         let currency = self.preferences.get_currency();
         let header = balance_rules::total_header(&total_value, currency);
@@ -94,7 +92,6 @@ impl GemWalletHomeService {
                 actions: Some(rules::header_actions(wallet_type, &chains, rules::header_buttons_enabled(&visible_banners))),
             },
             show_collections: self.preferences.show_collections(wallet_type, chains.clone()),
-            shows_perpetuals: self.preferences.show_perpetuals(wallet_type, chains),
             banner: visible_banners.into_iter().next().map(|row| self.banners.wallet_banner(row)),
             pinned_asset_ids: sections.pinned,
             asset_ids: sections.assets,
@@ -139,13 +136,6 @@ impl GemWalletHomeService {
     }
 }
 
-impl GemWalletHomeService {
-    fn total_fiat_value(&self, wallet_id: WalletId, balances: Vec<AssetFiatValue>, collateral: Option<GemPerpetualCollateral>) -> TotalFiatValue {
-        let mode = self.wallet_preferences.get_perpetual_account_mode(wallet_id);
-        balance_rules::total_fiat_value(&rules::wallet_balances(balances, collateral, mode))
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use futures::executor::block_on;
@@ -157,22 +147,10 @@ mod tests {
     use primitives::{AssetFiatValue, Banner, BannerEvent, BannerState, NFTData, VerificationStatus, Wallet, WalletSource, WalletType};
 
     #[test]
-    fn test_the_home_state_answers_whether_perpetuals_show() {
-        let testkit = WalletHomeTestkit::with_status(200);
-        let wallet = Wallet::mock_with_chains(&[Chain::Ethereum, Chain::HyperCore]);
-
-        testkit.preferences.set_perpetual_enabled(true).unwrap();
-        assert!(testkit.service.view_state(wallet.clone(), vec![], None, vec![], vec![], vec![]).shows_perpetuals);
-
-        testkit.preferences.set_perpetual_enabled(false).unwrap();
-        assert!(!testkit.service.view_state(wallet, vec![], None, vec![], vec![], vec![]).shows_perpetuals);
-    }
-
-    #[test]
     fn test_the_header_buttons_follow_the_banners_the_screen_shows() {
         let testkit = WalletHomeTestkit::with_status(200);
         let warning = |state| Banner::mock(BannerEvent::AccountBlockedMultiSignature, state);
-        let buttons_enabled = |banners: Vec<Banner>| match testkit.service.view_state(Wallet::mock(), vec![], None, banners, vec![], vec![]).header.actions {
+        let buttons_enabled = |banners: Vec<Banner>| match testkit.service.view_state(Wallet::mock(), vec![], banners, vec![], vec![]).header.actions {
             Some(GemHeaderActions::Buttons { buttons }) => buttons.iter().all(|button| button.is_enabled),
             Some(GemHeaderActions::WatchOnly) | None => true,
         };
@@ -188,7 +166,7 @@ mod tests {
         let ethereum = AssetId::from_chain(Chain::Ethereum);
         let tron = AssetId::from_chain(Chain::Tron);
 
-        let state = testkit.service.view_state(Wallet::mock(), vec![], None, vec![], vec![bitcoin.clone(), tron.clone(), ethereum.clone()], vec![tron.clone()]);
+        let state = testkit.service.view_state(Wallet::mock(), vec![], vec![], vec![bitcoin.clone(), tron.clone(), ethereum.clone()], vec![tron.clone()]);
 
         assert_eq!(state.pinned_asset_ids, vec![tron]);
         assert_eq!(state.asset_ids, vec![bitcoin, ethereum], "popular assets stay in the wallet's own order");
@@ -202,7 +180,7 @@ mod tests {
             ..Banner::mock(BannerEvent::Onboarding, BannerState::Active)
         };
         let value = |amount: f64| AssetFiatValue::mock(amount, 1.0, 0.0);
-        let shown = |balances: Vec<AssetFiatValue>| testkit.service.view_state(Wallet::mock(), balances, None, vec![onboarding.clone()], vec![], vec![]).banner.is_some();
+        let shown = |balances: Vec<AssetFiatValue>| testkit.service.view_state(Wallet::mock(), balances, vec![onboarding.clone()], vec![], vec![]).banner.is_some();
 
         assert!(shown(vec![value(0.0)]));
         assert!(!shown(vec![value(0.0), value(2.0)]));
@@ -212,7 +190,7 @@ mod tests {
     fn test_the_home_previews_verified_collections_only_where_collections_show() {
         let testkit = WalletHomeTestkit::with_status(200);
         let nfts = vec![NFTData::mock_with("verified", VerificationStatus::Verified, 2), NFTData::mock_with("spam", VerificationStatus::Unverified, 2)];
-        let shows_collections = |wallet: Wallet| testkit.service.view_state(wallet, vec![], None, vec![], vec![], vec![]).show_collections;
+        let shows_collections = |wallet: Wallet| testkit.service.view_state(wallet, vec![], vec![], vec![], vec![]).show_collections;
 
         assert_eq!(testkit.service.collections(nfts).into_iter().map(|entry| entry.row.title).collect::<Vec<_>>(), vec!["verified"]);
         assert!(shows_collections(Wallet::mock()));

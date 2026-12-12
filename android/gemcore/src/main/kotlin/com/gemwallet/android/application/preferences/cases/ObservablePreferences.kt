@@ -8,10 +8,6 @@ interface ObservablePreferences {
 
     fun hideBalances()
 
-    fun isPerpetualEnabled(): Flow<Boolean>
-
-    fun setPerpetualEnabled(enabled: Boolean)
-
     fun appearance(): Flow<Appearance>
 
     fun setAppearance(appearance: Appearance)

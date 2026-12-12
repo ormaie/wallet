@@ -23,8 +23,6 @@ import com.gemwallet.android.data.services.store.database.entities.DbNFTAsset
 import com.gemwallet.android.data.services.store.database.entities.DbNFTAssociation
 import com.gemwallet.android.data.services.store.database.entities.DbNFTCollection
 import com.gemwallet.android.data.services.store.database.entities.DbNode
-import com.gemwallet.android.data.services.store.database.entities.DbPerpetual
-import com.gemwallet.android.data.services.store.database.entities.DbPerpetualPosition
 import com.gemwallet.android.data.services.store.database.entities.DbPrice
 import com.gemwallet.android.data.services.store.database.entities.DbPriceAlert
 import com.gemwallet.android.data.services.store.database.entities.DbRecentActivity
@@ -35,7 +33,7 @@ import com.gemwallet.android.data.services.store.database.entities.DbTransaction
 import com.gemwallet.android.data.services.store.database.entities.DbWallet
 
 @Database(
-    version = 106,
+    version = 107,
     entities = [
         DbWallet::class,
         DbAccount::class,
@@ -63,8 +61,6 @@ import com.gemwallet.android.data.services.store.database.entities.DbWallet
         DbFiatRate::class,
         DbFiatTransaction::class,
         DbRecentActivity::class,
-        DbPerpetual::class,
-        DbPerpetualPosition::class,
         DbInAppNotification::class,
         DbSupportMessage::class,
     ],
@@ -102,10 +98,6 @@ abstract class GemDatabase : RoomDatabase() {
     abstract fun searchDao(): SearchDao
 
     abstract fun assetListDao(): AssetListDao
-
-    abstract fun perpetualDao(): PerpetualDao
-
-    abstract fun perpetualPositionDao(): PerpetualPositionDao
 
     abstract fun fiatTransactionsDao(): FiatTransactionsDao
 

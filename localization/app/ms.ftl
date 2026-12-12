@@ -203,10 +203,6 @@ settings_price_alerts_title = Makluman Harga
 settings_hide_balance = Sembunyikan Baki
 settings_disable_value = Lumpuhkan %@
 settings_preferences_title = Keutamaan
-settings_preferences_perpetual_default_leverage = Leveraj Lalai
-settings_preferences_perpetual_default_margin = Margin lalai
-settings_preferences_perpetual_default_take_profit = Take Profit lalai
-settings_preferences_perpetual_default_stop_loss = Stop Loss lalai
 settings_appearance_title = Penampilan
 settings_appearance_system = Sistem
 settings_appearance_light = Cerah
@@ -267,8 +263,6 @@ errors_connections_malicious_origin = Sambungan ini datang dari sumber yang tida
 errors_no_data_available = Tiada data tersedia
 errors_dust_threshold_short = Rangkaian menganggap jumlah habuk ini - bayarannya lebih tinggi daripada jumlah itu sendiri.
 errors_swap_minimum_amount = Jumlah dagangan minimum ialah %@. Sila masukkan jumlah yang lebih tinggi.
-errors_perpetual_trigger_price_lower = Harga pencetus perlu lebih rendah daripada harga pasaran
-errors_perpetual_trigger_price_higher = Harga pencetus perlu lebih tinggi daripada harga pasaran
 errors_network_error = Ralat rangkaian: %@
 errors_network_offline = Sambungan Internet nampaknya di luar talian.
 errors_no_internet_connection = Tiada sambungan internet
@@ -526,8 +520,6 @@ banner_asset_status_title = Aset Meragukan
 banner_asset_status_description = Token mungkin tidak selamat atau mengelirukan. Teruskan hanya jika anda mempercayainya sepenuhnya.
 banner_onboarding_title = Dompet anda sudah sedia
 banner_onboarding_description = Beli atau Terima crypto untuk bermula
-banner_perpetuals_title = Berdagang Perpetuals pada Hyperliquid
-banner_perpetuals_description = Deposit, berdagang dan dapatkan dengan Hyperliquid perpetuals
 
 # Filter
 
@@ -613,27 +605,18 @@ info_insufficient_network_fee_balance_description = Transaksi ini memerlukan %@ 
 info_insufficient_balance_title = Baki Tidak Mencukupi
 info_balance_required_description = Transaksi ini memerlukan %@, tetapi hanya %@ tersedia. Anda memerlukan %@ lagi untuk meneruskan.
 info_account_minimum_balance_title = Baki minimum
-info_perpetual_funding_payments_title = Pembayaran Pembiayaan
-info_perpetual_funding_payments_description = Pembayaran pembiayaan ialah pembayaran berkala antara pedagang untuk memastikan harga kontrak kekal hampir dengan harga spot aset pendasar. Pembiayaan positif bermakna kedudukan panjang membayar kedudukan pendek, manakala pembiayaan negatif bermakna kedudukan pendek membayar kedudukan panjang.
-info_perpetual_liquidation_price_title = Harga Pembubaran
-info_perpetual_liquidation_price_description = Harga pembubaran ialah paras harga di mana kedudukan anda akan ditutup secara automatik untuk mengelakkan kerugian selanjutnya. Apabila harga pasaran mencapai tahap ini, kedudukan anda dibubarkan dan anda kehilangan margin anda.
-info_perpetual_open_interest_title = Minat Terbuka
-info_perpetual_open_interest_description = Faedah terbuka mewakili jumlah nilai semua kontrak kekal tertunggak yang belum dijelaskan. Ia memberikan pandangan tentang aktiviti pasaran dan kecairan.
 info_no_quote_description = Tidak dapat mengembalikan sebut harga untuk pasangan token yang dipilih, mungkin disebabkan oleh jumlah yang rendah, kekurangan kecairan atau pengehadan teknikal.
 info_stake_reserved_title = Dikhaskan untuk Yuran Rangkaian
 info_stake_reserved_description = Sejumlah kecil kekal dalam dompet anda untuk menampung yuran bagi operasi seperti menghentikan staking atau menuntut ganjaran.
 info_stake_apr_description = Kadar Peratusan Tahunan (APR) ialah kadar ganjaran tahunan untuk staking mata wang kripto anda.
 info_stake_frozen_required_title = Bekukan TRX untuk staking
 info_stake_frozen_required_description = Staking di TRON melibatkan dua langkah. Bekukan TRX dahulu, kemudian lakukan staking untuk memperoleh ganjaran.
-info_perpetual_auto_close_description = Tutup kedudukan anda secara automatik pada tahap harga yang ditetapkan. Ambil Untung mengunci keuntungan, Henti Kerugian menghadkan kerugian.
 info_fully_diluted_valuation_title = Penilaian Dicairkan Sepenuhnya
 info_fully_diluted_valuation_description = Nilai pasaran teori jika semua syiling berada dalam edaran. Dikira sebagai harga didarab dengan penawaran maksimum.
 info_circulating_supply_description = Bilangan syiling yang kini tersedia dan didagangkan di pasaran.
 info_total_supply_description = Jumlah syiling yang wujud, termasuk syiling yang dikunci atau ditempah.
 info_max_supply_title = Bekalan Maks
 info_max_supply_description = Bilangan maksimum syiling yang akan wujud.
-info_perpetual_funding_apr_title = Pembiayaan APR
-info_perpetual_funding_apr_description = Kadar tahunan di mana long membayar short (jika negatif, short membayar long). Tiada yuran yang berkaitan dengan pembiayaan, yang merupakan pemindahan rakan ke rakan antara pengguna untuk menolak harga ke arah harga spot.
 info_minimum_amount_title = Jumlah Minimum
 info_minimum_amount_description = Pada rangkaian %@, jumlah minimum untuk transaksi ini ialah %@.
 info_swap_minimum_amount_description = %@ memerlukan sekurang-kurangnya %@, tetapi jumlahnya %@. Tambah %@ untuk meneruskan.
@@ -697,48 +680,19 @@ onboarding_accept_terms_continue = Setuju dan Teruskan
 # Perpetual
 
 perpetual_positions = Kedudukan
-perpetual_size = Saiz
-perpetual_margin = Margin
 perpetual_position = Kedudukan
 perpetual_close_position = Tutup kedudukan
 perpetual_pnl = PnL
 perpetual_long = Panjang
 perpetual_short = Pendek
-perpetual_entry_price = Harga Kemasukan
 perpetual_modify = Ubah suai
-perpetual_reduce_position = Kurangkan Kedudukan
-perpetual_increase_position = Tingkatkan Kedudukan
 perpetual_open_direction = Buka %@
 perpetual_close_direction = Tutup %@
-perpetual_leverage = Leverage
-perpetual_auto_close = Auto Tutup
-perpetual_auto_close_take_profit = Ambil untung
-perpetual_market_price = Harga Pasaran
-perpetual_take_profit = TP
-perpetual_stop_loss = SL
-perpetual_liquidation = Liq
 perpetual_increase_direction = Tingkatkan %@
 perpetual_reduce_direction = Kurangkan %@
-perpetual_auto_close_expected_profit = Keuntungan yang dijangkakan
-perpetual_auto_close_expected_loss = Kerugian yang dijangkakan
 perpetual_modify_position = Ubahsuai Kedudukan
-perpetual_auto_close_stop_loss = Hentikan kerugian
 perpetual_value = Nilai
-perpetual_unrealized_pnl = PnL Tidak Terrealisasi
 perpetual_volume = Volum
-perpetual_all_time_pnl = PnL Sepanjang Masa
-perpetual_margin_usage = Penggunaan Margin
-perpetual_account_leverage = Leveraj Akaun
-perpetual_margin_cross = Salib
-perpetual_margin_isolated = Terpencil
-
-# Perpetuals
-
-perpetuals_title = Perpetuals
-# Used in the wallet screen row that opens Perpetuals when the wallet holds no positions.
-perpetuals_trade = Dagang Perpetuals
-perpetuals_markets = Pasaran
-perpetuals_empty_state_no_markets_found = Tiada pasaran ditemui
 
 # Rewards
 

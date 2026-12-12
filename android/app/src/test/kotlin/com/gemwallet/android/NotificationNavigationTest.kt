@@ -8,12 +8,9 @@ import com.gemwallet.android.testkit.mockTransaction
 import com.gemwallet.android.testkit.mockWalletId
 import com.gemwallet.android.ui.navigation.routes.AssetRoute
 import com.gemwallet.android.ui.navigation.routes.ChartRoute
-import com.gemwallet.android.ui.navigation.routes.PerpetualRoute
-import com.gemwallet.android.ui.navigation.routes.PerpetualsRoute
 import com.gemwallet.android.ui.navigation.routes.RewardsRoute
 import com.gemwallet.android.ui.navigation.routes.SupportRoute
 import com.gemwallet.android.ui.navigation.routes.TransactionRoute
-import com.wallet.core.primitives.AssetType
 import com.wallet.core.primitives.Chain
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -21,7 +18,6 @@ import io.mockk.verify
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import uniffi.gemstone.GemAssetDestination
 import uniffi.gemstone.GemNavigationServiceInterface
 import uniffi.gemstone.GemNavigationTab
 import uniffi.gemstone.GemNavigationTarget
@@ -44,7 +40,7 @@ class NotificationNavigationTest {
     fun `an asset Core opened becomes its route`() = runBlocking {
         val asset = mockAsset(id = mockAssetId(chain = Chain.Ethereum))
 
-        val routes = navigation(GemNavigationTarget.Asset(GemAssetDestination.Asset(asset.toGem()), walletId = null)).prepareNavigation(type, data).routes
+        val routes = navigation(GemNavigationTarget.Asset(asset.toGem(), walletId = null)).prepareNavigation(type, data).routes
 
         assertEquals(listOf(AssetRoute(asset.id)), routes)
     }
@@ -59,12 +55,10 @@ class NotificationNavigationTest {
     }
 
     @Test
-    fun `a perpetual opens its market before its position`() = runBlocking {
-        val asset = mockAsset(id = mockAssetId(chain = Chain.HyperCore, tokenId = "perpetual::UNI"), type = AssetType.PERPETUAL)
+    fun `a legacy perpetual notification has no destination`() = runBlocking {
+        val routes = navigation(GemNavigationTarget.None).prepareNavigation(type, data).routes
 
-        val routes = navigation(GemNavigationTarget.Asset(GemAssetDestination.Perpetual(asset.toGem()), walletId = null)).prepareNavigation(type, data).routes
-
-        assertEquals(listOf(PerpetualsRoute, PerpetualRoute(asset.id)), routes)
+        assertEquals(0, routes.size)
     }
 
     @Test
@@ -74,7 +68,7 @@ class NotificationNavigationTest {
         val asset = mockAsset(id = assetId)
         val transaction = mockTransaction(assetId = assetId)
 
-        val routes = navigation(GemNavigationTarget.Transaction(GemAssetDestination.Asset(asset.toGem()), walletId.id, transaction.id.toIdentifier()))
+        val routes = navigation(GemNavigationTarget.Transaction(asset.toGem(), walletId.id, transaction.id.toIdentifier()))
             .prepareNavigation(type, data).routes
 
         assertEquals(listOf(AssetRoute(asset.id), TransactionRoute(walletId, transaction.id)), routes)

@@ -1,11 +1,11 @@
-use primitives::{Asset, AssetId, AssetScore, Chain, ChainAsset, WalletType, known_assets};
+use primitives::{Asset, AssetId, AssetScore, AssetType, Chain, ChainAsset, WalletType, known_assets};
 
 pub fn default_token_rank() -> i32 {
     AssetScore::default().rank
 }
 
 pub fn wallet_default_assets(chain: Chain) -> Vec<Asset> {
-    known_assets::wallet_default_assets(chain)
+    known_assets::wallet_default_assets(chain).into_iter().filter(|asset| asset.asset_type != AssetType::PERPETUAL).collect()
 }
 
 pub fn chain_fee_asset_ids(chain: Chain) -> Vec<AssetId> {

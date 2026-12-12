@@ -47,7 +47,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import uniffi.gemstone.GemAmountRequest
-import uniffi.gemstone.GemAmountTransfer
 import uniffi.gemstone.GemGroup
 import uniffi.gemstone.GemNameIndicator
 import uniffi.gemstone.GemNameServiceInterface
@@ -175,7 +174,7 @@ class RecipientViewModel @Inject constructor(
 
     private fun route(recipient: RecipientUIState.Ready, next: GemRecipientNext, amountAction: AmountTransactionAction, confirmAction: ConfirmTransactionAction) {
         when (next) {
-            is GemRecipientNext.Amount -> amountAction(recipient.asset.id, GemAmountRequest.Transfer(GemAmountTransfer.Send(next.payment)))
+            is GemRecipientNext.Amount -> amountAction(recipient.asset.id, GemAmountRequest.Transfer(next.payment))
             is GemRecipientNext.Confirm -> confirmAction(ConfirmTransferInput(next.transfer))
         }
     }

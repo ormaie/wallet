@@ -47,7 +47,6 @@ fun DeveloperScreen(onInAppNotifications: () -> Unit, onPayments: () -> Unit, on
                 PropertyItem("Clear Banners", data = "") { viewModel.clearBanners() }
                 PropertyItem("Activate All Cancelled Banners", data = "") { viewModel.activateCancelledBanners() }
                 PropertyItem("Clear Prices", data = "") { viewModel.clearPrices() }
-                PropertyItem("Clear Perpetuals", data = "") { viewModel.clearPerpetuals() }
                 PropertyItem("Clear Preferences", data = "") { viewModel.clearPreferences() }
                 PropertyItem("Delete Wallet Preferences", data = "") { viewModel.deleteWalletPreferences() }
                 PropertyItem("Reset Transactions Timestamp", data = "") { viewModel.resetTransactionsTimestamp() }
