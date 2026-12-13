@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -36,6 +34,8 @@ import com.gemwallet.android.features.wallet.viewmodels.InAppUpdateViewModel
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.GemDropdownMenuDivider
 import com.gemwallet.android.ui.components.GemDropdownMenuItem
+import com.gemwallet.android.ui.components.dialog.GemAlertAction
+import com.gemwallet.android.ui.components.dialog.GemAlertDialog
 import com.gemwallet.android.ui.components.list_item.DropDownContextItem
 import com.gemwallet.android.ui.components.list_item.listItem
 import com.gemwallet.android.ui.icons.AppIcons
@@ -222,7 +222,6 @@ private fun UpdateInfo(modifier: Modifier = Modifier, state: DownloadState, upda
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RequestInstallPermissions(isVisible: Boolean, onDismiss: () -> Unit, onResult: () -> Unit) {
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -232,31 +231,16 @@ private fun RequestInstallPermissions(isVisible: Boolean, onDismiss: () -> Unit,
         return
     }
     val context = LocalContext.current
-    AlertDialog(
+    GemAlertDialog(
+        title = stringResource(R.string.update_app_permission_title),
+        message = stringResource(R.string.update_app_permission_description),
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.background,
-        confirmButton = {
-            Button(
-                onClick = {
-                    val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
-                        data = "package:${context.packageName}".toUri()
-                    }
-                    launcher.launch(intent)
-                },
-            ) {
-                Text(stringResource(R.string.update_app_permission_open_settings))
+        confirm = GemAlertAction(stringResource(R.string.update_app_permission_open_settings)) {
+            val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+                data = "package:${context.packageName}".toUri()
             }
+            launcher.launch(intent)
         },
-        dismissButton = {
-            Button(onClick = onDismiss) {
-                Text(stringResource(R.string.common_cancel))
-            }
-        },
-        title = {
-            Text(text = stringResource(R.string.update_app_permission_title))
-        },
-        text = {
-            Text(text = stringResource(R.string.update_app_permission_description))
-        },
+        secondary = GemAlertAction(stringResource(R.string.common_cancel), onClick = onDismiss),
     )
 }

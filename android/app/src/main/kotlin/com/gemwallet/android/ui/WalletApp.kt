@@ -4,9 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.os.Build
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,6 +23,8 @@ import com.gemwallet.android.SystemAuthPolicy
 import com.gemwallet.android.WalletConnectorRequestContent
 import com.gemwallet.android.application.wallet_connect.ActiveWalletConnectRequest
 import com.gemwallet.android.features.onboarding.presents.OnboardingScene
+import com.gemwallet.android.ui.components.dialog.GemAlertAction
+import com.gemwallet.android.ui.components.dialog.GemAlertDialog
 import com.gemwallet.android.ui.localization.string
 import com.gemwallet.android.ui.localization.stringRes
 import com.gemwallet.android.ui.navigation.WalletNavGraph
@@ -130,34 +129,18 @@ private fun ShowUpdateDialog(update: GemAppUpdateOffer, onSkip: () -> Unit, onUp
         return
     }
 
-    AlertDialog(
-        onDismissRequest = {
-            if (!isRequired) {
-                onSkip()
-            }
+    GemAlertDialog(
+        title = update.title.string(context),
+        message = update.description.string(context),
+        onDismissRequest = if (isRequired) null else onSkip,
+        confirm = GemAlertAction(stringResource(GemAppUpdateAction.UPDATE.stringRes())) {
+            openUpdateDestination(context = context, isPlayStoreInstall = isPlayStoreInstall)
+            onUpdateOpened()
         },
-        confirmButton = {
-            TextButton(onClick = {
-                openUpdateDestination(context = context, isPlayStoreInstall = isPlayStoreInstall)
-                onUpdateOpened()
-            }) {
-                Text(text = stringResource(id = GemAppUpdateAction.UPDATE.stringRes()))
-            }
-        },
-        dismissButton = if (isRequired) {
+        secondary = if (isRequired) {
             null
         } else {
-            {
-                TextButton(onClick = onSkip) {
-                    Text(text = stringResource(GemAppUpdateAction.SKIP.stringRes()))
-                }
-            }
-        },
-        title = {
-            Text(text = update.title.string(context))
-        },
-        text = {
-            Text(text = update.description.string(context))
+            GemAlertAction(stringResource(GemAppUpdateAction.SKIP.stringRes()), onClick = onSkip)
         },
     )
 }

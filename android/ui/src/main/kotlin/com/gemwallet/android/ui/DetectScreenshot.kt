@@ -2,10 +2,6 @@ package com.gemwallet.android.ui
 
 import android.app.Activity
 import android.os.Build
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -16,6 +12,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import com.gemwallet.android.AppUrl
+import com.gemwallet.android.ui.components.dialog.GemAlertAction
+import com.gemwallet.android.ui.components.dialog.GemAlertDialog
 import com.gemwallet.android.ui.localization.screenshotDetectedDescriptionRes
 import uniffi.gemstone.GemWalletSecretKind
 
@@ -49,24 +47,14 @@ private fun ScreenshotDetectedDialog(kind: GemWalletSecretKind, onDismiss: () ->
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
 
-    AlertDialog(
+    GemAlertDialog(
+        title = stringResource(R.string.secret_phrase_screenshot_detected_title),
+        message = stringResource(kind.screenshotDetectedDescriptionRes()),
         onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.secret_phrase_screenshot_detected_title)) },
-        text = { Text(text = stringResource(kind.screenshotDetectedDescriptionRes())) },
-        confirmButton = {
-            Button(onClick = onDismiss) {
-                Text(text = stringResource(R.string.common_done))
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = {
-                    uriHandler.open(context, AppUrl.secretSecurity(kind))
-                    onDismiss()
-                },
-            ) {
-                Text(text = stringResource(R.string.common_learn_more))
-            }
+        confirm = GemAlertAction(stringResource(R.string.common_done), onClick = onDismiss),
+        secondary = GemAlertAction(stringResource(R.string.common_learn_more)) {
+            uriHandler.open(context, AppUrl.secretSecurity(kind))
+            onDismiss()
         },
     )
 }
