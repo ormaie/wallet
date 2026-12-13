@@ -177,6 +177,8 @@
   <string name="settings_support">সমর্থন</string>
   <string name="settings_price_alerts_title">মূল্য সতর্কতা</string>
   <string name="settings_hide_balance">ব্যালেন্স লুকান</string>
+  <string name="settings_privacy_cover">গোপনীয়তার পর্দা</string>
+  <string name="settings_block_screenshots">স্ক্রিনশট বন্ধ করুন</string>
   <string name="settings_disable_value">%1$s অক্ষম করুন</string>
   <string name="settings_preferences_title">পছন্দসমূহ</string>
   <string name="settings_appearance_title">চেহারা</string>

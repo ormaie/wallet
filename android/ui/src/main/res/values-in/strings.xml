@@ -177,6 +177,8 @@
   <string name="settings_support">Dukungan</string>
   <string name="settings_price_alerts_title">Peringatan Harga</string>
   <string name="settings_hide_balance">Sembunyikan Saldo</string>
+  <string name="settings_privacy_cover">Penutup Privasi</string>
+  <string name="settings_block_screenshots">Blokir Tangkapan Layar</string>
   <string name="settings_disable_value">Nonaktifkan %1$s</string>
   <string name="settings_preferences_title">Preferensi</string>
   <string name="settings_appearance_title">Tampilan</string>

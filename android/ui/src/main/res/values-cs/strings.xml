@@ -177,6 +177,8 @@
   <string name="settings_support">Podpora</string>
   <string name="settings_price_alerts_title">Upozornění na cenu</string>
   <string name="settings_hide_balance">Skrýt zůstatek</string>
+  <string name="settings_privacy_cover">Clona soukromí</string>
+  <string name="settings_block_screenshots">Blokovat snímky obrazovky</string>
   <string name="settings_disable_value">Zakázat %1$s</string>
   <string name="settings_preferences_title">Předvolby</string>
   <string name="settings_appearance_title">Vzhled</string>

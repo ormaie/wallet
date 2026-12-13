@@ -14,7 +14,6 @@ import com.gemwallet.android.model.AuthRequest
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.list_item.GemListRowView
 import com.gemwallet.android.ui.components.list_item.OptionPickerRow
-import com.gemwallet.android.ui.components.list_item.gemListSectionFooter
 import com.gemwallet.android.ui.components.list_item.property.itemsPositioned
 import com.gemwallet.android.ui.components.list_item.rows
 import com.gemwallet.android.ui.components.screen.Scene
@@ -40,7 +39,7 @@ internal fun SecurityScene(sections: List<GemGroup>, lockInterval: Int?, lockPer
         snackbar = snackbar,
     ) {
         LazyColumn {
-            sections.forEachIndexed { index, section ->
+            sections.forEach { section ->
                 itemsPositioned(section.rows) { position, row ->
                     if (row is GemListRow.Picker) {
                         OptionPickerRow(
@@ -63,13 +62,16 @@ internal fun SecurityScene(sections: List<GemGroup>, lockInterval: Int?, lockPer
 
                                     SecurityRowAction.HideBalance -> onAction(SecurityAction.HideBalances)
 
+                                    SecurityRowAction.PrivacyCover -> onAction(SecurityAction.SetPrivacyCover(isOn))
+
+                                    SecurityRowAction.BlockScreenshots -> onAction(SecurityAction.SetBlockScreenshots(isOn))
+
                                     null -> Unit
                                 }
                             },
                         )
                     }
                 }
-                gemListSectionFooter(section.footer, key = "footer:$index")
             }
         }
     }

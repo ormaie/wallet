@@ -177,6 +177,8 @@
   <string name="settings_support">サポート</string>
   <string name="settings_price_alerts_title">価格アラート</string>
   <string name="settings_hide_balance">残高を非表示</string>
+  <string name="settings_privacy_cover">プライバシー保護画面</string>
+  <string name="settings_block_screenshots">スクリーンショットを禁止</string>
   <string name="settings_disable_value">%1$sを無効にする</string>
   <string name="settings_preferences_title">環境設定</string>
   <string name="settings_appearance_title">外観</string>

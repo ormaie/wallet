@@ -2,6 +2,10 @@ package com.gemwallet.android.application.security.cases
 
 import kotlinx.coroutines.flow.Flow
 
+data class ScreenPrivacy(val cover: Boolean, val blockScreenshots: Boolean) {
+    val hidePreview: Boolean get() = cover || blockScreenshots
+}
+
 interface SecurityPreferences {
     fun authRequired(): Boolean
 
@@ -9,7 +13,11 @@ interface SecurityPreferences {
 
     fun isLockEnabled(): Boolean
 
-    fun getLockEnabled(): Flow<Boolean>
+    fun screenPrivacy(): Flow<ScreenPrivacy>
+
+    fun setPrivacyCover(enabled: Boolean)
+
+    fun setBlockScreenshots(enabled: Boolean)
 
     fun lockInterval(): Int
 

@@ -80,6 +80,8 @@ pub enum GemListRowTitle {
     Authentication,
     LockPeriod,
     HideBalance,
+    PrivacyCover,
+    BlockScreenshots,
     Currency,
     Language,
     Appearance,
@@ -224,7 +226,6 @@ pub enum GemInfoTopic {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum GemListSectionFooter {
     None,
-    Authentication,
     PriceAlertsAuto,
 }
 
@@ -275,6 +276,8 @@ pub enum GemRowAction {
     Authentication,
     LockPeriod,
     HideBalance,
+    PrivacyCover,
+    BlockScreenshots,
     PriceAlerts,
     SetPriceAlert,
     Price,

@@ -177,6 +177,8 @@
   <string name="settings_support">Støtte</string>
   <string name="settings_price_alerts_title">Prisadvarsler</string>
   <string name="settings_hide_balance">Skjul saldo</string>
+  <string name="settings_privacy_cover">Privatlivsskærm</string>
+  <string name="settings_block_screenshots">Bloker skærmbilleder</string>
   <string name="settings_disable_value">Deaktiver %1$s</string>
   <string name="settings_preferences_title">Præferencer</string>
   <string name="settings_appearance_title">Udseende</string>

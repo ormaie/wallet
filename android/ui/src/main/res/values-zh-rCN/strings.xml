@@ -177,6 +177,8 @@
   <string name="settings_support">支持</string>
   <string name="settings_price_alerts_title">价格提醒</string>
   <string name="settings_hide_balance">隐藏余额</string>
+  <string name="settings_privacy_cover">隐私遮罩</string>
+  <string name="settings_block_screenshots">禁止截屏</string>
   <string name="settings_disable_value">禁用%1$s</string>
   <string name="settings_preferences_title">偏好设置</string>
   <string name="settings_appearance_title">外观</string>

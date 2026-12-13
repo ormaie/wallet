@@ -1,14 +1,14 @@
 package com.gemwallet.android.data.services.gemstone.config
 
 import com.gemwallet.android.application.WalletPasswordProtection
+import com.gemwallet.android.application.security.cases.ScreenPrivacy
 import com.gemwallet.android.data.services.store.ConfigStore
+import com.gemwallet.android.testkit.SecureStoreMock
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -73,19 +73,35 @@ class AppLockPreferencesTest {
         val subject = subject()
 
         assertTrue(subject.isLockEnabled())
-        assertTrue(subject.getLockEnabled().first())
+        every { secureStore.get("privacy_cover") } returns null
+        assertTrue(subject.screenPrivacy().first().cover)
     }
 
     @Test
-    fun lockEnabledFollowsTheStoredFlag() = runTest {
-        every { secureStore.get("auth_required") } returns "false"
-        val subject = subject()
-        val shown = mutableListOf<Boolean>()
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { subject.getLockEnabled().toList(shown) }
+    fun coverInheritsTheLockOnceAndSurvivesLaterLockChangesAndRestarts() = runTest {
+        for (locked in listOf(true, false)) {
+            val store = SecureStoreMock(mutableMapOf("auth_required" to locked.toString()))
+            val subject = subject(store)
+            assertEquals(ScreenPrivacy(locked, false), subject.screenPrivacy().first())
+            subject.setAuthRequired(!locked)
+            assertEquals(!locked, subject.isLockEnabled())
+            assertEquals(ScreenPrivacy(locked, false), subject(store).screenPrivacy().first())
+        }
+    }
 
-        subject.setAuthRequired(true)
-
-        assertEquals(listOf(false, true), shown)
+    @Test
+    fun privacyChoicesSurviveRestartAndEitherOneHidesThePreview() = runTest {
+        val store = SecureStoreMock()
+        val subject = subject(store)
+        for (cover in listOf(true, false)) {
+            for (block in listOf(false, true)) {
+                subject.setPrivacyCover(cover)
+                subject.setBlockScreenshots(block)
+                val stored = subject(store).screenPrivacy().first()
+                assertEquals(ScreenPrivacy(cover, block), stored)
+                assertEquals(cover || block, stored.hidePreview)
+            }
+        }
     }
 
     @Test
@@ -116,9 +132,9 @@ class AppLockPreferencesTest {
         verify(exactly = 0) { configStore.putBoolean(any(), any()) }
     }
 
-    private fun subject() = AppLockPreferences(
+    private fun subject(store: GemSecureStore = secureStore) = AppLockPreferences(
         configStore = configStore,
-        secureStore = secureStore,
+        secureStore = store,
         passwordProtection = passwordProtection,
         ioDispatcher = UnconfinedTestDispatcher(),
     )

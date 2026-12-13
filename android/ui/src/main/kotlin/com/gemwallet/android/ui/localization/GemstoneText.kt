@@ -841,6 +841,8 @@ fun GemListRowTitle.text(context: Context): String = when (this) {
     GemListRowTitle.AUTHENTICATION -> context.getString(R.string.settings_enable_passcode)
     GemListRowTitle.LOCK_PERIOD -> context.getString(R.string.lock_require_authentication)
     GemListRowTitle.HIDE_BALANCE -> context.getString(R.string.settings_hide_balance)
+    GemListRowTitle.PRIVACY_COVER -> context.getString(R.string.settings_privacy_cover)
+    GemListRowTitle.BLOCK_SCREENSHOTS -> context.getString(R.string.settings_block_screenshots)
     GemListRowTitle.CURRENCY -> context.getString(R.string.settings_currency)
     GemListRowTitle.LANGUAGE -> context.getString(R.string.settings_language)
     GemListRowTitle.APPEARANCE -> context.getString(R.string.settings_appearance_title)
@@ -1222,7 +1224,6 @@ fun bannerDescription(context: Context, description: GemBannerDescription): Stri
 @StringRes
 fun GemListSectionFooter.textRes(): Int? = when (this) {
     GemListSectionFooter.NONE -> null
-    GemListSectionFooter.AUTHENTICATION -> R.string.lock_footer
     GemListSectionFooter.PRICE_ALERTS_AUTO -> R.string.price_alerts_auto_footer
 }
 

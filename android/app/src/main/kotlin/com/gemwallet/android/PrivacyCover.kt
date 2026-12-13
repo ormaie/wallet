@@ -13,12 +13,27 @@ internal class PrivacyCover(private val scope: CoroutineScope, private val isGem
     private val _isCovered = MutableStateFlow(false)
     val isCovered: StateFlow<Boolean> = _isCovered.asStateFlow()
 
-    var isLockEnabled = false
+    var isEnabled = false
+        set(value) {
+            if (field == value) return
+            field = value
+            when {
+                !value -> {
+                    pendingCover?.cancel()
+                    _isCovered.value = false
+                }
+
+                stopped -> onStop()
+
+                !hasFocus -> onFocusChanged(false)
+            }
+        }
+    private var stopped = false
     private var hasFocus = true
     private var showsGemPrompt = false
     private var promptEndedAway = false
     private var pendingCover: Job? = null
-    private val coversGem get() = isLockEnabled && !isGemLocked()
+    private val coversGem get() = isEnabled && !isGemLocked()
 
     fun onPromptShown() {
         showsGemPrompt = true
@@ -47,11 +62,13 @@ internal class PrivacyCover(private val scope: CoroutineScope, private val isGem
     }
 
     fun onStop() {
+        stopped = true
         pendingCover?.cancel()
         if (coversGem) _isCovered.value = true
     }
 
     fun onReturn() {
+        stopped = false
         pendingCover?.cancel()
         _isCovered.value = false
     }

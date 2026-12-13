@@ -4,7 +4,7 @@ Reach the wallets, protect the app, tune currency, language and appearance, choo
 
 1. Settings lists Wallets, Security, Notifications, Preferences, WalletConnect, About Us and, once turned on, Developer.
 2. Preferences: Currency (a searchable list with "Recommended" above "All"), Language, Appearance (System, Light, Dark), Networks and Contacts.
-3. Security: "Enable Face ID" (or Touch ID, or "Enable Passcode"), then "Require authentication" after Immediately, 1 minute, 5, 15, 1 hour or 6 hours, and Hide Balance.
+3. 安全设置第一组为启用密码和开启后可见的验证间隔。Android 第二组依次为隐藏余额、隐私遮罩、禁止截屏，始终可用。
 4. Networks: a Status row with the API, the Stream and each Gem Wallet Node with its latency; per network, the node in use (Gem Wallet Node per region, or one the user added) and the block explorer.
 5. Notifications includes a push switch and a link to Price Alerts. The app ignores legacy support notifications.
 6. About Us lists Terms of Service, Privacy Policy, Visit Website, the [GitHub repository](https://github.com/ormaie/wallet) and Version.
@@ -37,11 +37,12 @@ flowchart LR
 | A push is tapped or a link opens Gem while the lock is on | the target opens, and the wallet switches if it must, only after the user unlocks | nothing moves behind the cover; Android holds the pending route the same way |
 | The lock period has passed, whatever the app was doing | the lock re-engages | |
 | The user returns before the lock period passes | the app stays unlocked, and the period starts again the next time the user leaves the app | time spent in the app never counts, so a Face ID prompt for a transaction is not followed by an unlock prompt |
-| The lock is on and the user opens the app switcher or leaves Gem | Gem is covered in the app switcher | balances and addresses stay hidden from anyone looking at the switcher |
-| The user opens Control Center, Notification Center or the notification shade, to change brightness say, and comes back | Gem is covered while it is open and comes back unlocked | that is not leaving Gem; the lock period starts when the user moves to another app or the Home Screen, or the phone locks |
-| The lock is on and Gem asks for Face ID, Touch ID, the passcode or notification permission, or to paste | the screen stays as it is, without the cover | the cover is for leaving Gem, not for Gem's own prompts |
-| The lock is on and Gem asks for photos or camera access the first time | Gem is covered behind the prompt | these prompts appear once |
-| The user opens the app switcher while one of those Gem prompts is open or closing | Gem is covered once the user moves to another app or the Home Screen | Gem cannot tell the switcher from its own prompt closing |
+| Android 首次读取屏幕隐私设置 | 隐私遮罩继承原应用锁状态一次，禁止截屏默认关闭 | 后续切换密码不改变这两个选择 |
+| Android 打开最近任务 | 隐私遮罩或禁止截屏开启时隐藏预览，均关闭时允许显示普通页面 | 即使开启密码也可能显示上次的页面 |
+| Android 下拉通知栏或分屏失焦 | 仅开启隐私遮罩时遮挡普通页面，恢复焦点即撤除 | 失焦不会启动锁定计时 |
+| Android 开启禁止截屏 | 保护窗口免受系统截屏、录屏及非安全投屏 | 不改变失焦遮罩 |
+| Android 创建、验证、导入或查看助记词和私钥 | 强制开启遮罩及截屏保护 | 离开最后一个敏感页面后恢复用户设置 |
+| 隐私遮罩开启，应用请求身份验证或通知权限 | 保持页面显示，进入后台时立即遮挡 | 首次申请照片或相机权限时仍遮挡 |
 | A WalletConnect request is open when the lock period passes | the lock still re-engages; the request cannot hold it off | |
 | A sheet or dialog is open when the lock re-engages | the lock covers it, cancelled prompt or not, and it is still open after unlocking | nothing Gem shows sits above the lock |
 | The phone is turned or the appearance changes while the unlock prompt is open | the same prompt stays open and unlocks the app | Android recreates the screen; cancelling the prompt then crashed the app |
@@ -75,7 +76,7 @@ flowchart LR
 
 | When | iOS | Android | Expected |
 |---|---|---|---|
-| The lock is on and Gem is in the app switcher or behind a system panel | covered with the Gem logo | covered with Gem's background color, without the logo | Intentional: Android saves the switcher preview before Gem can draw a cover and allows only a color in its place, so the cover uses the same color and coming back goes straight from it to the app |
+| 需要隐藏最近任务预览时 | 使用应用标志遮挡 | 使用应用背景色，Android 13 起独立禁用预览，旧版本在暂停时临时保护窗口 | 旧版系统保存快照的时机可能早于应用暂停 |
 | The device passcode is off while the lock is on | the lock screen explains it in text | the lock screen explains it and opens screen lock setup | Intentional: iOS has no public way to open passcode settings |
 | The user presses Back on the lock screen | not applicable | Gem goes to the background, as Back does on its first screen | Intentional: iOS has no Back |
 | The user opens Developer | includes a deep link URL tool | includes a platform store setting | Intentional (developer-only) |

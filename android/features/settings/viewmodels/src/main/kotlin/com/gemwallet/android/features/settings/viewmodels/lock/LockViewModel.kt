@@ -5,7 +5,6 @@ import com.gemwallet.android.application.security.cases.SecurityPreferences
 import com.gemwallet.android.features.settings.viewmodels.lock.models.AuthState
 import com.gemwallet.android.features.settings.viewmodels.lock.models.LockUIState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,7 +26,7 @@ class LockViewModel @Inject constructor(private val securityPreferences: Securit
 
     fun isAuthRequired(): Boolean = securityPreferences.isLockEnabled()
 
-    fun observeAuthRequired(): Flow<Boolean> = securityPreferences.getLockEnabled()
+    val screenPrivacy get() = securityPreferences.screenPrivacy()
 
     fun requestAuth(requestId: Long) {
         activeAuthRequestId.set(requestId)

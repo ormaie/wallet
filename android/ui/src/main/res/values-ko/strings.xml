@@ -177,6 +177,8 @@
   <string name="settings_support">지원</string>
   <string name="settings_price_alerts_title">가격 알림</string>
   <string name="settings_hide_balance">잔액 숨기기</string>
+  <string name="settings_privacy_cover">개인정보 보호 화면</string>
+  <string name="settings_block_screenshots">스크린샷 차단</string>
   <string name="settings_disable_value">%1$s 비활성화</string>
   <string name="settings_preferences_title">환경 설정</string>
   <string name="settings_appearance_title">화면 모드</string>

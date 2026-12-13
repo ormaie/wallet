@@ -2,7 +2,7 @@ use primitives::{Currency, Release};
 
 use crate::config::public::PublicUrl;
 use crate::formatted_number::GemFormattedNumber;
-use crate::models::list::{GemGroup, GemListRow, GemListRowIcon, GemListRowTitle, GemListSectionFooter, GemRowAction, GemUrlTarget};
+use crate::models::list::{GemGroup, GemListRow, GemListRowIcon, GemListRowTitle, GemRowAction, GemUrlTarget};
 use crate::services::currency;
 use crate::services::localization::GemLocalizedText;
 use crate::services::security::GemLockPeriod;
@@ -34,6 +34,8 @@ pub struct GemSecurityInput {
     pub authentication_enabled: bool,
     pub authentication_name: Option<String>,
     pub lock_period: GemLockPeriod,
+    pub privacy_cover: bool,
+    pub block_screenshots: bool,
 }
 
 pub fn preferences_sections(input: PreferencesInput) -> Vec<GemGroup> {
@@ -89,8 +91,12 @@ pub fn security_sections(input: GemSecurityInput, hide_balance_enabled: bool) ->
         }),
     ];
     vec![
-        GemGroup::untitled(authentication.into_iter().flatten().collect()).with_footer(GemListSectionFooter::Authentication),
-        GemGroup::untitled(vec![toggle(GemListRowTitle::HideBalance, hide_balance_enabled, GemRowAction::HideBalance)]),
+        GemGroup::untitled(authentication.into_iter().flatten().collect()),
+        GemGroup::untitled(vec![
+            toggle(GemListRowTitle::HideBalance, hide_balance_enabled, GemRowAction::HideBalance),
+            toggle(GemListRowTitle::PrivacyCover, input.privacy_cover, GemRowAction::PrivacyCover),
+            toggle(GemListRowTitle::BlockScreenshots, input.block_screenshots, GemRowAction::BlockScreenshots),
+        ]),
     ]
 }
 
@@ -231,6 +237,8 @@ mod tests {
             authentication_enabled,
             authentication_name: Some("Face ID".to_string()),
             lock_period: GemLockPeriod::Immediate,
+            privacy_cover: true,
+            block_screenshots: false,
         };
 
         assert_eq!(
@@ -256,11 +264,18 @@ mod tests {
             }),
             "the lock row names the stored period, and each app words it"
         );
-        assert_eq!(
-            security_sections(input(true), false).last().map(|section| section.rows()),
-            Some(vec![GemListRow::toggle(GemListRowTitle::HideBalance, GemListRowIcon::None, false, GemRowAction::HideBalance)]),
-            "hiding the balance is its own choice, not part of the lock"
-        );
+        for locked in [true, false] {
+            let groups = security_sections(input(locked), false);
+            assert_eq!(groups.len(), 2);
+            assert_eq!(
+                groups[1].rows(),
+                vec![
+                    GemListRow::toggle(GemListRowTitle::HideBalance, GemListRowIcon::None, false, GemRowAction::HideBalance),
+                    GemListRow::toggle(GemListRowTitle::PrivacyCover, GemListRowIcon::None, true, GemRowAction::PrivacyCover),
+                    GemListRow::toggle(GemListRowTitle::BlockScreenshots, GemListRowIcon::None, false, GemRowAction::BlockScreenshots),
+                ]
+            );
+        }
     }
 
     #[test]
@@ -363,6 +378,8 @@ mod tests {
                 authentication_enabled: true,
                 authentication_name: None,
                 lock_period: GemLockPeriod::Immediate,
+                privacy_cover: false,
+                block_screenshots: true,
             },
             false,
         );

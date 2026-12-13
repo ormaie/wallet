@@ -177,6 +177,8 @@
   <string name="settings_support">Suporta</string>
   <string name="settings_price_alerts_title">Mga Alerto sa Presyo</string>
   <string name="settings_hide_balance">Itago ang Balanse</string>
+  <string name="settings_privacy_cover">Tabing sa Privacy</string>
+  <string name="settings_block_screenshots">I-block ang mga Screenshot</string>
   <string name="settings_disable_value">Huwag paganahin ang %1$s</string>
   <string name="settings_preferences_title">Mga Kagustuhan</string>
   <string name="settings_appearance_title">Anyo</string>

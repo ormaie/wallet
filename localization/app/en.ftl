@@ -375,6 +375,8 @@ settings_support = Support
 settings_price_alerts_title = Price Alerts
 # Used in Settings screens for the hide balance label.
 settings_hide_balance = Hide Balance
+settings_privacy_cover = Privacy Cover
+settings_block_screenshots = Block Screenshots
 # Used in Settings screens for the disable value label. Contains 1 string placeholder.
 settings_disable_value = Disable %@
 # Used in Settings screens for the preferences title.

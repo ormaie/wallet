@@ -25,6 +25,8 @@ fun SecurityScreen(onCancel: () -> Unit, viewModel: SecurityViewModel = hiltView
             SecurityAction.Cancel -> onCancel()
             is SecurityAction.SetAuthRequired -> viewModel.setAuthRequired(action.required)
             SecurityAction.HideBalances -> viewModel.setHideBalances()
+            is SecurityAction.SetPrivacyCover -> viewModel.setPrivacyCover(action.enabled)
+            is SecurityAction.SetBlockScreenshots -> viewModel.setBlockScreenshots(action.enabled)
             is SecurityAction.SetLockInterval -> viewModel.setLockInterval(action.minutes)
         }
     }

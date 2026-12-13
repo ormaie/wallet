@@ -177,6 +177,8 @@
   <string name="settings_support">حمایت</string>
   <string name="settings_price_alerts_title">قیمت کے انتباہات</string>
   <string name="settings_hide_balance">بیلنس چھپائیں</string>
+  <string name="settings_privacy_cover">رازداری کا پردہ</string>
+  <string name="settings_block_screenshots">اسکرین شاٹس روکیں</string>
   <string name="settings_disable_value">غیر فعال کریں %1$s</string>
   <string name="settings_preferences_title">ترجیحات</string>
   <string name="settings_appearance_title">ظاہری شکل</string>

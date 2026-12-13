@@ -8,10 +8,10 @@ import android.view.Window
 import android.view.WindowManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.gemwallet.android.application.security.cases.AuthRequester
+import com.gemwallet.android.application.security.cases.ScreenPrivacy
 import com.gemwallet.android.model.AuthRequest
-import java.util.WeakHashMap
 
 fun Context.findActivity(): Activity? {
     var context = this
@@ -36,20 +36,52 @@ fun Context.shareText(subject: String?, text: String?, chooserTitle: String) {
     startActivity(Intent.createChooser(intent, chooserTitle))
 }
 
-private val secureScreens = WeakHashMap<Window, Int>()
+val LocalWindowPrivacy = staticCompositionLocalOf<WindowPrivacy> { error("Missing window privacy") }
+
+class WindowPrivacy(private val window: Window, private val onChange: (ScreenPrivacy) -> Unit) {
+    private var sensitiveScreens = 0
+    private var protectSnapshot = false
+    private val protected = ScreenPrivacy(cover = true, blockScreenshots = true)
+    private var preferences = protected
+
+    init {
+        applyProtection()
+    }
+
+    fun update(privacy: ScreenPrivacy) {
+        preferences = privacy
+        applyProtection()
+    }
+
+    fun protectBackgroundSnapshot(enabled: Boolean) {
+        protectSnapshot = enabled
+        applyProtection()
+    }
+
+    internal fun enterSensitiveScreen() {
+        if (++sensitiveScreens == 1) applyProtection()
+    }
+
+    internal fun leaveSensitiveScreen() {
+        if (--sensitiveScreens == 0) applyProtection()
+    }
+
+    private fun applyProtection() {
+        val effective = if (sensitiveScreens > 0) protected else preferences
+        if (effective.blockScreenshots || (protectSnapshot && effective.cover)) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+        onChange(effective)
+    }
+}
 
 @Composable
 fun DisableScreenShooting() {
-    val window = LocalContext.current.findActivity()?.window ?: return
-
-    DisposableEffect(window) {
-        secureScreens.merge(window, 1, Int::plus)
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-
-        onDispose {
-            if (secureScreens.computeIfPresent(window) { _, screens -> (screens - 1).takeIf { it > 0 } } == null) {
-                window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            }
-        }
+    val privacy = LocalWindowPrivacy.current
+    DisposableEffect(privacy) {
+        privacy.enterSensitiveScreen()
+        onDispose { privacy.leaveSensitiveScreen() }
     }
 }

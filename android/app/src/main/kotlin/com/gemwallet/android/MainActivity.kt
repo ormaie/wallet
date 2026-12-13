@@ -30,6 +30,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.gemwallet.android.application.notifications.NotificationPermissionRequests
 import com.gemwallet.android.application.security.cases.AuthRequester
+import com.gemwallet.android.application.security.cases.ScreenPrivacy
 import com.gemwallet.android.application.wallet_connect.ActiveWalletConnectRequest
 import com.gemwallet.android.data.services.gemstone.connection.ConnectionStatusObserver
 import com.gemwallet.android.ext.GemConstants
@@ -39,6 +40,8 @@ import com.gemwallet.android.ui.AppViewModel
 import com.gemwallet.android.ui.LocalChainService
 import com.gemwallet.android.ui.LocalNavigationService
 import com.gemwallet.android.ui.LocalStreamConnected
+import com.gemwallet.android.ui.LocalWindowPrivacy
+import com.gemwallet.android.ui.WindowPrivacy
 import com.gemwallet.android.ui.components.ConnectionBannerState
 import com.gemwallet.android.ui.components.LocalConnectionBannerState
 import com.gemwallet.android.ui.localization.stringRes
@@ -50,6 +53,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -68,6 +72,7 @@ class MainActivity :
     private val appViewModel: AppViewModel by viewModels()
     private val lockViewModel: LockViewModel by viewModels()
     private lateinit var systemAuthenticator: SystemAuthenticator
+    private lateinit var windowPrivacy: WindowPrivacy
 
     @Inject lateinit var connectionStatusObserver: ConnectionStatusObserver
 
@@ -104,6 +109,12 @@ class MainActivity :
             window.setHideOverlayWindows(true)
         }
 
+        windowPrivacy = WindowPrivacy(window) { privacy ->
+            privacyCover.isEnabled = privacy.cover
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                setRecentsScreenshotEnabled(!privacy.hidePreview)
+            }
+        }
         systemAuthenticator = SystemAuthenticator(this, lockViewModel, privacyCover, viewModel.authRequests)
         systemAuthenticator.prepare()
         systemAuthenticator.refreshEnrollment()
@@ -118,12 +129,9 @@ class MainActivity :
         }
 
         lifecycleScope.launch {
-            lockViewModel.observeAuthRequired().collect { isLockEnabled ->
-                privacyCover.isLockEnabled = isLockEnabled
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    setRecentsScreenshotEnabled(!isLockEnabled)
-                }
-            }
+            lockViewModel.screenPrivacy
+                .catch { emit(ScreenPrivacy(cover = true, blockScreenshots = true)) }
+                .collect(windowPrivacy::update)
         }
 
         lifecycleScope.launch {
@@ -176,6 +184,7 @@ class MainActivity :
             }
 
             CompositionLocalProvider(
+                LocalWindowPrivacy provides windowPrivacy,
                 LocalConnectionBannerState provides connectionBannerState,
                 LocalStreamConnected provides streamConnected,
                 LocalNavigationService provides navigationService,
@@ -221,7 +230,7 @@ class MainActivity :
     }
 
     private fun isGemFocused(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return true
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return hasWindowFocus()
         val windows = WindowInspector.getGlobalWindowViews().filter { it !== coverView }
         windows.filter(watchedWindows::add).forEach { it.viewTreeObserver.addOnWindowFocusChangeListener(windowFocusListener) }
         return windows.any { it.hasWindowFocus() }
@@ -263,8 +272,14 @@ class MainActivity :
         if (!isChangingConfigurations) lockViewModel.onLeave()
     }
 
+    override fun onPause() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) windowPrivacy.protectBackgroundSnapshot(true)
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) windowPrivacy.protectBackgroundSnapshot(false)
         systemAuthenticator.refreshEnrollment()
     }
 

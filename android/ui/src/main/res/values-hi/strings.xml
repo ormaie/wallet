@@ -177,6 +177,8 @@
   <string name="settings_support">सहायता</string>
   <string name="settings_price_alerts_title">मूल्य अलर्ट</string>
   <string name="settings_hide_balance">बैलेंस छिपाएँ</string>
+  <string name="settings_privacy_cover">गोपनीयता परदा</string>
+  <string name="settings_block_screenshots">स्क्रीनशॉट रोकें</string>
   <string name="settings_disable_value">%1$s अक्षम करें</string>
   <string name="settings_preferences_title">प्राथमिकताएँ</string>
   <string name="settings_appearance_title">दिखावट</string>

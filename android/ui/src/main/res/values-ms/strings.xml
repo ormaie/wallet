@@ -177,6 +177,8 @@
   <string name="settings_support">Sokongan</string>
   <string name="settings_price_alerts_title">Makluman Harga</string>
   <string name="settings_hide_balance">Sembunyikan Baki</string>
+  <string name="settings_privacy_cover">Pelindung Privasi</string>
+  <string name="settings_block_screenshots">Sekat Tangkapan Skrin</string>
   <string name="settings_disable_value">Lumpuhkan %1$s</string>
   <string name="settings_preferences_title">Keutamaan</string>
   <string name="settings_appearance_title">Penampilan</string>

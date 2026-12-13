@@ -177,6 +177,8 @@
   <string name="settings_support">Destek</string>
   <string name="settings_price_alerts_title">Fiyat Uyarıları</string>
   <string name="settings_hide_balance">Bakiyeyi Gizle</string>
+  <string name="settings_privacy_cover">Gizlilik Perdesi</string>
+  <string name="settings_block_screenshots">Ekran Görüntülerini Engelle</string>
   <string name="settings_disable_value">%1$s özelliğini devre dışı bırak</string>
   <string name="settings_preferences_title">Tercihler</string>
   <string name="settings_appearance_title">Görünüm</string>

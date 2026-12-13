@@ -84,6 +84,8 @@ mod tests {
                 authentication_enabled: false,
                 authentication_name: None,
                 lock_period: GemLockPeriod::OneMinute,
+                privacy_cover: false,
+                block_screenshots: false,
             })
         };
 

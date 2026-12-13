@@ -177,6 +177,8 @@
   <string name="settings_support">Ondersteuning</string>
   <string name="settings_price_alerts_title">Prijswaarschuwingen</string>
   <string name="settings_hide_balance">Saldo verbergen</string>
+  <string name="settings_privacy_cover">Privacyscherm</string>
+  <string name="settings_block_screenshots">Schermafbeeldingen blokkeren</string>
   <string name="settings_disable_value">%1$s uitschakelen</string>
   <string name="settings_preferences_title">Voorkeuren</string>
   <string name="settings_appearance_title">Weergave</string>

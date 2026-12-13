@@ -177,6 +177,8 @@
   <string name="settings_support">Suporte</string>
   <string name="settings_price_alerts_title">Alertas de preço</string>
   <string name="settings_hide_balance">Ocultar saldo</string>
+  <string name="settings_privacy_cover">Tela de privacidade</string>
+  <string name="settings_block_screenshots">Bloquear capturas de tela</string>
   <string name="settings_disable_value">Desabilitar %1$s</string>
   <string name="settings_preferences_title">Preferências</string>
   <string name="settings_appearance_title">Aparência</string>

@@ -177,6 +177,8 @@
   <string name="settings_support">Msaada</string>
   <string name="settings_price_alerts_title">Tahadhari za Bei</string>
   <string name="settings_hide_balance">Ficha Salio</string>
+  <string name="settings_privacy_cover">Pazia la faragha</string>
+  <string name="settings_block_screenshots">Zuia picha za skrini</string>
   <string name="settings_disable_value">Zima %1$s</string>
   <string name="settings_preferences_title">Mapendeleo</string>
   <string name="settings_appearance_title">Muonekano</string>

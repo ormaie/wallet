@@ -130,8 +130,8 @@ class PrivacyCoverTest {
     }
 
     @Test
-    fun nothingCoversWhileTheLockIsOff() = runTest {
-        val cover = cover(isLockEnabled = false)
+    fun disabledCoverLeavesTheWindowVisible() = runTest {
+        val cover = cover(enabled = false)
 
         cover.onFocusChanged(false)
         settle()
@@ -152,7 +152,21 @@ class PrivacyCoverTest {
         assertFalse(cover.isCovered.value)
     }
 
-    private fun TestScope.cover(isLockEnabled: Boolean = true) = PrivacyCover(backgroundScope, { gemFocused }, { gemLocked }).also { it.isLockEnabled = isLockEnabled }
+    @Test
+    fun privacyChangesWhileAwayTakeEffectWithoutAnotherFocusEvent() = runTest {
+        val cover = cover(enabled = false)
+        cover.onFocusChanged(false)
+        cover.isEnabled = true
+        settle()
+        assertTrue(cover.isCovered.value)
+        cover.isEnabled = false
+        assertFalse(cover.isCovered.value)
+        cover.onStop()
+        cover.isEnabled = true
+        assertTrue(cover.isCovered.value)
+    }
+
+    private fun TestScope.cover(enabled: Boolean = true) = PrivacyCover(backgroundScope, { gemFocused }, { gemLocked }).also { it.isEnabled = enabled }
 
     private fun TestScope.settle() {
         advanceTimeBy(1_000)

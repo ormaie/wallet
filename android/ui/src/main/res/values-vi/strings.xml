@@ -177,6 +177,8 @@
   <string name="settings_support">Ủng hộ</string>
   <string name="settings_price_alerts_title">Cảnh báo giá</string>
   <string name="settings_hide_balance">Ẩn số dư</string>
+  <string name="settings_privacy_cover">Màn che riêng tư</string>
+  <string name="settings_block_screenshots">Chặn ảnh chụp màn hình</string>
   <string name="settings_disable_value">Vô hiệu hóa %1$s</string>
   <string name="settings_preferences_title">Sở thích</string>
   <string name="settings_appearance_title">Giao diện</string>

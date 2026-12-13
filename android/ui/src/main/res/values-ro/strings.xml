@@ -177,6 +177,8 @@
   <string name="settings_support">Sprijin</string>
   <string name="settings_price_alerts_title">Alerte de preț</string>
   <string name="settings_hide_balance">Ascundeți soldul</string>
+  <string name="settings_privacy_cover">Ecran de confidențialitate</string>
+  <string name="settings_block_screenshots">Blocați capturile de ecran</string>
   <string name="settings_disable_value">Dezactivați %1$s</string>
   <string name="settings_preferences_title">Preferințe</string>
   <string name="settings_appearance_title">Aspect</string>

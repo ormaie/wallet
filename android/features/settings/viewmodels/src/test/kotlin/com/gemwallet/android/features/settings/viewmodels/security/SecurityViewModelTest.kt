@@ -3,6 +3,7 @@ package com.gemwallet.android.features.settings.viewmodels.security
 import android.content.Context
 import com.gemwallet.android.application.WalletPasswordProtection
 import com.gemwallet.android.application.preferences.cases.ObservablePreferences
+import com.gemwallet.android.application.security.cases.ScreenPrivacy
 import com.gemwallet.android.application.security.cases.SecurityPreferences
 import com.gemwallet.android.testkit.MainDispatcherRule
 import com.gemwallet.android.testkit.mockGemGroup
@@ -41,6 +42,7 @@ class SecurityViewModelTest {
 
     private fun securityPreferences(authRequired: Boolean = false, lockMinutes: Int = 0) = mockk<SecurityPreferences>(relaxed = true) {
         every { getLockInterval() } returns flowOf(lockMinutes)
+        every { screenPrivacy() } returns flowOf(ScreenPrivacy(cover = false, blockScreenshots = true))
         every { this@mockk.authRequired() } returns authRequired
         every { isLockEnabled() } returns authRequired
     }
@@ -71,11 +73,12 @@ class SecurityViewModelTest {
     private fun section(rows: List<GemListRow>) = mockGemGroup(items = rows.map { GemListItem.Row(it) })
 
     @Test
-    fun `the rows come from core with the authentication flag`() {
+    fun `the rows come from core with independent privacy and authentication flags`() = runTest(dispatcher) {
         val settings = settings()
         SecurityViewModel(securityPreferences(authRequired = true), protection(), preferences(), settings, dispatcher, context())
 
-        verify { settings.securitySections(match { it.authenticationEnabled }) }
+        advanceUntilIdle()
+        verify { settings.securitySections(match { it.authenticationEnabled && !it.privacyCover && it.blockScreenshots }) }
     }
 
     @Test
@@ -99,13 +102,15 @@ class SecurityViewModelTest {
         model.setAuthRequired(true)
         model.setLockInterval(15)
         model.setHideBalances()
-        advanceUntilIdle()
-        Thread.sleep(50)
+        model.setPrivacyCover(true)
+        model.setBlockScreenshots(false)
         advanceUntilIdle()
 
         verify { security.setAuthRequired(true) }
         coVerify { security.setLockInterval(15) }
         coVerify { preferences.hideBalances() }
+        verify { security.setPrivacyCover(true) }
+        verify { security.setBlockScreenshots(false) }
     }
 
     @Test

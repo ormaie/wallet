@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.gemwallet.android.application.IoDispatcher
 import com.gemwallet.android.application.WalletPasswordProtection
 import com.gemwallet.android.application.preferences.cases.ObservablePreferences
+import com.gemwallet.android.application.security.cases.ScreenPrivacy
 import com.gemwallet.android.application.security.cases.SecurityPreferences
 import com.gemwallet.android.ext.GemConstants
 import com.gemwallet.android.ext.errorText
@@ -18,7 +19,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import uniffi.gemstone.GemGroup
@@ -55,16 +58,20 @@ class SecurityViewModel @Inject constructor(
 
     val lockInterval = securityPreferences.getLockInterval()
 
-    val sections = combine(authRequired, securityPreferences.getLockInterval(), preferences.isHideBalances()) { authRequired, lockInterval, _ ->
-        sections(authRequired, lockInterval)
+    val sections = combine(authRequired, lockInterval, preferences.isHideBalances(), securityPreferences.screenPrivacy()) { authRequired, lockInterval, _, privacy ->
+        sections(authRequired, lockInterval, privacy)
     }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, sections(authRequired.value, lockPeriodFromMinutes(null).minutes().toInt()))
+        .flowOn(ioDispatcher)
+        .catch { error.value = it.errorText().text(context) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    private fun sections(authRequired: Boolean, lockInterval: Int): List<GemGroup> = settingsService.securitySections(
+    private fun sections(authRequired: Boolean, lockInterval: Int, privacy: ScreenPrivacy): List<GemGroup> = settingsService.securitySections(
         GemSecurityInput(
             authenticationEnabled = authRequired,
             authenticationName = null,
             lockPeriod = lockPeriodFromMinutes(lockInterval.toUInt()),
+            privacyCover = privacy.cover,
+            blockScreenshots = privacy.blockScreenshots,
         ),
     )
 
@@ -86,6 +93,14 @@ class SecurityViewModel @Inject constructor(
 
     fun clearError() {
         error.value = null
+    }
+
+    fun setPrivacyCover(enabled: Boolean) = updatePrivacy { securityPreferences.setPrivacyCover(enabled) }
+
+    fun setBlockScreenshots(enabled: Boolean) = updatePrivacy { securityPreferences.setBlockScreenshots(enabled) }
+
+    private fun updatePrivacy(write: () -> Unit) = viewModelScope.launch(ioDispatcher) {
+        runCatchingCancellable { write() }.onFailure { error.value = it.errorText().text(context) }
     }
 
     fun setLockInterval(minutes: Int) = viewModelScope.launch(ioDispatcher) {

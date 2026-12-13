@@ -177,6 +177,8 @@
   <string name="settings_support">תמיכה</string>
   <string name="settings_price_alerts_title">התראות על מחירים</string>
   <string name="settings_hide_balance">הסתר יתרה</string>
+  <string name="settings_privacy_cover">מסך פרטיות</string>
+  <string name="settings_block_screenshots">חסימת צילומי מסך</string>
   <string name="settings_disable_value">השבת %1$s</string>
   <string name="settings_preferences_title">העדפות</string>
   <string name="settings_appearance_title">מראה</string>

@@ -85,6 +85,8 @@ fun GemRowAction.detailsAction(assetId: AssetId, network: AssetAction.Navigation
     GemRowAction.Authentication,
     GemRowAction.LockPeriod,
     GemRowAction.HideBalance,
+    GemRowAction.PrivacyCover,
+    GemRowAction.BlockScreenshots,
     GemRowAction.SetPriceAlert,
     -> null
 }
