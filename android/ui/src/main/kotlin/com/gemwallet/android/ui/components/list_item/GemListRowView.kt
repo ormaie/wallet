@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +23,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.gemwallet.android.ui.components.GemDropdownMenuDivider
 import com.gemwallet.android.ui.components.GemDropdownMenuItem
+import com.gemwallet.android.ui.components.GemSwitch
 import com.gemwallet.android.ui.components.InfoBottomSheet
 import com.gemwallet.android.ui.components.clipboard.rememberClipboard
 import com.gemwallet.android.ui.components.image.IconWithBadge
@@ -174,7 +174,7 @@ fun GemListRowView(
             listPosition = listPosition,
             modifier = rowModifier,
             minHeight = ListItemDefaults.plainMinHeight,
-            accessory = { Switch(checked = row.isOn, onCheckedChange = { onToggle?.invoke(row.action, it) }, modifier = Modifier.semantics { contentDescription = row.model.title }) },
+            accessory = { GemSwitch(checked = row.isOn, onCheckedChange = { onToggle?.invoke(row.action, it) }, modifier = Modifier.semantics { contentDescription = row.model.title }) },
         )
 
         is GemListRowUIModel.Picker -> ListItem(

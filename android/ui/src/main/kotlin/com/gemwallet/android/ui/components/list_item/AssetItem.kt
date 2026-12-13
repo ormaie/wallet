@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +48,7 @@ import com.gemwallet.android.domains.asset.aggregates.AssetInfoDataAggregate
 import com.gemwallet.android.domains.balance.hiddenWhen
 import com.gemwallet.android.model.text
 import com.gemwallet.android.ui.R
+import com.gemwallet.android.ui.components.GemSwitch
 import com.gemwallet.android.ui.components.NumericText
 import com.gemwallet.android.ui.components.image.AssetIcon
 import com.gemwallet.android.ui.icons.AppIcons
@@ -97,7 +97,7 @@ fun AssetListItem(row: GemAssetItemRow, listPosition: ListPosition, modifier: Mo
         is GemAssetItemTrailing.Value -> getBalanceInfo(value.value, value.extra, hidden)
 
         is GemAssetItemTrailing.Toggle -> {
-            { Switch(checked = value.isOn, onCheckedChange = { onAction?.invoke(AssetItemAction.Switch(it)) }, modifier = Modifier.testTag("asset_toggle").semantics { contentDescription = row.title }) }
+            { GemSwitch(checked = value.isOn, onCheckedChange = { onAction?.invoke(AssetItemAction.Switch(it)) }, modifier = Modifier.testTag("asset_toggle").semantics { contentDescription = row.title }) }
         }
 
         GemAssetItemTrailing.Copy -> {
