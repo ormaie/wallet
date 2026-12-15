@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = از دارایی‌های کیف پول شما
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = انتقال از کیف پول دیگر
 wallet_portfolio_title = سبد دارایی
+wallet_total_value = ارزش کل
+wallet_change_period = ۲۴ ساعت
+wallet_quick_actions = اقدامات سریع
+wallet_actions_menu = در منو
+wallet_actions_inline = زیر موجودی
 wallet_import_already_imported_message = این کیف پول قبلاً وارد شده است.
 wallet_import_qr_wallet = وارد کردن کیف پول QR
 wallet_import_qr_description = کد QR همگام‌سازی را از AirGap Vault یا BitTool Signer اسکن کنید

@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">Из активов вашего кошелька</string>
   <string name="wallet_transfer_from_another_wallet">Переведите из другого кошелька</string>
   <string name="wallet_portfolio_title">Портфель</string>
+  <string name="wallet_total_value">Общая стоимость</string>
+  <string name="wallet_change_period">24 ч</string>
+  <string name="wallet_quick_actions">Быстрые действия</string>
+  <string name="wallet_actions_menu">В меню</string>
+  <string name="wallet_actions_inline">Под балансом</string>
   <string name="wallet_import_already_imported_message">Этот кошелек уже импортирован.</string>
   <string name="wallet_import_qr_wallet">Импорт QR-кошелька</string>
   <string name="wallet_import_qr_description">Отсканируйте QR-код синхронизации из AirGap Vault или BitTool Signer</string>

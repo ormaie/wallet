@@ -21,8 +21,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
@@ -37,11 +40,11 @@ import com.gemwallet.android.domains.asset.aggregates.AssetInfoDataAggregate
 import com.gemwallet.android.features.assets.presents.banner.Banner
 import com.gemwallet.android.features.nft.presents.CollectionsPreviewAction
 import com.gemwallet.android.features.nft.presents.CollectionsPreviewSection
-import com.gemwallet.android.features.wallet.presents.components.AssetsListFooter
+import com.gemwallet.android.features.wallet.presents.components.WalletActionsSheet
+import com.gemwallet.android.features.wallet.presents.components.WalletAssetsHeading
 import com.gemwallet.android.features.wallet.presents.components.WalletHeader
 import com.gemwallet.android.features.wallet.presents.components.assets
 import com.gemwallet.android.ui.R
-import com.gemwallet.android.ui.components.list_item.AssetContextActions
 import com.gemwallet.android.ui.components.screen.PullToRefreshBox
 import com.gemwallet.android.ui.components.screen.SnackbarHost
 import com.gemwallet.android.ui.open
@@ -51,6 +54,7 @@ import com.gemwallet.android.ui.theme.space0
 import com.gemwallet.android.ui.theme.space2
 import com.wallet.core.primitives.AssetId
 import uniffi.gemstone.GemAssetSectionKind
+import uniffi.gemstone.GemHeaderActions
 import uniffi.gemstone.GemNftEntry
 import uniffi.gemstone.GemWalletBannerDestination
 import uniffi.gemstone.GemWalletHomeViewState
@@ -59,7 +63,7 @@ private const val WalletHeaderItemKey = "assets_head"
 private const val InAppUpdateBannerItemKey = "in_app_update_banner"
 private const val BannersItemKey = "banners"
 private const val ImportingItemKey = "importing"
-private const val FooterItemKey = "footer"
+private const val AssetsHeadingKey = "assets_heading"
 private const val CollectionsSectionItemKey = "collections_section"
 private const val AssetsListTag = "assets_list"
 
@@ -75,12 +79,19 @@ internal fun WalletScene(
     isRefreshing: Boolean,
     snackbar: SnackbarHostState,
     listState: LazyListState,
-    assetActions: AssetContextActions,
+    inlineActions: Boolean,
+    onAssetLongClick: (AssetId) -> Unit,
     bottomPadding: Dp = space0,
     onAction: (WalletAction) -> Unit,
 ) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
+
+    val menu = (homeState?.header?.actions as? GemHeaderActions.Buttons)?.takeIf { !inlineActions && it.buttons.isNotEmpty() }
+    var showMenu by rememberSaveable(menu != null, homeState?.walletRow?.name) { mutableStateOf(false) }
+    if (menu != null) {
+        WalletActionsSheet(showMenu, menu, onDismiss = { showMenu = false }, onAction = onAction)
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -105,7 +116,6 @@ internal fun WalletScene(
             isRefreshing = isRefreshing,
             onRefresh = { onAction(WalletAction.Refresh) },
         ) {
-            val longPressedAsset = remember { mutableStateOf<AssetId?>(null) }
             val onAssetClick = remember<(AssetId) -> Unit>(onAction) { { onAction(WalletAction.OpenAsset(it)) } }
             LazyColumn(
                 modifier = Modifier
@@ -118,12 +128,8 @@ internal fun WalletScene(
                     WalletHeader(
                         header = homeState?.header,
                         isBalanceHidden = isBalanceHidden,
-                        onSendClick = { onAction(WalletAction.Send) },
-                        onReceiveClick = { onAction(WalletAction.Receive) },
-                        onBuyClick = { onAction(WalletAction.Buy) },
-                        onSwapClick = { onAction(WalletAction.Swap) },
-                        onPortfolio = { onAction(WalletAction.Portfolio) },
-                        onHideBalances = { onAction(WalletAction.HideBalances) },
+                        inlineActions = inlineActions,
+                        onAction = onAction,
                     )
                 }
                 item(key = InAppUpdateBannerItemKey, contentType = InAppUpdateBannerItemKey) {
@@ -169,19 +175,24 @@ internal fun WalletScene(
                         }
                     }
                 }
+                item(key = AssetsHeadingKey, contentType = AssetsHeadingKey) {
+                    WalletAssetsHeading(count = pinnedAssets.size + unpinnedAssets.size, showMenu = menu != null) {
+                        if (menu != null) showMenu = true else onAction(WalletAction.Manage)
+                    }
+                }
                 assets(
                     items = pinnedAssets,
-                    longPressState = longPressedAsset,
+                    onAssetLongClick = onAssetLongClick,
                     group = GemAssetSectionKind.PINNED,
                     onAssetClick = onAssetClick,
-                    actions = assetActions,
+                    isBalanceHidden = isBalanceHidden,
                 )
                 assets(
                     items = unpinnedAssets,
-                    longPressState = longPressedAsset,
+                    onAssetLongClick = onAssetLongClick,
                     group = GemAssetSectionKind.ASSETS,
                     onAssetClick = onAssetClick,
-                    actions = assetActions,
+                    isBalanceHidden = isBalanceHidden,
                 )
                 if (homeState?.showCollections == true) {
                     item(key = CollectionsSectionItemKey, contentType = CollectionsSectionItemKey) {
@@ -197,7 +208,6 @@ internal fun WalletScene(
                         )
                     }
                 }
-                item(key = FooterItemKey, contentType = FooterItemKey) { AssetsListFooter { onAction(WalletAction.Manage) } }
             }
         }
     }

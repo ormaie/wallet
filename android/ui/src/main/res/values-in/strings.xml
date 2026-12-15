@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">Dari aset dompet Anda</string>
   <string name="wallet_transfer_from_another_wallet">Transfer dari dompet lain</string>
   <string name="wallet_portfolio_title">Portofolio</string>
+  <string name="wallet_total_value">Nilai total</string>
+  <string name="wallet_change_period">24 jam</string>
+  <string name="wallet_quick_actions">Tindakan cepat</string>
+  <string name="wallet_actions_menu">Di menu</string>
+  <string name="wallet_actions_inline">Di bawah saldo</string>
   <string name="wallet_import_already_imported_message">Dompet ini sudah diimpor.</string>
   <string name="wallet_import_qr_wallet">Impor Dompet QR</string>
   <string name="wallet_import_qr_description">Pindai kode QR sinkronisasi dari AirGap Vault atau BitTool Signer</string>

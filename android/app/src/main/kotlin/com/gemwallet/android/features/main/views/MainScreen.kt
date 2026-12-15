@@ -102,6 +102,7 @@ import com.gemwallet.android.ui.LocalNavTransitionRunning
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.ConnectionStatusBannerHost
 import com.gemwallet.android.ui.components.LocalConnectionBannerHandled
+import com.gemwallet.android.ui.components.RootTabTheme
 import com.gemwallet.android.ui.icons.AppIcons
 import com.gemwallet.android.ui.models.actions.SettingsAction
 import com.gemwallet.android.ui.navigation.WalletNavigator
@@ -132,7 +133,6 @@ private val lightFrostedBottomTint = Color(0xFFFAFBFF)
 private val darkFrostedTopTint = Color(0xFF282B31)
 private val darkFrostedBottomTint = Color(0xFF24262C)
 private val lightPillShadowColor = Color(0xFF18274B)
-private val darkSelectedIconColor = Color(0xFF6D93FF)
 private val lightUnselectedNavColor = Color(0xFF7E8490)
 private val darkUnselectedNavColor = Color(0xFF8A909D)
 private const val frostedScrimMidAlpha = 0.30f
@@ -150,8 +150,8 @@ private const val darkTopBorderAlpha = 0.18f
 private const val darkBottomBorderAlpha = 0.05f
 private const val lightShadowAlpha = 0.32f
 private const val darkShadowAlpha = 0.70f
-private const val lightIndicatorAlpha = 0.11f
-private const val darkIndicatorAlpha = 0.22f
+private const val lightIndicatorAlpha = 0.06f
+private const val darkIndicatorAlpha = 0.10f
 private const val indicatorDampingRatio = 0.78f
 private const val selectedIconScale = 1.06f
 private const val scrollIndexStride = 100_000
@@ -160,7 +160,6 @@ internal fun shouldUseFrostedBackdrop(sdkInt: Int = Build.VERSION.SDK_INT): Bool
 
 @Composable
 fun MainScreen(navigator: WalletNavigator, currentTab: MutableState<String>, onWalletContentReady: () -> Unit = {}, viewModel: MainScreenViewModel = hiltViewModel()) {
-    val pendingCount by viewModel.pendingTxCount.collectAsStateWithLifecycle()
     val showsScanReceiveSelector by viewModel.showsScanReceiveSelector.collectAsStateWithLifecycle()
     var isPresentingScanner by rememberSaveable { mutableStateOf(false) }
 
@@ -174,6 +173,21 @@ fun MainScreen(navigator: WalletNavigator, currentTab: MutableState<String>, onW
         },
     )
 
+    RootTabTheme {
+        MainTabs(navigator, currentTab, onWalletContentReady, viewModel, onScan = { isPresentingScanner = true })
+    }
+}
+
+@Composable
+private fun MainTabs(
+    navigator: WalletNavigator,
+    currentTab: MutableState<String>,
+    onWalletContentReady: () -> Unit,
+    viewModel: MainScreenViewModel,
+    onScan: () -> Unit,
+) {
+    val inlineActions by viewModel.inlineActions.collectAsStateWithLifecycle()
+    val pendingCount by viewModel.pendingTxCount.collectAsStateWithLifecycle()
     RootTabBackHandler(navigator = navigator, currentTab = currentTab)
     val assetsListState = rememberLazyListState()
     val activitiesListState = rememberLazyListState()
@@ -294,17 +308,21 @@ fun MainScreen(navigator: WalletNavigator, currentTab: MutableState<String>, onW
                 .consumeWindowInsets(WindowInsets.navigationBars)
         }
         Box(modifier = contentModifier) {
-            val onWalletAction = remember<(WalletAction.Navigation) -> Unit>(navigator) {
+            val onWalletAction = remember<(WalletAction.Navigation) -> Unit>(navigator, onScan) {
                 { action ->
                     when (action) {
                         WalletAction.ShowWallets -> navigator.openWallets()
                         WalletAction.Manage -> navigator.openAssetsManage()
-                        WalletAction.Scan -> isPresentingScanner = true
+                        WalletAction.Scan -> onScan()
                         WalletAction.Search -> navigator.openAssetsSearch()
                         WalletAction.Send -> navigator.openRecipient()
                         WalletAction.Receive -> navigator.openReceive()
                         WalletAction.Buy -> navigator.openBuy()
                         WalletAction.Swap -> navigator.openSwap()
+                        is WalletAction.SendAsset -> navigator.openRecipient(action.assetId)
+                        is WalletAction.ReceiveAsset -> navigator.openReceive(action.assetId)
+                        is WalletAction.BuyAsset -> navigator.openBuy(action.assetId)
+                        is WalletAction.SwapAsset -> navigator.openSwap(action.from, action.to)
                         WalletAction.Portfolio -> navigator.openPortfolio()
                         is WalletAction.OpenAsset -> navigator.openAsset(action.assetId)
                         WalletAction.OpenCollections -> navigator.openCollections()
@@ -336,6 +354,7 @@ fun MainScreen(navigator: WalletNavigator, currentTab: MutableState<String>, onW
                     when (tab) {
                         WalletRoute -> WalletScreen(
                             onAction = onWalletAction,
+                            inlineActions = inlineActions,
                             onContentReady = onWalletContentReady,
                             listState = assetsListState,
                             bottomPadding = bottomPadding,
@@ -353,6 +372,8 @@ fun MainScreen(navigator: WalletNavigator, currentTab: MutableState<String>, onW
                             scrollState = settingsScrollState,
                             bottomPadding = bottomPadding,
                             onAction = onSettingsAction,
+                            inlineActions = inlineActions,
+                            onInlineActionsChange = viewModel::setInlineActions,
                         )
                     }
                 }
@@ -491,12 +512,12 @@ private fun FloatingBottomNavigationBar(
     }
     val pillShadowElevation = if (isDark) darkFloatingNavShadowElevation else lightFloatingNavShadowElevation
     val indicatorColor = if (isDark) {
-        darkSelectedIconColor.copy(alpha = darkIndicatorAlpha)
+        MaterialTheme.colorScheme.onSurface.copy(alpha = darkIndicatorAlpha)
     } else {
-        MaterialTheme.colorScheme.primary.copy(alpha = lightIndicatorAlpha)
+        MaterialTheme.colorScheme.onSurface.copy(alpha = lightIndicatorAlpha)
     }
-    val selectedIconColor = if (isDark) darkSelectedIconColor else MaterialTheme.colorScheme.primary
-    val selectedLabelColor = if (isDark) Color.White else MaterialTheme.colorScheme.primary
+    val selectedIconColor = MaterialTheme.colorScheme.onSurface
+    val selectedLabelColor = MaterialTheme.colorScheme.onSurface
     val unselectedColor = if (isDark) darkUnselectedNavColor else lightUnselectedNavColor
 
     val selectedIndex = items.indexOfFirst { it.route == selectedRoute }.coerceAtLeast(0)

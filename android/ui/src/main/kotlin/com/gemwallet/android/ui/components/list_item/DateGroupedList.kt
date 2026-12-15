@@ -2,21 +2,28 @@ package com.gemwallet.android.ui.components.list_item
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import com.gemwallet.android.ui.R
+import com.gemwallet.android.ui.components.LocalRootTab
 import com.gemwallet.android.ui.components.list_item.property.itemsPositioned
 import com.gemwallet.android.ui.format.SectionDateFormatter
 import com.gemwallet.android.ui.format.gemDay
 import com.gemwallet.android.ui.format.localDate
 import com.gemwallet.android.ui.models.ListPosition
+import com.gemwallet.android.ui.theme.paddingSmall
+import com.gemwallet.android.ui.theme.space24
 import uniffi.gemstone.GemDay
 import uniffi.gemstone.GemDayBoundaries
 import uniffi.gemstone.GemDayLabel
@@ -76,10 +83,17 @@ fun <T> dateSections(items: List<T>, createdAt: (T) -> Long, zone: ZoneId, local
 fun <T> LazyListScope.dateSectionedList(sections: List<DateSection<T>>, key: (Int, T) -> Any, itemContent: @Composable LazyItemScope.(ListPosition, T) -> Unit) {
     sections.forEach { section ->
         stickyHeader(key = "date_header-${section.label}", contentType = "date_header") {
-            SubheaderItem(
-                title = section.label,
-                modifier = Modifier.background(MaterialTheme.colorScheme.surface),
-            )
+            val background = Modifier.background(MaterialTheme.colorScheme.surface)
+            if (LocalRootTab.current) {
+                Text(
+                    text = section.label,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = background.fillMaxWidth().padding(horizontal = space24, vertical = paddingSmall),
+                )
+            } else {
+                SubheaderItem(title = section.label, modifier = background)
+            }
         }
         itemsPositioned(section.items, key = key, contentType = { _, _ -> "date_item" }, itemContent = itemContent)
     }

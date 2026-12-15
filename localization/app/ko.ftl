@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = 지갑 자산에서
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = 다른 지갑에서 전송
 wallet_portfolio_title = 포트폴리오
+wallet_total_value = 총 자산
+wallet_change_period = 24시간
+wallet_quick_actions = 빠른 작업
+wallet_actions_menu = 메뉴에 표시
+wallet_actions_inline = 잔액 아래에 표시
 wallet_import_already_imported_message = 이 지갑은 이미 가져왔습니다.
 wallet_import_qr_wallet = QR 지갑 가져오기
 wallet_import_qr_description = AirGap Vault 또는 BitTool Signer에서 동기화 QR 코드를 스캔하세요

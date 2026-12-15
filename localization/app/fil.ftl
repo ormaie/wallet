@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = Mula sa iyong mga asset sa wallet
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = Maglipat mula sa ibang wallet
 wallet_portfolio_title = Portfolio
+wallet_total_value = Kabuuang halaga
+wallet_change_period = 24 oras
+wallet_quick_actions = Mga mabilisang aksyon
+wallet_actions_menu = Sa menu
+wallet_actions_inline = Sa ilalim ng balanse
 wallet_import_already_imported_message = Na-import na ang wallet na ito.
 wallet_import_qr_wallet = Mag-import ng QR Wallet
 wallet_import_qr_description = I-scan ang sync QR code mula sa AirGap Vault o BitTool Signer

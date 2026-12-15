@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = מנכסי הארנק שלך
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = העבר מארנק אחר
 wallet_portfolio_title = תיק
+wallet_total_value = שווי כולל
+wallet_change_period = 24 שעות
+wallet_quick_actions = פעולות מהירות
+wallet_actions_menu = בתפריט
+wallet_actions_inline = מתחת ליתרה
 wallet_import_already_imported_message = ארנק זה כבר יובא.
 wallet_import_qr_wallet = ייבוא ארנק QR
 wallet_import_qr_description = סרקו את קוד ה-QR לסנכרון מתוך AirGap Vault או BitTool Signer

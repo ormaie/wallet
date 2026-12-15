@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">З активів вашого гаманця</string>
   <string name="wallet_transfer_from_another_wallet">Переказати з іншого гаманця</string>
   <string name="wallet_portfolio_title">Портфоліо</string>
+  <string name="wallet_total_value">Загальна вартість</string>
+  <string name="wallet_change_period">24 год</string>
+  <string name="wallet_quick_actions">Швидкі дії</string>
+  <string name="wallet_actions_menu">У меню</string>
+  <string name="wallet_actions_inline">Під балансом</string>
   <string name="wallet_import_already_imported_message">Цей гаманець вже імпортовано.</string>
   <string name="wallet_import_qr_wallet">Імпортувати QR-гаманець</string>
   <string name="wallet_import_qr_description">Зіскануйте QR-код синхронізації з AirGap Vault або BitTool Signer</string>

@@ -1,0 +1,41 @@
+package com.gemwallet.android.features.settings.presents.integration
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.gemwallet.android.features.settings.presents.ActionPlacementPicker
+import com.gemwallet.android.ui.components.RootTabTheme
+import com.gemwallet.android.ui.theme.WalletTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ActionPlacementPickerTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun selectingEitherPlacementClearsTheOther() {
+        composeRule.setContent {
+            WalletTheme {
+                RootTabTheme {
+                    var inline by remember { mutableStateOf(false) }
+                    Column { ActionPlacementPicker(inline) { inline = it } }
+                }
+            }
+        }
+        composeRule.onNodeWithTag("actions_menu").assertIsSelected()
+        composeRule.onNodeWithTag("actions_inline").performClick().assertIsSelected()
+        composeRule.onNodeWithTag("actions_menu").assertIsNotSelected().performClick().assertIsSelected()
+        composeRule.onNodeWithTag("actions_inline").assertIsNotSelected()
+    }
+}

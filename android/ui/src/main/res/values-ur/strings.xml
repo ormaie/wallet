@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">اپنے والیٹ اثاثوں سے</string>
   <string name="wallet_transfer_from_another_wallet">دوسرے والیٹ سے منتقل کریں</string>
   <string name="wallet_portfolio_title">پورٹ فولیو</string>
+  <string name="wallet_total_value">کل مالیت</string>
+  <string name="wallet_change_period">24 گھنٹے</string>
+  <string name="wallet_quick_actions">فوری اقدامات</string>
+  <string name="wallet_actions_menu">مینو میں</string>
+  <string name="wallet_actions_inline">بیلنس کے نیچے</string>
   <string name="wallet_import_already_imported_message">یہ والیٹ پہلے ہی درآمد کیا جا چکا ہے۔</string>
   <string name="wallet_import_qr_wallet">QR والیٹ امپورٹ کریں</string>
   <string name="wallet_import_qr_description">AirGap Vault یا BitTool Signer سے سنک QR کوڈ اسکین کریں</string>

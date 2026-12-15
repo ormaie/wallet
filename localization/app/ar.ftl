@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = من أصول محفظتك
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = حوّل من محفظة أخرى
 wallet_portfolio_title = المحفظة الاستثمارية
+wallet_total_value = إجمالي الأصول
+wallet_change_period = 24 ساعة
+wallet_quick_actions = الإجراءات السريعة
+wallet_actions_menu = داخل القائمة
+wallet_actions_inline = أسفل الرصيد
 wallet_import_already_imported_message = تم استيراد هذه المحفظة بالفعل.
 wallet_import_qr_wallet = استيراد محفظة QR
 wallet_import_qr_description = امسح رمز QR للمزامنة من AirGap Vault أو BitTool Signer

@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">จากสินทรัพย์ในกระเป๋าของคุณ</string>
   <string name="wallet_transfer_from_another_wallet">โอนจากกระเป๋าอื่น</string>
   <string name="wallet_portfolio_title">พอร์ตโฟลิโอ</string>
+  <string name="wallet_total_value">มูลค่ารวม</string>
+  <string name="wallet_change_period">24 ชม.</string>
+  <string name="wallet_quick_actions">การดำเนินการด่วน</string>
+  <string name="wallet_actions_menu">ในเมนู</string>
+  <string name="wallet_actions_inline">ใต้ยอดคงเหลือ</string>
   <string name="wallet_import_already_imported_message">กระเป๋าสตางค์ใบนี้ถูกนำเข้าแล้ว</string>
   <string name="wallet_import_qr_wallet">นำเข้ากระเป๋าเงิน QR</string>
   <string name="wallet_import_qr_description">สแกนคิวอาร์โค้ดซิงค์จาก AirGap Vault หรือ BitTool Signer</string>

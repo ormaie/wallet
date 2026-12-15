@@ -19,6 +19,10 @@ flowchart LR
 4. Pull-to-refresh updates the screen in place; [Refresh](#refresh) says what each refresh loads.
 5. 搜索结果按资产和 NFT 分组。可以从结果中把缺少的资产添加到钱包。
 
+On Android the asset list shows the quantity beneath each name and the fiat value above the daily price change. The eye next to Total value hides the total, the wallet's daily change, quantities and fiat balances. The asset menu opens the wallet shortcuts and Manage Tokens. When shortcuts are visible below the total, the same menu button opens Manage Tokens directly.
+
+Tap an asset for details or hold it for actions available to that wallet and asset, including pinning, hiding and copying its address. Watch-only wallets retain asset management without trading shortcuts.
+
 | When | Expected | Why |
 |---|---|---|
 | Several banners apply | the wallet and asset screens show at most one, the most important; closing it brings up the next | |

@@ -205,6 +205,7 @@ class WalletViewModelTest {
     }
 
     private fun createViewModel(preferences: ObservablePreferences = mockk(relaxed = true), ioDispatcher: CoroutineDispatcher = testDispatcher) = WalletViewModel(
+        assetButtons = mockk(),
         service = service,
         getActiveAssetsInfo = getActiveAssetsInfo,
         getWalletHomeState = getWalletHomeState,

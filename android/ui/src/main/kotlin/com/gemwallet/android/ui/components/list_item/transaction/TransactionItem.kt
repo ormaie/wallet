@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.gemwallet.android.ext.toGem
 import com.gemwallet.android.ext.toPrimitives
 import com.gemwallet.android.model.text
+import com.gemwallet.android.ui.components.LocalRootTab
 import com.gemwallet.android.ui.components.image.AssetIcon
 import com.gemwallet.android.ui.components.image.BadgeCircle
 import com.gemwallet.android.ui.components.image.IconWithBadge
@@ -96,7 +97,7 @@ fun TransactionItem(data: GemTransactionRow, listPosition: ListPosition, onClick
                     ListItemSupportText(it)
                 }
             }
-            DataBadgeChevron()
+            if (!LocalRootTab.current) DataBadgeChevron()
         },
     )
 }

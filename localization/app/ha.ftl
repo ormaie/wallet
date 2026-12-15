@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = Daga kadarorin walat ɗinka
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = Canja daga wani walat
 wallet_portfolio_title = Fayil ɗin Kadari
+wallet_total_value = Jimillar daraja
+wallet_change_period = Sa’o’i 24
+wallet_quick_actions = Ayyuka masu sauri
+wallet_actions_menu = A cikin menu
+wallet_actions_inline = Ƙarƙashin ma’auni
 wallet_import_already_imported_message = An riga an shigo da wannan walat ɗin.
 wallet_import_qr_wallet = Shigo da Walat ɗin QR
 wallet_import_qr_description = Duba lambar QR ta haɗawa daga AirGap Vault ko BitTool Signer

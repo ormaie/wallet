@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">من أصول محفظتك</string>
   <string name="wallet_transfer_from_another_wallet">حوّل من محفظة أخرى</string>
   <string name="wallet_portfolio_title">المحفظة الاستثمارية</string>
+  <string name="wallet_total_value">إجمالي الأصول</string>
+  <string name="wallet_change_period">24 ساعة</string>
+  <string name="wallet_quick_actions">الإجراءات السريعة</string>
+  <string name="wallet_actions_menu">داخل القائمة</string>
+  <string name="wallet_actions_inline">أسفل الرصيد</string>
   <string name="wallet_import_already_imported_message">تم استيراد هذه المحفظة بالفعل.</string>
   <string name="wallet_import_qr_wallet">استيراد محفظة QR</string>
   <string name="wallet_import_qr_description">امسح رمز QR للمزامنة من AirGap Vault أو BitTool Signer</string>

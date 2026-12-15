@@ -1,6 +1,10 @@
 appId: ${APP_ID}
 ---
 - runFlow: launch.yaml
+- runFlow:
+    file: open_wallet_actions.yaml
+    env:
+      TARGET: "receive_button"
 - tapOn:
     id: "receive_button"
 - tapOn:

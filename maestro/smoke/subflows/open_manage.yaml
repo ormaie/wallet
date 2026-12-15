@@ -1,5 +1,9 @@
 appId: ${APP_ID}
 ---
+- runFlow:
+    file: open_wallet_actions.yaml
+    env:
+      TARGET: "manage"
 - scrollUntilVisible:
     element:
       id: "manage"

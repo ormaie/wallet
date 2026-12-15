@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = Kutoka kwenye mali za pochi yako
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = Hamisha kutoka pochi nyingine
 wallet_portfolio_title = Kwingineko
+wallet_total_value = Thamani ya jumla
+wallet_change_period = Saa 24
+wallet_quick_actions = Vitendo vya haraka
+wallet_actions_menu = Kwenye menyu
+wallet_actions_inline = Chini ya salio
 wallet_import_already_imported_message = Pochi hii tayari imeingizwa.
 wallet_import_qr_wallet = Ingiza Pochi ya QR
 wallet_import_qr_description = Changanua msimbo wa QR wa kusawazisha kutoka AirGap Vault au BitTool Signer

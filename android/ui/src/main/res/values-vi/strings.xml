@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">Từ tài sản trong ví của bạn</string>
   <string name="wallet_transfer_from_another_wallet">Chuyển từ ví khác</string>
   <string name="wallet_portfolio_title">Danh mục đầu tư</string>
+  <string name="wallet_total_value">Tổng giá trị</string>
+  <string name="wallet_change_period">24 giờ</string>
+  <string name="wallet_quick_actions">Thao tác nhanh</string>
+  <string name="wallet_actions_menu">Trong menu</string>
+  <string name="wallet_actions_inline">Dưới số dư</string>
   <string name="wallet_import_already_imported_message">Ví này đã được nhập khẩu.</string>
   <string name="wallet_import_qr_wallet">Nhập ví QR</string>
   <string name="wallet_import_qr_description">Quét mã QR đồng bộ từ AirGap Vault hoặc BitTool Signer</string>

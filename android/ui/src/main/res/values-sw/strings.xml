@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">Kutoka kwenye mali za pochi yako</string>
   <string name="wallet_transfer_from_another_wallet">Hamisha kutoka pochi nyingine</string>
   <string name="wallet_portfolio_title">Kwingineko</string>
+  <string name="wallet_total_value">Thamani ya jumla</string>
+  <string name="wallet_change_period">Saa 24</string>
+  <string name="wallet_quick_actions">Vitendo vya haraka</string>
+  <string name="wallet_actions_menu">Kwenye menyu</string>
+  <string name="wallet_actions_inline">Chini ya salio</string>
   <string name="wallet_import_already_imported_message">Pochi hii tayari imeingizwa.</string>
   <string name="wallet_import_qr_wallet">Ingiza Pochi ya QR</string>
   <string name="wallet_import_qr_description">Changanua msimbo wa QR wa kusawazisha kutoka AirGap Vault au BitTool Signer</string>

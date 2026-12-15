@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = Z aktiv ve vaší peněžence
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = Převod z jiné peněženky
 wallet_portfolio_title = Portfolio
+wallet_total_value = Celková hodnota
+wallet_change_period = 24 h
+wallet_quick_actions = Rychlé akce
+wallet_actions_menu = V nabídce
+wallet_actions_inline = Pod zůstatkem
 wallet_import_already_imported_message = Tato peněženka již byla importována.
 wallet_import_qr_wallet = Importovat QR peněženku
 wallet_import_qr_description = Naskenujte synchronizační QR kód z AirGap Vault nebo BitTool Signer

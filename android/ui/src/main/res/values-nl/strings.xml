@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">Vanuit je wallet-assets</string>
   <string name="wallet_transfer_from_another_wallet">Overzetten vanuit een andere wallet</string>
   <string name="wallet_portfolio_title">Portefeuille</string>
+  <string name="wallet_total_value">Totale waarde</string>
+  <string name="wallet_change_period">24 uur</string>
+  <string name="wallet_quick_actions">Snelle acties</string>
+  <string name="wallet_actions_menu">In het menu</string>
+  <string name="wallet_actions_inline">Onder het saldo</string>
   <string name="wallet_import_already_imported_message">Deze portemonnee is al geïmporteerd.</string>
   <string name="wallet_import_qr_wallet">QR-wallet importeren</string>
   <string name="wallet_import_qr_description">Scan de synchronisatie-QR-code van AirGap Vault of BitTool Signer</string>

@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">使用錢包中的資產</string>
   <string name="wallet_transfer_from_another_wallet">從另一個錢包轉入</string>
   <string name="wallet_portfolio_title">投資組合</string>
+  <string name="wallet_total_value">總資產</string>
+  <string name="wallet_change_period">24 小時</string>
+  <string name="wallet_quick_actions">快捷操作</string>
+  <string name="wallet_actions_menu">收進選單</string>
+  <string name="wallet_actions_inline">首頁常駐</string>
   <string name="wallet_import_already_imported_message">此錢包已匯入。</string>
   <string name="wallet_import_qr_wallet">匯入 QR 冷錢包</string>
   <string name="wallet_import_qr_description">掃描 AirGap Vault 或 BitTool Signer 的同步 QR Code</string>

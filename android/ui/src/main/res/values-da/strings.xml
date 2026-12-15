@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">Fra dine wallet-aktiver</string>
   <string name="wallet_transfer_from_another_wallet">Overfør fra en anden wallet</string>
   <string name="wallet_portfolio_title">Portefølje</string>
+  <string name="wallet_total_value">Samlet værdi</string>
+  <string name="wallet_change_period">24 t.</string>
+  <string name="wallet_quick_actions">Genveje</string>
+  <string name="wallet_actions_menu">I menuen</string>
+  <string name="wallet_actions_inline">Under saldoen</string>
   <string name="wallet_import_already_imported_message">Denne tegnebog er allerede blevet importeret.</string>
   <string name="wallet_import_qr_wallet">Importer QR-wallet</string>
   <string name="wallet_import_qr_description">Scan synkroniserings-QR-koden fra AirGap Vault eller BitTool Signer</string>

@@ -220,6 +220,12 @@ wallet_from_your_wallet_assets = From your wallet assets
 wallet_transfer_from_another_wallet = Transfer from another wallet
 # Used in wallet creation, import, receive, and wallet detail screens for the portfolio title.
 wallet_portfolio_title = Portfolio
+# Wallet home balance, daily change and quick action placement.
+wallet_total_value = Total value
+wallet_change_period = 24h
+wallet_quick_actions = Quick actions
+wallet_actions_menu = In menu
+wallet_actions_inline = Below balance
 # Used in wallet creation, import, receive, and wallet detail screens for the import already imported message.
 wallet_import_already_imported_message = This wallet has already been imported.
 # Used in the import wallet type selection and QR cold wallet import screen title.

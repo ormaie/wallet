@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = ウォレット内の資産を使用
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = 別のウォレットから送金
 wallet_portfolio_title = ポートフォリオ
+wallet_total_value = 総資産
+wallet_change_period = 24時間
+wallet_quick_actions = クイック操作
+wallet_actions_menu = メニュー内
+wallet_actions_inline = 残高の下
 wallet_import_already_imported_message = このウォレットは既にインポート済みです。
 wallet_import_qr_wallet = QRウォレットをインポート
 wallet_import_qr_description = AirGap VaultまたはBitTool Signerの同期QRコードをスキャンしてください

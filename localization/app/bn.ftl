@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = আপনার ওয়ালেটের স
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = অন্য ওয়ালেট থেকে ট্রান্সফার করুন
 wallet_portfolio_title = পোর্টফোলিও
+wallet_total_value = মোট সম্পদ
+wallet_change_period = ২৪ ঘণ্টা
+wallet_quick_actions = দ্রুত অ্যাকশন
+wallet_actions_menu = মেনুতে
+wallet_actions_inline = ব্যালেন্সের নিচে
 wallet_import_already_imported_message = এই ওয়ালেটটি ইতিমধ্যেই আমদানি করা হয়েছে।
 wallet_import_qr_wallet = QR ওয়ালেট ইমপোর্ট করুন
 wallet_import_qr_description = AirGap Vault বা BitTool Signer থেকে সিঙ্ক QR কোড স্ক্যান করুন

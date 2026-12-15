@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = Dari aset dompet Anda
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = Transfer dari dompet lain
 wallet_portfolio_title = Portofolio
+wallet_total_value = Nilai total
+wallet_change_period = 24 jam
+wallet_quick_actions = Tindakan cepat
+wallet_actions_menu = Di menu
+wallet_actions_inline = Di bawah saldo
 wallet_import_already_imported_message = Dompet ini sudah diimpor.
 wallet_import_qr_wallet = Impor Dompet QR
 wallet_import_qr_description = Pindai kode QR sinkronisasi dari AirGap Vault atau BitTool Signer

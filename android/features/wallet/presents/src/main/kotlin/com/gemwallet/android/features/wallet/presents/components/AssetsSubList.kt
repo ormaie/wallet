@@ -2,12 +2,10 @@ package com.gemwallet.android.features.wallet.presents.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.gemwallet.android.domains.asset.aggregates.AssetInfoDataAggregate
 import com.gemwallet.android.ext.toIdentifier
-import com.gemwallet.android.ui.components.list_item.AssetContextActions
 import com.gemwallet.android.ui.components.list_item.AssetSectionHeaderItem
 import com.gemwallet.android.ui.components.list_item.property.itemsPositioned
 import com.wallet.core.primitives.AssetId
@@ -16,10 +14,12 @@ import uniffi.gemstone.GemAssetSectionKind
 private const val AssetsGroupHeaderKeyPrefix = "assets_group_header"
 
 @OptIn(ExperimentalFoundationApi::class)
-internal fun LazyListScope.assets(items: List<AssetInfoDataAggregate>, longPressState: MutableState<AssetId?>, group: GemAssetSectionKind, onAssetClick: (AssetId) -> Unit, actions: AssetContextActions) {
+internal fun LazyListScope.assets(items: List<AssetInfoDataAggregate>, onAssetLongClick: (AssetId) -> Unit, group: GemAssetSectionKind, onAssetClick: (AssetId) -> Unit, isBalanceHidden: Boolean) {
     if (items.isEmpty()) return
 
-    item(key = "$AssetsGroupHeaderKeyPrefix-${group.name}", contentType = "asset_section_header") { AssetSectionHeaderItem(group) }
+    if (group == GemAssetSectionKind.PINNED) {
+        item(key = "$AssetsGroupHeaderKeyPrefix-${group.name}", contentType = "asset_section_header") { AssetSectionHeaderItem(group) }
+    }
 
     itemsPositioned(
         items = items,
@@ -30,10 +30,9 @@ internal fun LazyListScope.assets(items: List<AssetInfoDataAggregate>, longPress
             modifier = Modifier.testTag(item.id.toIdentifier()),
             listPosition = position,
             item = item,
-            longPressState = longPressState,
-            group = group,
+            onAssetLongClick = onAssetLongClick,
             onAssetClick = onAssetClick,
-            actions = actions,
+            isBalanceHidden = isBalanceHidden,
         )
     }
 }

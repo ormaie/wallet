@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = 使用錢包中的資產
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = 從另一個錢包轉入
 wallet_portfolio_title = 投資組合
+wallet_total_value = 總資產
+wallet_change_period = 24 小時
+wallet_quick_actions = 快捷操作
+wallet_actions_menu = 收進選單
+wallet_actions_inline = 首頁常駐
 wallet_import_already_imported_message = 此錢包已匯入。
 wallet_import_qr_wallet = 匯入 QR 冷錢包
 wallet_import_qr_description = 掃描 AirGap Vault 或 BitTool Signer 的同步 QR Code

@@ -1,6 +1,10 @@
 appId: ${APP_ID}
 ---
 - runFlow: launch.yaml
+- runFlow:
+    file: open_wallet_actions.yaml
+    env:
+      TARGET: "buy_button"
 - tapOn:
     id: "buy_button"
 - waitForAnimationToEnd

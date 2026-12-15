@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">ウォレット内の資産を使用</string>
   <string name="wallet_transfer_from_another_wallet">別のウォレットから送金</string>
   <string name="wallet_portfolio_title">ポートフォリオ</string>
+  <string name="wallet_total_value">総資産</string>
+  <string name="wallet_change_period">24時間</string>
+  <string name="wallet_quick_actions">クイック操作</string>
+  <string name="wallet_actions_menu">メニュー内</string>
+  <string name="wallet_actions_inline">残高の下</string>
   <string name="wallet_import_already_imported_message">このウォレットは既にインポート済みです。</string>
   <string name="wallet_import_qr_wallet">QRウォレットをインポート</string>
   <string name="wallet_import_qr_description">AirGap VaultまたはBitTool Signerの同期QRコードをスキャンしてください</string>

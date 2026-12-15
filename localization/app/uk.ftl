@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = З активів вашого гаманця
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = Переказати з іншого гаманця
 wallet_portfolio_title = Портфоліо
+wallet_total_value = Загальна вартість
+wallet_change_period = 24 год
+wallet_quick_actions = Швидкі дії
+wallet_actions_menu = У меню
+wallet_actions_inline = Під балансом
 wallet_import_already_imported_message = Цей гаманець вже імпортовано.
 wallet_import_qr_wallet = Імпортувати QR-гаманець
 wallet_import_qr_description = Зіскануйте QR-код синхронізації з AirGap Vault або BitTool Signer

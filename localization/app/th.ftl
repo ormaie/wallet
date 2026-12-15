@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = จากสินทรัพย์ในก�
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = โอนจากกระเป๋าอื่น
 wallet_portfolio_title = พอร์ตโฟลิโอ
+wallet_total_value = มูลค่ารวม
+wallet_change_period = 24 ชม.
+wallet_quick_actions = การดำเนินการด่วน
+wallet_actions_menu = ในเมนู
+wallet_actions_inline = ใต้ยอดคงเหลือ
 wallet_import_already_imported_message = กระเป๋าสตางค์ใบนี้ถูกนำเข้าแล้ว
 wallet_import_qr_wallet = นำเข้ากระเป๋าเงิน QR
 wallet_import_qr_description = สแกนคิวอาร์โค้ดซิงค์จาก AirGap Vault หรือ BitTool Signer

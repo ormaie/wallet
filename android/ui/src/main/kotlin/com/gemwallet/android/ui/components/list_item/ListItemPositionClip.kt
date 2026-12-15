@@ -10,14 +10,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.Dp
+import com.gemwallet.android.ui.components.LocalRootTab
 import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.theme.adaptivePadding
 import com.gemwallet.android.ui.theme.padding16
+import com.gemwallet.android.ui.theme.paddingDefault
+import com.gemwallet.android.ui.theme.paddingLarge
 import com.gemwallet.android.ui.theme.paddingSmall
 import com.gemwallet.android.ui.theme.space0
 import com.gemwallet.android.ui.theme.space1
 import com.gemwallet.android.ui.theme.space2
 import com.gemwallet.android.ui.theme.space8
+
 private val normalTopPadding = space8
 private val normalBottomPadding = space8
 
@@ -68,6 +72,18 @@ fun Modifier.listItemSegment(position: ListPosition, background: Color = Materia
 
 @Composable
 fun Modifier.listItem(position: ListPosition = ListPosition.Single, background: Color = MaterialTheme.colorScheme.background, paddingVertical: Dp? = null, paddingHorizontal: Dp? = null): Modifier {
+    if (LocalRootTab.current && position != ListPosition.Subhead) {
+        val first = position == ListPosition.First || position == ListPosition.Single
+        val last = position == ListPosition.Last || position == ListPosition.Single
+        val top = if (first) paddingLarge else space0
+        val bottom = if (last) paddingLarge else space0
+        return padding(
+            start = paddingDefault,
+            end = paddingDefault,
+            top = if (first) normalTopPadding else space0,
+            bottom = if (last) normalBottomPadding else space0,
+        ).clip(RoundedCornerShape(top, top, bottom, bottom)).background(background)
+    }
     val positionedModifier = this
         .padding(top = position.topPadding(paddingVertical), bottom = position.bottomPadding(paddingVertical))
         .let { modifier -> position.shape()?.let(modifier::clip) ?: modifier }

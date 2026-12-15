@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = Cüzdan varlıklarından
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = Başka bir cüzdandan aktar
 wallet_portfolio_title = Portföy
+wallet_total_value = Toplam değer
+wallet_change_period = 24 sa.
+wallet_quick_actions = Hızlı işlemler
+wallet_actions_menu = Menüde
+wallet_actions_inline = Bakiyenin altında
 wallet_import_already_imported_message = Bu cüzdan zaten içe aktarıldı.
 wallet_import_qr_wallet = QR Cüzdanı İçe Aktar
 wallet_import_qr_description = AirGap Vault veya BitTool Signer uygulamasından eşitleme QR kodunu tarayın

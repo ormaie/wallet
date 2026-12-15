@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">از دارایی‌های کیف پول شما</string>
   <string name="wallet_transfer_from_another_wallet">انتقال از کیف پول دیگر</string>
   <string name="wallet_portfolio_title">سبد دارایی</string>
+  <string name="wallet_total_value">ارزش کل</string>
+  <string name="wallet_change_period">۲۴ ساعت</string>
+  <string name="wallet_quick_actions">اقدامات سریع</string>
+  <string name="wallet_actions_menu">در منو</string>
+  <string name="wallet_actions_inline">زیر موجودی</string>
   <string name="wallet_import_already_imported_message">این کیف پول قبلاً وارد شده است.</string>
   <string name="wallet_import_qr_wallet">وارد کردن کیف پول QR</string>
   <string name="wallet_import_qr_description">کد QR همگام‌سازی را از AirGap Vault یا BitTool Signer اسکن کنید</string>

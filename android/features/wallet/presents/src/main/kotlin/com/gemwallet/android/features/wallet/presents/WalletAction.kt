@@ -15,6 +15,10 @@ sealed interface WalletAction {
     data object Receive : Navigation
     data object Buy : Navigation
     data object Swap : Navigation
+    data class SendAsset(val assetId: AssetId) : Navigation
+    data class ReceiveAsset(val assetId: AssetId) : Navigation
+    data class BuyAsset(val assetId: AssetId) : Navigation
+    data class SwapAsset(val from: AssetId, val to: AssetId?) : Navigation
     data object Portfolio : Navigation
     data class OpenAsset(val assetId: AssetId) : Navigation
     data object OpenCollections : Navigation

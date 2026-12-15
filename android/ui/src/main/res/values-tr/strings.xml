@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">Cüzdan varlıklarından</string>
   <string name="wallet_transfer_from_another_wallet">Başka bir cüzdandan aktar</string>
   <string name="wallet_portfolio_title">Portföy</string>
+  <string name="wallet_total_value">Toplam değer</string>
+  <string name="wallet_change_period">24 sa.</string>
+  <string name="wallet_quick_actions">Hızlı işlemler</string>
+  <string name="wallet_actions_menu">Menüde</string>
+  <string name="wallet_actions_inline">Bakiyenin altında</string>
   <string name="wallet_import_already_imported_message">Bu cüzdan zaten içe aktarıldı.</string>
   <string name="wallet_import_qr_wallet">QR Cüzdanı İçe Aktar</string>
   <string name="wallet_import_qr_description">AirGap Vault veya BitTool Signer uygulamasından eşitleme QR kodunu tarayın</string>

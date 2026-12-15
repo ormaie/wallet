@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = Từ tài sản trong ví của bạn
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = Chuyển từ ví khác
 wallet_portfolio_title = Danh mục đầu tư
+wallet_total_value = Tổng giá trị
+wallet_change_period = 24 giờ
+wallet_quick_actions = Thao tác nhanh
+wallet_actions_menu = Trong menu
+wallet_actions_inline = Dưới số dư
 wallet_import_already_imported_message = Ví này đã được nhập khẩu.
 wallet_import_qr_wallet = Nhập ví QR
 wallet_import_qr_description = Quét mã QR đồng bộ từ AirGap Vault hoặc BitTool Signer

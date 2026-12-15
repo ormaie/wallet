@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">מנכסי הארנק שלך</string>
   <string name="wallet_transfer_from_another_wallet">העבר מארנק אחר</string>
   <string name="wallet_portfolio_title">תיק</string>
+  <string name="wallet_total_value">שווי כולל</string>
+  <string name="wallet_change_period">24 שעות</string>
+  <string name="wallet_quick_actions">פעולות מהירות</string>
+  <string name="wallet_actions_menu">בתפריט</string>
+  <string name="wallet_actions_inline">מתחת ליתרה</string>
   <string name="wallet_import_already_imported_message">ארנק זה כבר יובא.</string>
   <string name="wallet_import_qr_wallet">ייבוא ארנק QR</string>
   <string name="wallet_import_qr_description">סרקו את קוד ה-QR לסנכרון מתוך AirGap Vault או BitTool Signer</string>

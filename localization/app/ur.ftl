@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = اپنے والیٹ اثاثوں سے
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = دوسرے والیٹ سے منتقل کریں
 wallet_portfolio_title = پورٹ فولیو
+wallet_total_value = کل مالیت
+wallet_change_period = 24 گھنٹے
+wallet_quick_actions = فوری اقدامات
+wallet_actions_menu = مینو میں
+wallet_actions_inline = بیلنس کے نیچے
 wallet_import_already_imported_message = یہ والیٹ پہلے ہی درآمد کیا جا چکا ہے۔
 wallet_import_qr_wallet = QR والیٹ امپورٹ کریں
 wallet_import_qr_description = AirGap Vault یا BitTool Signer سے سنک QR کوڈ اسکین کریں

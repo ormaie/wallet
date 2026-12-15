@@ -43,6 +43,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class WalletViewModel @Inject constructor(
+    val assetButtons: WalletAssetButtons,
     private val service: GemWalletHomeServiceInterface,
     getActiveAssetsInfo: GetActiveAssetsInfo,
     getWalletHomeState: GetWalletHomeState,
@@ -67,7 +68,7 @@ class WalletViewModel @Inject constructor(
     val collections = getWalletHomeState.walletCollections()
 
     val isBalanceHidden = preferences.isHideBalances()
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     private val walletAssets = getActiveAssetsInfo.assetsInfo()
 

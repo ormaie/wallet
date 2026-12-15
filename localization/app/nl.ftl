@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = Vanuit je wallet-assets
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = Overzetten vanuit een andere wallet
 wallet_portfolio_title = Portefeuille
+wallet_total_value = Totale waarde
+wallet_change_period = 24 uur
+wallet_quick_actions = Snelle acties
+wallet_actions_menu = In het menu
+wallet_actions_inline = Onder het saldo
 wallet_import_already_imported_message = Deze portemonnee is al geïmporteerd.
 wallet_import_qr_wallet = QR-wallet importeren
 wallet_import_qr_description = Scan de synchronisatie-QR-code van AirGap Vault of BitTool Signer

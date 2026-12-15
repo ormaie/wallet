@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = Fra dine wallet-aktiver
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = Overfør fra en anden wallet
 wallet_portfolio_title = Portefølje
+wallet_total_value = Samlet værdi
+wallet_change_period = 24 t.
+wallet_quick_actions = Genveje
+wallet_actions_menu = I menuen
+wallet_actions_inline = Under saldoen
 wallet_import_already_imported_message = Denne tegnebog er allerede blevet importeret.
 wallet_import_qr_wallet = Importer QR-wallet
 wallet_import_qr_description = Scan synkroniserings-QR-koden fra AirGap Vault eller BitTool Signer

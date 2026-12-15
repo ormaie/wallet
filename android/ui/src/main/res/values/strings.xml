@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">From your wallet assets</string>
   <string name="wallet_transfer_from_another_wallet">Transfer from another wallet</string>
   <string name="wallet_portfolio_title">Portfolio</string>
+  <string name="wallet_total_value">Total value</string>
+  <string name="wallet_change_period">24h</string>
+  <string name="wallet_quick_actions">Quick actions</string>
+  <string name="wallet_actions_menu">In menu</string>
+  <string name="wallet_actions_inline">Below balance</string>
   <string name="wallet_import_already_imported_message">This wallet has already been imported.</string>
   <string name="wallet_import_qr_wallet">Import QR Wallet</string>
   <string name="wallet_import_qr_description">Scan the sync QR code from AirGap Vault or BitTool Signer</string>

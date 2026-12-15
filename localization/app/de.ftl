@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = Aus Ihren Wallet-Assets
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = Von einer anderen Wallet übertragen
 wallet_portfolio_title = Portfolio
+wallet_total_value = Gesamtwert
+wallet_change_period = 24 Std.
+wallet_quick_actions = Schnellaktionen
+wallet_actions_menu = Im Menü
+wallet_actions_inline = Unter dem Guthaben
 wallet_import_already_imported_message = Diese Wallet wurde bereits importiert.
 wallet_import_qr_wallet = QR-Wallet importieren
 wallet_import_qr_description = Scannen Sie den Sync-QR-Code aus AirGap Vault oder BitTool Signer

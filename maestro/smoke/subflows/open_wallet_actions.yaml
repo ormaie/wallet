@@ -1,0 +1,11 @@
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+      notVisible:
+        id: ${TARGET}
+    commands:
+      - tapOn:
+          id: "walletActions"
+      - waitForAnimationToEnd

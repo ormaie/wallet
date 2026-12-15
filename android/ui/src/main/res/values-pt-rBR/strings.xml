@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">Dos ativos da sua carteira</string>
   <string name="wallet_transfer_from_another_wallet">Transfira de outra carteira</string>
   <string name="wallet_portfolio_title">Portfólio</string>
+  <string name="wallet_total_value">Valor total</string>
+  <string name="wallet_change_period">24 h</string>
+  <string name="wallet_quick_actions">Ações rápidas</string>
+  <string name="wallet_actions_menu">No menu</string>
+  <string name="wallet_actions_inline">Abaixo do saldo</string>
   <string name="wallet_import_already_imported_message">Esta carteira já foi importada.</string>
   <string name="wallet_import_qr_wallet">Importar carteira QR</string>
   <string name="wallet_import_qr_description">Escaneie o QR code de sincronização do AirGap Vault ou BitTool Signer</string>

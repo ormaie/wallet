@@ -107,6 +107,11 @@
   <string name="wallet_from_your_wallet_assets">আপনার ওয়ালেটের সম্পদ থেকে</string>
   <string name="wallet_transfer_from_another_wallet">অন্য ওয়ালেট থেকে ট্রান্সফার করুন</string>
   <string name="wallet_portfolio_title">পোর্টফোলিও</string>
+  <string name="wallet_total_value">মোট সম্পদ</string>
+  <string name="wallet_change_period">২৪ ঘণ্টা</string>
+  <string name="wallet_quick_actions">দ্রুত অ্যাকশন</string>
+  <string name="wallet_actions_menu">মেনুতে</string>
+  <string name="wallet_actions_inline">ব্যালেন্সের নিচে</string>
   <string name="wallet_import_already_imported_message">এই ওয়ালেটটি ইতিমধ্যেই আমদানি করা হয়েছে।</string>
   <string name="wallet_import_qr_wallet">QR ওয়ালেট ইমপোর্ট করুন</string>
   <string name="wallet_import_qr_description">AirGap Vault বা BitTool Signer থেকে সিঙ্ক QR কোড স্ক্যান করুন</string>

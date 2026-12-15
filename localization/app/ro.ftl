@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = Din activele portofelului tău
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = Transferă din alt portofel
 wallet_portfolio_title = Portofoliu
+wallet_total_value = Valoare totală
+wallet_change_period = 24 h
+wallet_quick_actions = Acțiuni rapide
+wallet_actions_menu = În meniu
+wallet_actions_inline = Sub sold
 wallet_import_already_imported_message = Acest portofel a fost deja importat.
 wallet_import_qr_wallet = Importă portofel QR
 wallet_import_qr_description = Scanează codul QR de sincronizare din AirGap Vault sau BitTool Signer

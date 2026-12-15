@@ -116,6 +116,11 @@ wallet_from_your_wallet_assets = Из активов вашего кошельк
 # Used in the insufficient network fee sheet for the receive option subtitle.
 wallet_transfer_from_another_wallet = Переведите из другого кошелька
 wallet_portfolio_title = Портфель
+wallet_total_value = Общая стоимость
+wallet_change_period = 24 ч
+wallet_quick_actions = Быстрые действия
+wallet_actions_menu = В меню
+wallet_actions_inline = Под балансом
 wallet_import_already_imported_message = Этот кошелек уже импортирован.
 wallet_import_qr_wallet = Импорт QR-кошелька
 wallet_import_qr_description = Отсканируйте QR-код синхронизации из AirGap Vault или BitTool Signer

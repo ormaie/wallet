@@ -7,10 +7,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.LoadOnListEnd
+import com.gemwallet.android.ui.components.RootIconButton
+import com.gemwallet.android.ui.components.RootTabPage
 import com.gemwallet.android.ui.components.empty.EmptyContentView
 import com.gemwallet.android.ui.components.filters.TransactionsFilter
 import com.gemwallet.android.ui.components.list_item.DaySectionedList
@@ -29,7 +27,6 @@ import com.gemwallet.android.ui.components.list_item.GemListRowView
 import com.gemwallet.android.ui.components.list_item.rememberDateSections
 import com.gemwallet.android.ui.components.list_item.transaction.transactionsList
 import com.gemwallet.android.ui.components.screen.PullToRefreshBox
-import com.gemwallet.android.ui.components.screen.Scene
 import com.gemwallet.android.ui.icons.AppIcons
 import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.theme.space0
@@ -55,21 +52,16 @@ internal fun TransactionsScene(
 ) {
     var showFilters by rememberSaveable { mutableStateOf(false) }
 
-    Scene(
-        title = stringResource(id = R.string.activity_title),
-        mainActionPadding = PaddingValues(space0),
-        actions = {
-            IconButton(onClick = { showFilters = !showFilters }, modifier = Modifier.testTag("filter")) {
-                Icon(
-                    imageVector = AppIcons.FilterAlt,
-                    tint = if (filterView.isFiltered) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        LocalContentColor.current
-                    },
-                    contentDescription = stringResource(R.string.filter_title),
-                )
-            }
+    RootTabPage(
+        title = stringResource(R.string.activity_title),
+        action = {
+            RootIconButton(
+                icon = AppIcons.Tune,
+                label = stringResource(R.string.filter_title),
+                selected = filterView.isFiltered,
+                onClick = { showFilters = true },
+                modifier = Modifier.testTag("filter"),
+            )
         },
     ) {
         val transactionSections = transactions?.let { rememberDateSections(it) }.orEmpty()
