@@ -505,7 +505,7 @@ mod tests {
             sign_type: SignDigestType::Eip191,
             data: b"Hello QR Cold Wallet".to_vec(),
         };
-        assert!(block_on(service.sign(wallet.id.clone(), eip191_msg.clone())).is_err());
+        assert!(block_on(service.sign(wallet.clone(), eip191_msg.clone())).is_err());
 
         let eip191_session = service.prepare_qr_sign(wallet.clone(), eip191_msg.clone()).unwrap();
         let root = decode_cbor(&request_cbor(&eip191_session.ur_frames())).unwrap();
