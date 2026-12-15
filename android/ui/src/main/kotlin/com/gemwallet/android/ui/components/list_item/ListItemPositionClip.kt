@@ -7,12 +7,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.Dp
 import com.gemwallet.android.ui.components.LocalRootTab
 import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.theme.adaptivePadding
+import com.gemwallet.android.ui.theme.alpha50
+import com.gemwallet.android.ui.theme.hairlineThickness
 import com.gemwallet.android.ui.theme.padding16
 import com.gemwallet.android.ui.theme.paddingSmall
 import com.gemwallet.android.ui.theme.space0
@@ -75,6 +79,7 @@ fun Modifier.listItem(position: ListPosition = ListPosition.Single, background: 
     if (LocalRootTab.current && position != ListPosition.Subhead) {
         val first = position == ListPosition.First || position == ListPosition.Single
         val last = position == ListPosition.Last || position == ListPosition.Single
+        val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = alpha50)
         return padding(horizontal = paddingHorizontal ?: adaptivePadding(default = largeCornerRadius, compact = paddingSmall))
             .padding(
                 top = if (first) paddingVertical ?: normalTopPadding else space0,
@@ -82,6 +87,22 @@ fun Modifier.listItem(position: ListPosition = ListPosition.Single, background: 
             )
             .clip(position.segmentShape())
             .background(background)
+            .then(
+                if (first) {
+                    Modifier
+                } else {
+                    Modifier.drawWithContent {
+                        drawContent()
+                        val stroke = hairlineThickness.toPx()
+                        drawLine(
+                            color = dividerColor,
+                            start = Offset(0f, stroke / 2f),
+                            end = Offset(size.width, stroke / 2f),
+                            strokeWidth = stroke,
+                        )
+                    }
+                },
+            )
     }
     val positionedModifier = this
         .padding(top = position.topPadding(paddingVertical), bottom = position.bottomPadding(paddingVertical))
