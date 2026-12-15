@@ -187,6 +187,7 @@
   <string name="settings_disable_value">Vô hiệu hóa %1$s</string>
   <string name="settings_preferences_title">Sở thích</string>
   <string name="settings_appearance_title">Giao diện</string>
+  <string name="settings_appearance_theme">Chủ đề</string>
   <string name="settings_appearance_system">Hệ thống</string>
   <string name="settings_appearance_light">Sáng</string>
   <string name="settings_appearance_dark">Tối</string>

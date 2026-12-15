@@ -211,6 +211,7 @@ settings_block_screenshots = Hana ɗaukar hoton allo
 settings_disable_value = A kashe %@
 settings_preferences_title = Abubuwan da ake so
 settings_appearance_title = Kamanni
+settings_appearance_theme = Jigo
 settings_appearance_system = Tsarin
 settings_appearance_light = Haske
 settings_appearance_dark = Duhu

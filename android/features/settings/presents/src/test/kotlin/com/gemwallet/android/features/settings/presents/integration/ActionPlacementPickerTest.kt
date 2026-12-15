@@ -11,7 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.gemwallet.android.features.settings.presents.ActionPlacementPicker
+import com.gemwallet.android.features.settings.presents.appearance.ActionPlacementPicker
 import com.gemwallet.android.ui.components.RootTabTheme
 import com.gemwallet.android.ui.theme.WalletTheme
 import org.junit.Rule

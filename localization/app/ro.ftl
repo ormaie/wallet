@@ -211,6 +211,7 @@ settings_block_screenshots = Blocați capturile de ecran
 settings_disable_value = Dezactivați %@
 settings_preferences_title = Preferințe
 settings_appearance_title = Aspect
+settings_appearance_theme = Temă
 settings_appearance_system = Sistem
 settings_appearance_light = Luminos
 settings_appearance_dark = Întunecat

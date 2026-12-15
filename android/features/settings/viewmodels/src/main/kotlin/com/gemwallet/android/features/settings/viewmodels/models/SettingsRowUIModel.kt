@@ -8,6 +8,7 @@ fun GemListRow.settingsAction(): SettingsAction? = when (action()) {
     GemRowAction.Wallets -> SettingsAction.Wallets
     GemRowAction.Security -> SettingsAction.Security
     GemRowAction.Notifications -> SettingsAction.Notifications
+    GemRowAction.Appearance -> SettingsAction.Appearance
     GemRowAction.Preferences -> SettingsAction.Preferences
     GemRowAction.WalletConnect -> SettingsAction.Connections
     GemRowAction.AboutUs -> SettingsAction.AboutUs

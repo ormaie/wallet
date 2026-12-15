@@ -211,6 +211,7 @@ settings_block_screenshots = I-block ang mga Screenshot
 settings_disable_value = Huwag paganahin ang %@
 settings_preferences_title = Mga Kagustuhan
 settings_appearance_title = Anyo
+settings_appearance_theme = Tema
 settings_appearance_system = Sistema
 settings_appearance_light = Maliwanag
 settings_appearance_dark = Madilim

@@ -211,6 +211,7 @@ settings_block_screenshots = Blocca screenshot
 settings_disable_value = Disabilita %@
 settings_preferences_title = Preferenze
 settings_appearance_title = Aspetto
+settings_appearance_theme = Tema
 settings_appearance_system = Sistema
 settings_appearance_light = Chiaro
 settings_appearance_dark = Scuro

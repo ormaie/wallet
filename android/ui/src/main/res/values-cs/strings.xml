@@ -187,6 +187,7 @@
   <string name="settings_disable_value">Zakázat %1$s</string>
   <string name="settings_preferences_title">Předvolby</string>
   <string name="settings_appearance_title">Vzhled</string>
+  <string name="settings_appearance_theme">Motiv</string>
   <string name="settings_appearance_system">Systém</string>
   <string name="settings_appearance_light">Světlý</string>
   <string name="settings_appearance_dark">Tmavý</string>

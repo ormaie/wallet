@@ -211,6 +211,7 @@ settings_block_screenshots = חסימת צילומי מסך
 settings_disable_value = השבת %@
 settings_preferences_title = העדפות
 settings_appearance_title = מראה
+settings_appearance_theme = ערכת נושא
 settings_appearance_system = מערכת
 settings_appearance_light = בהיר
 settings_appearance_dark = כהה

@@ -211,6 +211,7 @@ settings_block_screenshots = 禁止截屏
 settings_disable_value = 禁用%@
 settings_preferences_title = 偏好设置
 settings_appearance_title = 外观
+settings_appearance_theme = 日夜间模式
 settings_appearance_system = 跟随系统
 settings_appearance_light = 浅色
 settings_appearance_dark = 深色

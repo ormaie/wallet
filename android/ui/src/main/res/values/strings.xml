@@ -187,6 +187,7 @@
   <string name="settings_disable_value">Disable %1$s</string>
   <string name="settings_preferences_title">Preferences</string>
   <string name="settings_appearance_title">Appearance</string>
+  <string name="settings_appearance_theme">Theme</string>
   <string name="settings_appearance_system">System</string>
   <string name="settings_appearance_light">Light</string>
   <string name="settings_appearance_dark">Dark</string>

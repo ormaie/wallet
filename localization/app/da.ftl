@@ -211,6 +211,7 @@ settings_block_screenshots = Bloker skærmbilleder
 settings_disable_value = Deaktiver %@
 settings_preferences_title = Præferencer
 settings_appearance_title = Udseende
+settings_appearance_theme = Tema
 settings_appearance_system = System
 settings_appearance_light = Lys
 settings_appearance_dark = Mørk

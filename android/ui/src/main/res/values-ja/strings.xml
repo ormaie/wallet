@@ -187,6 +187,7 @@
   <string name="settings_disable_value">%1$sを無効にする</string>
   <string name="settings_preferences_title">環境設定</string>
   <string name="settings_appearance_title">外観</string>
+  <string name="settings_appearance_theme">テーマ</string>
   <string name="settings_appearance_system">システム</string>
   <string name="settings_appearance_light">ライト</string>
   <string name="settings_appearance_dark">ダーク</string>

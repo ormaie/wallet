@@ -337,6 +337,7 @@ private fun MainTabs(
                         SettingsAction.Wallets -> navigator.openWallets()
                         SettingsAction.Security -> navigator.openSecurity()
                         SettingsAction.Notifications -> navigator.openNotifications()
+                        SettingsAction.Appearance -> navigator.openAppearance()
                         SettingsAction.Preferences -> navigator.openPreferences()
                         SettingsAction.Connections -> navigator.openConnections()
                         SettingsAction.AboutUs -> navigator.openAboutUs()
@@ -372,8 +373,6 @@ private fun MainTabs(
                             scrollState = settingsScrollState,
                             bottomPadding = bottomPadding,
                             onAction = onSettingsAction,
-                            inlineActions = inlineActions,
-                            onInlineActionsChange = viewModel::setInlineActions,
                         )
                     }
                 }

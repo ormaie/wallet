@@ -211,6 +211,7 @@ settings_block_screenshots = 스크린샷 차단
 settings_disable_value = %@ 비활성화
 settings_preferences_title = 환경 설정
 settings_appearance_title = 화면 모드
+settings_appearance_theme = 테마
 settings_appearance_system = 시스템
 settings_appearance_light = 라이트
 settings_appearance_dark = 다크

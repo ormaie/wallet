@@ -11,6 +11,7 @@ import com.gemwallet.android.features.settings.presents.NotificationsAction
 import com.gemwallet.android.features.settings.presents.NotificationsScreen
 import com.gemwallet.android.features.settings.presents.PreferencesScreen
 import com.gemwallet.android.features.settings.presents.about_us.AboutUsScreen
+import com.gemwallet.android.features.settings.presents.appearance.AppearanceScreen
 import com.gemwallet.android.features.settings.presents.chain_settings.ChainListSettingsAction
 import com.gemwallet.android.features.settings.presents.chain_settings.ChainListSettingsScreen
 import com.gemwallet.android.features.settings.presents.chain_settings.ChainSettingsScreen
@@ -69,6 +70,9 @@ data class SetPriceAlertRoute(val assetId: AssetId) : NavKey
 
 @Serializable
 data object PreferencesRoute : NavKey
+
+@Serializable
+data object AppearanceRoute : NavKey
 
 @Serializable
 data object NotificationsRoute : NavKey
@@ -176,6 +180,10 @@ fun EntryProviderScope<NavKey>.settingsScreen(navigator: WalletNavigator, onPaym
                 }
             },
         )
+    }
+
+    entry<AppearanceRoute> {
+        AppearanceScreen(onCancel = onCancel)
     }
 
     entry<PreferencesRoute> {

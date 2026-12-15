@@ -211,6 +211,7 @@ settings_block_screenshots = اسکرین شاٹس روکیں
 settings_disable_value = غیر فعال کریں %@
 settings_preferences_title = ترجیحات
 settings_appearance_title = ظاہری شکل
+settings_appearance_theme = تھیم
 settings_appearance_system = سسٹم
 settings_appearance_light = روشن
 settings_appearance_dark = گہرا

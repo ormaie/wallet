@@ -211,6 +211,7 @@ settings_block_screenshots = Chặn ảnh chụp màn hình
 settings_disable_value = Vô hiệu hóa %@
 settings_preferences_title = Sở thích
 settings_appearance_title = Giao diện
+settings_appearance_theme = Chủ đề
 settings_appearance_system = Hệ thống
 settings_appearance_light = Sáng
 settings_appearance_dark = Tối

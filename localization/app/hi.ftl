@@ -211,6 +211,7 @@ settings_block_screenshots = स्क्रीनशॉट रोकें
 settings_disable_value = %@ अक्षम करें
 settings_preferences_title = प्राथमिकताएँ
 settings_appearance_title = दिखावट
+settings_appearance_theme = थीम
 settings_appearance_system = सिस्टम
 settings_appearance_light = हल्का
 settings_appearance_dark = गहरा

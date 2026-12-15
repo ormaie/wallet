@@ -11,7 +11,6 @@ use crate::services::security::GemLockPeriod;
 pub struct PreferencesInput {
     pub currency: Currency,
     pub language: Option<String>,
-    pub appearance: String,
 }
 
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
@@ -44,7 +43,6 @@ pub fn preferences_sections(input: PreferencesInput) -> Vec<GemGroup> {
         [
             Some(link(GemListRowTitle::Currency, Some(currency::rules::currency_text(&input.currency)), GemListRowIcon::Currency, GemRowAction::Currency)),
             input.language.map(|language| link(GemListRowTitle::Language, Some(language), GemListRowIcon::Language, GemRowAction::Language)),
-            Some(link(GemListRowTitle::Appearance, Some(input.appearance), GemListRowIcon::Appearance, GemRowAction::Appearance)),
             Some(link(GemListRowTitle::Networks, None, GemListRowIcon::Networks, GemRowAction::Networks)),
             Some(link(GemListRowTitle::Contacts, None, GemListRowIcon::Contacts, GemRowAction::Contacts)),
         ]
@@ -156,6 +154,7 @@ pub fn sections(wallets_count: usize, notifications_available: bool, developer_e
         ],
         [
             notifications_available.then(|| link(GemListRowTitle::Notifications, GemListRowIcon::Notifications, GemRowAction::Notifications)),
+            Some(link(GemListRowTitle::Appearance, GemListRowIcon::Appearance, GemRowAction::Appearance)),
             Some(link(GemListRowTitle::Preferences, GemListRowIcon::Preferences, GemRowAction::Preferences)),
         ]
         .into_iter()
@@ -204,7 +203,6 @@ mod tests {
         PreferencesInput {
             currency: Currency::GBP,
             language: language.map(str::to_string),
-            appearance: "System".to_string(),
         }
     }
 
@@ -223,11 +221,11 @@ mod tests {
         );
         assert_eq!(
             sections.first().map(|section| section.rows().iter().filter_map(row_title).collect::<Vec<_>>()),
-            Some(vec![GemListRowTitle::Currency, GemListRowTitle::Language, GemListRowTitle::Appearance, GemListRowTitle::Networks, GemListRowTitle::Contacts])
+            Some(vec![GemListRowTitle::Currency, GemListRowTitle::Language, GemListRowTitle::Networks, GemListRowTitle::Contacts])
         );
         assert_eq!(
             preferences_sections(preferences_input(None)).first().map(|section| section.rows().iter().filter_map(row_title).collect::<Vec<_>>()),
-            Some(vec![GemListRowTitle::Currency, GemListRowTitle::Appearance, GemListRowTitle::Networks, GemListRowTitle::Contacts])
+            Some(vec![GemListRowTitle::Currency, GemListRowTitle::Networks, GemListRowTitle::Contacts])
         );
     }
 
@@ -341,7 +339,7 @@ mod tests {
             titles(sections(3, true, true)),
             vec![
                 vec![GemListRowTitle::Wallets, GemListRowTitle::Security],
-                vec![GemListRowTitle::Notifications, GemListRowTitle::Preferences],
+                vec![GemListRowTitle::Notifications, GemListRowTitle::Appearance, GemListRowTitle::Preferences],
                 vec![GemListRowTitle::WalletConnect],
                 vec![GemListRowTitle::AboutUs, GemListRowTitle::Developer],
             ]
@@ -351,7 +349,7 @@ mod tests {
             titles(sections(1, false, false)),
             vec![
                 vec![GemListRowTitle::Wallets, GemListRowTitle::Security],
-                vec![GemListRowTitle::Preferences],
+                vec![GemListRowTitle::Appearance, GemListRowTitle::Preferences],
                 vec![GemListRowTitle::WalletConnect],
                 vec![GemListRowTitle::AboutUs],
             ],
@@ -385,6 +383,7 @@ mod tests {
         );
 
         assert_eq!(settings[0].rows()[0].action(), Some(GemRowAction::Wallets));
+        assert_eq!(settings[1].rows()[1].action(), Some(GemRowAction::Appearance));
         assert_eq!(settings.last().and_then(|section| section.rows().last().and_then(GemListRow::action)), Some(GemRowAction::Developer));
         assert_eq!(security[0].rows().iter().map(GemListRow::action).collect::<Vec<_>>(), vec![Some(GemRowAction::Authentication), Some(GemRowAction::LockPeriod)]);
         assert_eq!(about_sections("1.0".to_string(), "1".to_string(), None).last().and_then(|section| section.rows().first().and_then(GemListRow::action)), None);

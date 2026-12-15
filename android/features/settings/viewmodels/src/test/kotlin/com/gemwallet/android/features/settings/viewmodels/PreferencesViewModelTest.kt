@@ -2,11 +2,9 @@ package com.gemwallet.android.features.settings.viewmodels
 
 import android.content.Context
 import androidx.lifecycle.viewModelScope
-import com.gemwallet.android.application.preferences.cases.ObservablePreferences
 import com.gemwallet.android.application.session.cases.GetCurrentCurrency
 import com.gemwallet.android.testkit.MainDispatcherRule
 import com.gemwallet.android.testkit.mockGemGroup
-import com.wallet.core.primitives.Appearance
 import com.wallet.core.primitives.Currency
 import io.mockk.every
 import io.mockk.mockk
@@ -40,14 +38,11 @@ class PreferencesViewModelTest {
 
     private val currency = MutableStateFlow(Currency.USD)
     private var sectionRequests = 0
-    private val preferences = mockk<ObservablePreferences>(relaxed = true) {
-        every { appearance() } returns MutableStateFlow(Appearance.System)
-    }
     private val getCurrentCurrency = object : GetCurrentCurrency {
         override fun getCurrency() = currency
     }
     private val settingsService = mockk<GemSettingsServiceInterface>(relaxed = true) {
-        every { preferencesSections(any(), any()) } answers {
+        every { preferencesSections(any()) } answers {
             sectionRequests += 1
             listOf(
                 mockGemGroup(items = listOf(GemListItem.Row(GemListRow.Link(GemListRowTitle.CURRENCY, null, GemListRowIcon.CURRENCY, GemRowAction.Currency)))),
@@ -60,11 +55,9 @@ class PreferencesViewModelTest {
     @Before
     fun setUp() {
         viewModel = PreferencesViewModel(
-            preferences,
             settingsService,
             getCurrentCurrency,
-            ioDispatcher = testDispatcher,
-            context = mockk<Context> { every { getString(any()) } returns "None" },
+            context = mockk<Context>(relaxed = true),
         )
     }
 

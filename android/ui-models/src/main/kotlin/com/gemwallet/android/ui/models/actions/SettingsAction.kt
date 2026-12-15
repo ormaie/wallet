@@ -4,6 +4,7 @@ sealed interface SettingsAction {
     data object Wallets : SettingsAction
     data object Security : SettingsAction
     data object Notifications : SettingsAction
+    data object Appearance : SettingsAction
     data object Preferences : SettingsAction
     data object Connections : SettingsAction
     data object AboutUs : SettingsAction

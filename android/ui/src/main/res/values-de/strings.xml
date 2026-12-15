@@ -187,6 +187,7 @@
   <string name="settings_disable_value">%1$s deaktivieren</string>
   <string name="settings_preferences_title">Einstellungen</string>
   <string name="settings_appearance_title">Erscheinungsbild</string>
+  <string name="settings_appearance_theme">Design</string>
   <string name="settings_appearance_system">System</string>
   <string name="settings_appearance_light">Hell</string>
   <string name="settings_appearance_dark">Dunkel</string>

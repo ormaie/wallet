@@ -211,6 +211,7 @@ settings_block_screenshots = স্ক্রিনশট বন্ধ করু�
 settings_disable_value = %@ অক্ষম করুন
 settings_preferences_title = পছন্দসমূহ
 settings_appearance_title = চেহারা
+settings_appearance_theme = থিম
 settings_appearance_system = সিস্টেম
 settings_appearance_light = হালকা
 settings_appearance_dark = গাঢ়

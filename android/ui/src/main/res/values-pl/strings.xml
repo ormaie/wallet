@@ -187,6 +187,7 @@
   <string name="settings_disable_value">Wyłącz %1$s</string>
   <string name="settings_preferences_title">Preferencje</string>
   <string name="settings_appearance_title">Wygląd</string>
+  <string name="settings_appearance_theme">Motyw</string>
   <string name="settings_appearance_system">System</string>
   <string name="settings_appearance_light">Jasny</string>
   <string name="settings_appearance_dark">Ciemny</string>

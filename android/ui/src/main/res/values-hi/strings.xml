@@ -187,6 +187,7 @@
   <string name="settings_disable_value">%1$s अक्षम करें</string>
   <string name="settings_preferences_title">प्राथमिकताएँ</string>
   <string name="settings_appearance_title">दिखावट</string>
+  <string name="settings_appearance_theme">थीम</string>
   <string name="settings_appearance_system">सिस्टम</string>
   <string name="settings_appearance_light">हल्का</string>
   <string name="settings_appearance_dark">गहरा</string>

@@ -32,6 +32,7 @@ import com.gemwallet.android.ui.navigation.routes.AddContactRoute
 import com.gemwallet.android.ui.navigation.routes.AddToContactRoute
 import com.gemwallet.android.ui.navigation.routes.AddressDetailsRoute
 import com.gemwallet.android.ui.navigation.routes.AmountRoute
+import com.gemwallet.android.ui.navigation.routes.AppearanceRoute
 import com.gemwallet.android.ui.navigation.routes.AssetPriceAlertsRoute
 import com.gemwallet.android.ui.navigation.routes.AssetRoute
 import com.gemwallet.android.ui.navigation.routes.AssetsResultsRoute
@@ -262,6 +263,7 @@ class WalletNavigator(
     fun openChainSettings(chain: Chain) = push(ChainSettingsRoute(chain))
     fun openServiceStatus() = push(ServiceStatusRoute)
     fun openNotifications() = push(NotificationsRoute)
+    fun openAppearance() = push(AppearanceRoute)
     fun openPreferences() = push(PreferencesRoute)
     fun openPriceAlerts() = push(PriceAlertsRoute)
     fun openPriceAlerts(assetId: AssetId) = push(AssetPriceAlertsRoute(assetId))

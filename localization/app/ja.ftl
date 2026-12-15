@@ -211,6 +211,7 @@ settings_block_screenshots = スクリーンショットを禁止
 settings_disable_value = %@を無効にする
 settings_preferences_title = 環境設定
 settings_appearance_title = 外観
+settings_appearance_theme = テーマ
 settings_appearance_system = システム
 settings_appearance_light = ライト
 settings_appearance_dark = ダーク

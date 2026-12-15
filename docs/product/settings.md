@@ -2,12 +2,13 @@
 
 Reach the wallets, protect the app, tune currency, language and appearance, choose networks, read about the app, and turn on developer tools.
 
-1. Settings lists Wallets, Security, Notifications, Preferences, WalletConnect, About Us and, once turned on, Developer. On Android, Quick actions lets you keep wallet shortcuts in the asset menu (the default) or display them below the balance. The choice applies to all wallets on this device and survives a restart.
-2. Preferences: Currency (a searchable list with "Recommended" above "All"), Language, Appearance (System, Light, Dark), Networks and Contacts.
-3. 安全设置第一组为启用密码和开启后可见的验证间隔。Android 第二组依次为隐藏余额、隐私遮罩、禁止截屏，始终可用。
-4. Networks: a Status row with the API, the Stream and each Gem Wallet Node with its latency; per network, the node in use (Gem Wallet Node per region, or one the user added) and the block explorer.
-5. Notifications includes a push switch and a link to Price Alerts. The app ignores legacy support notifications.
-6. About Us lists Terms of Service, Privacy Policy, Visit Website, the [GitHub repository](https://github.com/ormaie/wallet) and Version.
+1. Settings lists Wallets, Security, Notifications, Appearance, Preferences, WalletConnect, About Us and, once turned on, Developer.
+2. Appearance: on Android, Quick actions lets you keep wallet shortcuts in the asset menu (the default) or display them below the balance, applying to all wallets on this device and surviving a restart, and Theme switches between System, Light and Dark.
+3. Preferences: Currency (a searchable list with "Recommended" above "All"), Language, Networks and Contacts.
+4. 安全设置第一组为启用密码和开启后可见的验证间隔。Android 第二组依次为隐藏余额、隐私遮罩、禁止截屏，始终可用。
+5. Networks: a Status row with the API, the Stream and each Gem Wallet Node with its latency; per network, the node in use (Gem Wallet Node per region, or one the user added) and the block explorer.
+6. Notifications includes a push switch and a link to Price Alerts. The app ignores legacy support notifications.
+7. About Us lists Terms of Service, Privacy Policy, Visit Website, the [GitHub repository](https://github.com/ormaie/wallet) and Version.
 
 ```mermaid
 flowchart LR

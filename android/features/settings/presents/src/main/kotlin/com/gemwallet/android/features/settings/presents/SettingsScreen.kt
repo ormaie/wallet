@@ -15,8 +15,6 @@ import com.gemwallet.android.ui.theme.space0
 @Composable
 fun SettingsScreen(
     onAction: (SettingsAction) -> Unit,
-    inlineActions: Boolean,
-    onInlineActionsChange: (Boolean) -> Unit,
     scrollState: ScrollState = rememberScrollState(),
     bottomPadding: Dp = space0,
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -30,8 +28,6 @@ fun SettingsScreen(
 
     SettingsScene(
         sections = sections,
-        inlineActions = inlineActions,
-        onInlineActionsChange = onInlineActionsChange,
         onAction = onAction,
         scrollState = scrollState,
         bottomPadding = bottomPadding,

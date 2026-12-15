@@ -4,16 +4,16 @@ appId: ${APP_ID}
 - tapOn:
     id: "settingsTab"
 - tapOn:
-    id: "preferences"
-- tapOn:
     id: "appearance"
+- tapOn:
+    id: "theme_mode"
 - tapOn: "Dark"
 - extendedWaitUntil:
     visible: "Dark"
     timeout: 10000
 - takeScreenshot: ${output.journey}_appearance_dark
 - tapOn:
-    id: "appearance"
+    id: "theme_mode"
 - tapOn: "System"
 - extendedWaitUntil:
     visible: "System"

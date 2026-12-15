@@ -187,6 +187,7 @@
   <string name="settings_disable_value">השבת %1$s</string>
   <string name="settings_preferences_title">העדפות</string>
   <string name="settings_appearance_title">מראה</string>
+  <string name="settings_appearance_theme">ערכת נושא</string>
   <string name="settings_appearance_system">מערכת</string>
   <string name="settings_appearance_light">בהיר</string>
   <string name="settings_appearance_dark">כהה</string>

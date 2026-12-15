@@ -211,6 +211,7 @@ settings_block_screenshots = บล็อกการจับภาพหน้
 settings_disable_value = ปิดใช้งาน %@
 settings_preferences_title = การตั้งค่า
 settings_appearance_title = ลักษณะที่ปรากฏ
+settings_appearance_theme = ธีม
 settings_appearance_system = ระบบ
 settings_appearance_light = สว่าง
 settings_appearance_dark = มืด

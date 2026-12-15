@@ -10,20 +10,14 @@ import com.gemwallet.android.features.settings.viewmodels.PreferencesViewModel
 import com.gemwallet.android.features.settings.viewmodels.models.PreferencesAction
 
 @Composable
-fun PreferencesScreen(onAction: (PreferencesAction.Navigation) -> Unit, viewModel: PreferencesViewModel = hiltViewModel()) {
+fun PreferencesScreen(onAction: (PreferencesAction) -> Unit, viewModel: PreferencesViewModel = hiltViewModel()) {
     val sections by viewModel.sections.collectAsStateWithLifecycle()
-    val appearance by viewModel.appearance.collectAsStateWithLifecycle()
     val configuration = LocalConfiguration.current
 
     LaunchedEffect(configuration) { viewModel.setLanguage(configuration) }
 
     PreferencesScene(
         sections = sections,
-        appearance = appearance,
-    ) { action ->
-        when (action) {
-            is PreferencesAction.SetAppearance -> viewModel.setAppearance(action.appearance)
-            is PreferencesAction.Navigation -> onAction(action)
-        }
-    }
+        onAction = onAction,
+    )
 }

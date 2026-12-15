@@ -187,6 +187,7 @@
   <string name="settings_disable_value">%1$s অক্ষম করুন</string>
   <string name="settings_preferences_title">পছন্দসমূহ</string>
   <string name="settings_appearance_title">চেহারা</string>
+  <string name="settings_appearance_theme">থিম</string>
   <string name="settings_appearance_system">সিস্টেম</string>
   <string name="settings_appearance_light">হালকা</string>
   <string name="settings_appearance_dark">গাঢ়</string>

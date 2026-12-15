@@ -15,17 +15,13 @@ import com.gemwallet.android.features.settings.viewmodels.models.PreferencesRowA
 import com.gemwallet.android.features.settings.viewmodels.models.preferencesAction
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.list_item.GemListRowView
-import com.gemwallet.android.ui.components.list_item.OptionPickerRow
 import com.gemwallet.android.ui.components.list_item.property.itemsPositioned
 import com.gemwallet.android.ui.components.list_item.rows
 import com.gemwallet.android.ui.components.screen.Scene
-import com.gemwallet.android.ui.localization.string
-import com.gemwallet.android.ui.localization.stringRes
-import com.wallet.core.primitives.Appearance
 import uniffi.gemstone.GemGroup
 
 @Composable
-internal fun PreferencesScene(sections: List<GemGroup>, appearance: Appearance, onAction: (PreferencesAction) -> Unit) {
+internal fun PreferencesScene(sections: List<GemGroup>, onAction: (PreferencesAction) -> Unit) {
     val context = LocalContext.current
 
     Scene(
@@ -52,15 +48,6 @@ internal fun PreferencesScene(sections: List<GemGroup>, appearance: Appearance, 
                                     context.startActivity(intent)
                                 }
                             },
-                        )
-
-                        PreferencesRowAction.Appearance -> OptionPickerRow(
-                            row = row,
-                            listPosition = position,
-                            current = appearance,
-                            options = Appearance.entries,
-                            label = { stringResource(it.stringRes()) },
-                            onSelect = { onAction(PreferencesAction.SetAppearance(it)) },
                         )
 
                         null -> GemListRowView(row = row, listPosition = position)

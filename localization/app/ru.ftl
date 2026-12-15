@@ -211,6 +211,7 @@ settings_block_screenshots = Запретить снимки экрана
 settings_disable_value = Отключить %@
 settings_preferences_title = Настройки
 settings_appearance_title = Оформление
+settings_appearance_theme = Тема
 settings_appearance_system = Системное
 settings_appearance_light = Светлое
 settings_appearance_dark = Тёмное

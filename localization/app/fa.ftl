@@ -211,6 +211,7 @@ settings_block_screenshots = جلوگیری از عکس‌برداری از صف
 settings_disable_value = غیرفعال کردن %@
 settings_preferences_title = تنظیمات برگزیده
 settings_appearance_title = ظاهر
+settings_appearance_theme = تم
 settings_appearance_system = سیستم
 settings_appearance_light = روشن
 settings_appearance_dark = تیره

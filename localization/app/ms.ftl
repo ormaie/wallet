@@ -211,6 +211,7 @@ settings_block_screenshots = Sekat Tangkapan Skrin
 settings_disable_value = Lumpuhkan %@
 settings_preferences_title = Keutamaan
 settings_appearance_title = Penampilan
+settings_appearance_theme = Tema
 settings_appearance_system = Sistem
 settings_appearance_light = Cerah
 settings_appearance_dark = Gelap

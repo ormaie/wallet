@@ -24,11 +24,10 @@ impl GemSettingsService {
         Self { preferences }
     }
 
-    pub fn preferences_sections(&self, language: Option<String>, appearance: String) -> Vec<GemGroup> {
+    pub fn preferences_sections(&self, language: Option<String>) -> Vec<GemGroup> {
         rules::preferences_sections(rules::PreferencesInput {
             currency: self.preferences.get_currency(),
             language,
-            appearance,
         })
     }
 

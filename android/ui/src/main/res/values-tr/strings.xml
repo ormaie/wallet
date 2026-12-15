@@ -187,6 +187,7 @@
   <string name="settings_disable_value">%1$s özelliğini devre dışı bırak</string>
   <string name="settings_preferences_title">Tercihler</string>
   <string name="settings_appearance_title">Görünüm</string>
+  <string name="settings_appearance_theme">Tema</string>
   <string name="settings_appearance_system">Sistem</string>
   <string name="settings_appearance_light">Açık</string>
   <string name="settings_appearance_dark">Koyu</string>

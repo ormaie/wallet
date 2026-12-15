@@ -387,13 +387,15 @@ settings_block_screenshots = Block Screenshots
 settings_disable_value = Disable %@
 # Used in Settings screens for the preferences title.
 settings_preferences_title = Preferences
-# Settings > Preferences row that opens the app appearance (theme) picker.
+# Settings row and screen title for appearance settings.
 settings_appearance_title = Appearance
-# Settings > Preferences > Appearance option that follows the device theme.
+# Settings > Appearance row that opens the light/dark theme picker.
+settings_appearance_theme = Theme
+# Settings > Appearance option that follows the device theme.
 settings_appearance_system = System
-# Settings > Preferences > Appearance option that forces the light theme.
+# Settings > Appearance option that forces the light theme.
 settings_appearance_light = Light
-# Settings > Preferences > Appearance option that forces the dark theme.
+# Settings > Appearance option that forces the dark theme.
 settings_appearance_dark = Dark
 
 # Support

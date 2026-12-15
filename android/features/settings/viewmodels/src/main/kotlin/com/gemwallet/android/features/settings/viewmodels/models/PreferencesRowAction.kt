@@ -4,9 +4,8 @@ import uniffi.gemstone.GemListRow
 import uniffi.gemstone.GemRowAction
 
 sealed interface PreferencesRowAction {
-    data class Open(val action: PreferencesAction.Navigation) : PreferencesRowAction
+    data class Open(val action: PreferencesAction) : PreferencesRowAction
     data object Language : PreferencesRowAction
-    data object Appearance : PreferencesRowAction
 }
 
 fun GemListRow.preferencesAction(): PreferencesRowAction? = when (action()) {
@@ -14,6 +13,5 @@ fun GemListRow.preferencesAction(): PreferencesRowAction? = when (action()) {
     GemRowAction.Networks -> PreferencesRowAction.Open(PreferencesAction.Networks)
     GemRowAction.Contacts -> PreferencesRowAction.Open(PreferencesAction.Contacts)
     GemRowAction.Language -> PreferencesRowAction.Language
-    GemRowAction.Appearance -> PreferencesRowAction.Appearance
     else -> null
 }

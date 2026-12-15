@@ -211,6 +211,7 @@ settings_block_screenshots = Ekran Görüntülerini Engelle
 settings_disable_value = %@ özelliğini devre dışı bırak
 settings_preferences_title = Tercihler
 settings_appearance_title = Görünüm
+settings_appearance_theme = Tema
 settings_appearance_system = Sistem
 settings_appearance_light = Açık
 settings_appearance_dark = Koyu

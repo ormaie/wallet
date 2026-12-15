@@ -211,6 +211,7 @@ settings_block_screenshots = Zuia picha za skrini
 settings_disable_value = Zima %@
 settings_preferences_title = Mapendeleo
 settings_appearance_title = Muonekano
+settings_appearance_theme = Mandhari
 settings_appearance_system = Mfumo
 settings_appearance_light = Nuru
 settings_appearance_dark = Giza

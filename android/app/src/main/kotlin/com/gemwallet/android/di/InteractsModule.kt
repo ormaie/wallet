@@ -3,10 +3,12 @@ package com.gemwallet.android.di
 import android.content.Context
 import com.gemwallet.android.application.PasswordStore
 import com.gemwallet.android.application.WalletPasswordProtection
+import com.gemwallet.android.application.preferences.cases.HomeActionPreferences
 import com.gemwallet.android.data.password.TinkPasswordStore
 import com.gemwallet.android.data.password.WalletPasswordProtectionService
 import com.gemwallet.android.data.services.gemstone.keystore.GemMigrateKeystoreOperator
 import com.gemwallet.android.data.services.gemstone.keystore.MigrateKeystoreOperator
+import com.gemwallet.android.features.main.viewmodels.HomeActionPreference
 import com.gemwallet.android.ui.models.ToastPresenter
 import dagger.Module
 import dagger.Provides
@@ -32,6 +34,10 @@ object InteractsModule {
 
     @Provides
     fun providePasswordProtection(service: WalletPasswordProtectionService): WalletPasswordProtection = service
+
+    @Provides
+    @Singleton
+    fun provideHomeActionPreferences(preference: HomeActionPreference): HomeActionPreferences = preference
 
     @Provides
     @Singleton

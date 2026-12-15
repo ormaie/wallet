@@ -211,6 +211,7 @@ settings_block_screenshots = منع لقطات الشاشة
 settings_disable_value = تعطيل %@
 settings_preferences_title = التفضيلات
 settings_appearance_title = المظهر
+settings_appearance_theme = السمة
 settings_appearance_system = النظام
 settings_appearance_light = فاتح
 settings_appearance_dark = داكن

@@ -1,16 +1,14 @@
 package com.gemwallet.android
 
 import androidx.lifecycle.viewModelScope
+import com.gemwallet.android.application.preferences.cases.HomeActionPreferences
 import com.gemwallet.android.application.session.cases.GetCurrentWalletId
 import com.gemwallet.android.data.services.store.queries.TransactionsCountQuery
 import com.gemwallet.android.ext.toPrimitives
-import com.gemwallet.android.features.main.viewmodels.HomeActionPreference
 import com.gemwallet.android.features.main.viewmodels.MainScreenViewModel
 import com.gemwallet.android.testkit.MainDispatcherRule
 import com.gemwallet.android.testkit.mockWallet
 import com.wallet.core.primitives.WalletId
-import io.mockk.coEvery
-import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -50,27 +48,18 @@ class MainScreenViewModelTest {
     }
 
     private val inline = MutableStateFlow(false)
-    private val homeActions = mockk<HomeActionPreference> {
+    private val homeActions = mockk<HomeActionPreferences> {
         every { showInline } returns inline
     }
 
     @Test
-    fun `a saved placement updates the wallet and settings together`() = runTest(dispatcher) {
+    fun `a saved placement updates the wallet`() = runTest(dispatcher) {
         val model = viewModel()
         advanceUntilIdle()
         assertEquals(false, model.inlineActions.value)
         inline.value = true
         advanceUntilIdle()
         assertEquals(true, model.inlineActions.value)
-    }
-
-    @Test
-    fun `choosing a placement saves it once`() = runTest(dispatcher) {
-        coEvery { homeActions.setInline(true) } returns Unit
-        val model = viewModel()
-        model.setInlineActions(true)
-        advanceUntilIdle()
-        coVerify(exactly = 1) { homeActions.setInline(true) }
     }
 
     private fun viewModel(coordinator: PendingNavigationCoordinator = mockk(relaxed = true), counts: TransactionsCountQuery = this.counts): MainScreenViewModel {

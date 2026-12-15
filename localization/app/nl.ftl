@@ -211,6 +211,7 @@ settings_block_screenshots = Schermafbeeldingen blokkeren
 settings_disable_value = %@ uitschakelen
 settings_preferences_title = Voorkeuren
 settings_appearance_title = Weergave
+settings_appearance_theme = Thema
 settings_appearance_system = Systeem
 settings_appearance_light = Licht
 settings_appearance_dark = Donker

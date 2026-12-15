@@ -187,6 +187,7 @@
   <string name="settings_disable_value">Dezactivați %1$s</string>
   <string name="settings_preferences_title">Preferințe</string>
   <string name="settings_appearance_title">Aspect</string>
+  <string name="settings_appearance_theme">Temă</string>
   <string name="settings_appearance_system">Sistem</string>
   <string name="settings_appearance_light">Luminos</string>
   <string name="settings_appearance_dark">Întunecat</string>

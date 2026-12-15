@@ -211,6 +211,7 @@ settings_block_screenshots = Blokir Tangkapan Layar
 settings_disable_value = Nonaktifkan %@
 settings_preferences_title = Preferensi
 settings_appearance_title = Tampilan
+settings_appearance_theme = Tema
 settings_appearance_system = Sistem
 settings_appearance_light = Terang
 settings_appearance_dark = Gelap

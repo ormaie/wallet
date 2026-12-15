@@ -126,13 +126,22 @@ class SettingsViewModelTest {
 
     @Test
     fun `the rows follow core's answer for the loaded wallets`() = runTest(testDispatcher) {
-        every { settingsService.sections(any(), any()) } returns listOf(section(GemListRowTitle.WALLETS to GemRowAction.Wallets))
+        every { settingsService.sections(any(), any()) } returns listOf(
+            section(
+                GemListRowTitle.WALLETS to GemRowAction.Wallets,
+                GemListRowTitle.APPEARANCE to GemRowAction.Appearance,
+                GemListRowTitle.PREFERENCES to GemRowAction.Preferences,
+            ),
+        )
         wallets.value = listOf(mockWalletListItem(id = WalletId("single_ethereum_0x1")))
+        viewModel.viewModelScope.coroutineContext.job.cancelAndJoin()
         viewModel = createViewModel()
         advanceUntilIdle()
 
-        assertEquals(listOf(SettingsAction.Wallets), viewModel.actions().first { it.isNotEmpty() })
-
+        assertEquals(
+            listOf(SettingsAction.Wallets, SettingsAction.Appearance, SettingsAction.Preferences),
+            viewModel.actions().first { it.isNotEmpty() },
+        )
     }
 
     private fun SettingsViewModel.actions() = sections.map { sections -> sections.flatMap { it.rows }.mapNotNull { it.settingsAction() } }

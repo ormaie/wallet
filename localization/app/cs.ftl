@@ -211,6 +211,7 @@ settings_block_screenshots = Blokovat snímky obrazovky
 settings_disable_value = Zakázat %@
 settings_preferences_title = Předvolby
 settings_appearance_title = Vzhled
+settings_appearance_theme = Motiv
 settings_appearance_system = Systém
 settings_appearance_light = Světlý
 settings_appearance_dark = Tmavý

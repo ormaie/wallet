@@ -211,6 +211,7 @@ settings_block_screenshots = Заборонити знімки екрана
 settings_disable_value = Вимкнути %@
 settings_preferences_title = Налаштування
 settings_appearance_title = Оформлення
+settings_appearance_theme = Тема
 settings_appearance_system = Системне
 settings_appearance_light = Світле
 settings_appearance_dark = Темне
