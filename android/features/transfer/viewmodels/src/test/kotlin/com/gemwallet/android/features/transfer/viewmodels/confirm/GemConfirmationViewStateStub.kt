@@ -7,6 +7,7 @@ import com.wallet.core.primitives.Asset
 import io.mockk.every
 import kotlinx.coroutines.runBlocking
 import uniffi.gemstone.GemConfirmHeader
+import uniffi.gemstone.GemConfirmRowContent
 import uniffi.gemstone.GemConfirmScreen
 import uniffi.gemstone.GemConfirmSection
 import uniffi.gemstone.GemConfirmStage
@@ -16,7 +17,7 @@ import uniffi.gemstone.GemConfirmation
 import uniffi.gemstone.GemLocalizedText
 import uniffi.gemstone.GemTransactionHeader
 
-internal fun GemConfirmation.stubViewState(): GemConfirmation = apply {
+internal fun GemConfirmation.stubViewState(rows: List<GemConfirmRowContent> = emptyList()): GemConfirmation = apply {
     every { requiresQrSign() } returns false
     every { viewState(any()) } answers {
         val screen = firstArg<GemConfirmScreen>()
@@ -29,7 +30,7 @@ internal fun GemConfirmation.stubViewState(): GemConfirmation = apply {
             null,
             listOfNotNull(
                 GemConfirmSection.Header,
-                GemConfirmSection.Details(rowContents(null)),
+                GemConfirmSection.Details(rows),
                 GemConfirmSection.NetworkFee,
                 loadError?.let { GemConfirmSection.Error(it) },
             ),

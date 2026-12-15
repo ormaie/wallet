@@ -26,7 +26,7 @@ use crate::GemstoneError;
 use crate::gateway::GemGateway;
 use crate::models::asset::chain_fee_asset_ids;
 use crate::models::transaction::GemSignedTransaction;
-use crate::services::GemScanService;
+use crate::services::scan::GemScanService;
 use crate::services::assets::GemAssetsService;
 use crate::services::balance::GemBalanceService;
 use crate::services::clock::sleep;
@@ -40,7 +40,7 @@ use crate::services::wallet_preferences::GemWalletPreferencesService;
 use num_bigint::BigInt;
 use primitives::TransactionInputType;
 use primitives::currency::Currency;
-use primitives::{Asset, AssetBasic, AssetId, Chain, EVMChain, SignerError, SignerInput, SimulationResult, Transaction, TransactionFee, TransactionLoadData, TransactionPreloadInput, WalletId};
+use primitives::{Account, Asset, AssetBasic, AssetId, Chain, EVMChain, SignerError, SignerInput, SimulationResult, Transaction, TransactionFee, TransactionLoadData, TransactionPreloadInput, WalletId};
 
 #[derive(uniffi::Object)]
 pub struct GemConfirmService {
@@ -155,11 +155,11 @@ impl GemConfirmService {
 }
 
 impl GemConfirmService {
-    fn sign(&self, input: &SendInput, sign: impl FnOnce(Chain, SignerInput) -> Result<Vec<GemSignedTransaction>, GemstoneError>) -> Result<Vec<GemSignedTransaction>, GemConfirmError> {
+    fn sign(&self, input: &SendInput, sign: impl FnOnce(&Account, SignerInput) -> Result<Vec<GemSignedTransaction>, GemstoneError>) -> Result<Vec<GemSignedTransaction>, GemConfirmError> {
         let signer_input = input.signer_input()?;
         let input_type = &input.confirm.input.transfer.input_type;
         let chain = input_type.get_asset().chain();
-        let transactions = sign(chain, signer_input).map_err(|error| error::sign_error(input_type, error))?;
+        let transactions = sign(&input.confirm.input.from, signer_input).map_err(|error| error::sign_error(input_type, error))?;
         if transactions.is_empty() {
             return Err(GemConfirmError::Sign {
                 error: SignerError::SigningError("no signed transactions".to_string()),

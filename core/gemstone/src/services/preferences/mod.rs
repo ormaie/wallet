@@ -113,7 +113,7 @@ impl GemPreferencesService {
     }
 
     pub fn set_appearance(&self, appearance: Appearance) -> Result<(), GemServiceError> {
-        self.set_observed(APPEARANCE, rules::appearance_value(appearance).to_string())
+        self.set_observed(APPEARANCE, appearance.as_ref().to_string())
     }
 
     pub fn notification_prompt(&self, is_granted: bool) -> rules::GemNotificationPrompt {

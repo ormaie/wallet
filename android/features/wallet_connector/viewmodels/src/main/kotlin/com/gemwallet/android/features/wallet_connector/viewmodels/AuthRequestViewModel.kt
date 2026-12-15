@@ -149,7 +149,7 @@ class AuthRequestViewModel @Inject constructor(
                 _qrSignState.value = QrSignSheetState(urFrames = prepared.second)
                 return@launch
             }
-            val signature = runCatchingCancellable { signMessageService.sign(approval.wallet.id.id, message) }.getOrElse { err ->
+            val signature = runCatchingCancellable { signMessageService.sign(approval.wallet.toGem(), message) }.getOrElse { err ->
                 if (phase.compareAndSet(AuthRequestPhase.Signing(request), AuthRequestPhase.Waiting(request))) {
                     _state.update { AuthRequestUIState.Error(err.errorText().text(context)) }
                 }

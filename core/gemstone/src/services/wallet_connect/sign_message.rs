@@ -21,7 +21,7 @@ use crate::models::copy::address_copy;
 use crate::models::list::{GemGroup, GemListRow, GemListRowTitle};
 use crate::services::assets::rules::asset_text;
 use crate::services::confirm::GemSimulationValue;
-use crate::services::error::GemServiceError;
+use crate::services::error::{GemServiceError, required_account};
 use crate::services::explorer::GemExplorerService;
 use crate::services::localization::GemLocalizedText;
 use crate::services::name::GemNameService;
@@ -302,14 +302,15 @@ impl GemSignMessageService {
         }))
     }
 
-    pub async fn sign(&self, wallet_id: WalletId, message: SignMessage) -> Result<String, GemServiceError> {
-        if self.wallet_preferences.is_qr_signer(wallet_id.clone()) {
+    pub async fn sign(&self, wallet: Wallet, message: SignMessage) -> Result<String, GemServiceError> {
+        if self.wallet_preferences.is_qr_signer(wallet.id.clone()) {
             return Err(GemServiceError::InvalidInput {
                 msg: "QR cold wallet requires QR message signing".to_string(),
             });
         }
+        let account = required_account(&wallet, message.chain)?;
         let password = decode_password(&self.password.get_password(false)?);
-        Ok(MessageSigner::new(message).sign_with_keystore(self.keystore.clone(), keystore_id_for_wallet(wallet_id.id()), password)?)
+        Ok(MessageSigner::new(message).sign_with_keystore(self.keystore.clone(), keystore_id_for_wallet(wallet.id.id()), &account, password)?)
     }
 
     pub fn preview(&self, request: GemWalletConnectMessageRequest) -> GemSignMessagePreview {

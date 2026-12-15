@@ -147,7 +147,7 @@ impl GemConfirmTransferService {
         let password = Zeroizing::new(decode_password(&self.password.get_password(false)?));
         let keystore_id = keystore_id_for_wallet(input.wallet.id.id());
         let input = self.with_signed_permit(input, &keystore_id, &password).await?;
-        let signed = self.confirm.sign(&input, |chain, signer_input| self.keystore.sign(keystore_id, chain, signer_input, password.to_vec()))?;
+        let signed = self.confirm.sign(&input, |account, signer_input| self.keystore.sign(keystore_id, account, signer_input, password.to_vec()))?;
         self.finish_submit(input, signed).await
     }
 

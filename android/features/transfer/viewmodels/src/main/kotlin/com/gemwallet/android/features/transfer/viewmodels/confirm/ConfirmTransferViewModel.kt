@@ -66,7 +66,6 @@ import uniffi.gemstone.GemConfirmErrorInfo
 import uniffi.gemstone.GemConfirmException
 import uniffi.gemstone.GemConfirmFeeSelection
 import uniffi.gemstone.GemConfirmHeader
-import uniffi.gemstone.GemConfirmLoadOptions
 import uniffi.gemstone.GemConfirmPhase
 import uniffi.gemstone.GemConfirmRowContent
 import uniffi.gemstone.GemConfirmScreen
@@ -110,7 +109,6 @@ class ConfirmTransferViewModel @Inject constructor(
     val isVerificationVisible = MutableStateFlow(false)
     val isVerificationFailed = MutableStateFlow(false)
     val verificationBridge = PaymentVerificationBridge(::onPaymentVerified, ::onPaymentVerificationFailed)
-    private val loadOptions = MutableStateFlow<GemConfirmLoadOptions?>(null)
     private val requestSimulation = MutableStateFlow<SimulationResult?>(null)
     private val requestWallet = MutableStateFlow<Wallet?>(null)
 
@@ -129,7 +127,6 @@ class ConfirmTransferViewModel @Inject constructor(
     private val confirmation = combine(request.filterNotNull(), wallet.filterNotNull()) { request, wallet ->
         confirmService.confirmation(wallet.toGem(), request, requestSimulation.value).also {
             screen.value = it.screen()
-            loadOptions.value = it.loadOptions()
         }
     }
         .flowOn(ioDispatcher)
@@ -137,16 +134,13 @@ class ConfirmTransferViewModel @Inject constructor(
 
     private val load = combine(
         confirmation.filterNotNull(),
-        loadOptions.filterNotNull(),
         reload.onStart { emit(Unit) },
-    ) { session, options, _ ->
-        session to options
-    }
-        .transformLatest { (session, options) ->
+    ) { session, _ -> session }
+        .transformLatest { session ->
             screen.update { it.onLoadStarted() }
             try {
                 emit(session.state())
-                val load = session.load(options)
+                val load = session.load()
                 emit(load)
                 screen.update { it.onLoaded(load) }
             } catch (error: CancellationException) {
@@ -297,14 +291,17 @@ class ConfirmTransferViewModel @Inject constructor(
 
     fun changeFeePriority(priority: FeePriority) = changeFeeSelection(GemConfirmFeeSelection.Priority(priority.toGem()))
 
-    fun changeFeeSelection(selection: GemConfirmFeeSelection) = loadOptions.update { it?.onFeeSelection(selection) }
-
-    fun changePaymentAsset(assetId: AssetId) {
-        val current = transfer.value ?: return
-        loadOptions.update { it?.onPaymentAsset(assetId.toIdentifier(), current) }
+    fun changeFeeSelection(selection: GemConfirmFeeSelection) {
+        if (confirmation.value?.changeFee(selection) == true) load()
     }
 
-    fun changeFeeAsset(assetId: AssetId) = loadOptions.update { it?.onFeeAsset(assetId.toIdentifier(), load.value?.feeAsset?.id) }
+    fun changePaymentAsset(assetId: AssetId) {
+        if (confirmation.value?.changePaymentAsset(assetId.toIdentifier()) == true) load()
+    }
+
+    fun changeFeeAsset(assetId: AssetId) {
+        if (confirmation.value?.changeFeeAsset(assetId.toIdentifier()) == true) load()
+    }
 
     fun load() {
         screen.update { it.onLoadStarted() }

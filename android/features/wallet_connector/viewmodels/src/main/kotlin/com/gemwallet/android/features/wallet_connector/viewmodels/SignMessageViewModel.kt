@@ -74,7 +74,7 @@ class SignMessageViewModel @AssistedInject constructor(
                     _qrSignState.value = QrSignSheetState(urFrames = frames)
                     return@launch
                 }
-                val signature = signMessageService.sign(state.wallet.id.id, state.signMessage)
+                val signature = signMessageService.sign(state.wallet.toGem(), state.signMessage)
                 onSigned(signature)
             } catch (err: CancellationException) {
                 throw err

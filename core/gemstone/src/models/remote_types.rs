@@ -13,7 +13,7 @@ use primitives::{
     PerpetualModifyConfirmData, PerpetualModifyPositionType, PerpetualOrderType, PerpetualPosition, PerpetualPositionData, PerpetualPrice, PerpetualProvider, PerpetualReduceData, PerpetualSearchData, PerpetualTriggerOrder, PerpetualType,
     Platform, PlatformStore, PortfolioChartData, PortfolioChartType, PortfolioData, PortfolioMarginUsage, PortfolioStatistic, Price, PriceAlert, PriceAlertData, PriceAlertDirection, PriceAlertNotificationType, PriceProvider,
     RecentActivityType, RecentAsset, RedelegateData, RedemptionResult, RedemptionStatus, ReferralAllowance, ReferralQuota, Release, ReportReason, Resource, RewardRedemption, RewardRedemptionOption, RewardRedemptionType, RewardStatus,
-    Rewards, SimulationBalanceChange, SimulationHeader, SimulationPayloadField, SimulationPayloadFieldDisplay, SimulationPayloadFieldKind, SimulationPayloadFieldType, SimulationResult, SimulationSeverity, SimulationWarning,
+    Rewards, SimulationBalanceChange, SimulationHeader, SimulationPayloadField, SimulationPayloadFieldDisplay, SimulationPayloadFieldKind, SimulationPayloadValue, SimulationResult, SimulationSeverity, SimulationWarning,
     SimulationWarningApproval, SimulationWarningType, StakeProviderType, StakeType, SupportAgent, SupportMessage, SupportMessageImage, SupportMessageSender, SupportMessageStatus, SupportTyping, SupportTypingStatus, SwapData,
     SwapPriceImpact, SwapPriceImpactType, SwapProvider, SwapProviderData, SwapQuote, SwapQuoteData, SwapQuoteDataType, TPSLOrderData, TotalFiatValue, TpslType, Transaction, TransactionDirection, TransactionExtended, TransactionInputType,
     TransactionListItem, TransactionState, TransactionType, TransactionUtxoInput, TransactionsFilter, TransferDataExtra, TransferDataOutputAction, TransferDataOutputType, VerificationStatus, Wallet, WalletAddressItem, WalletConnection,
@@ -601,10 +601,13 @@ pub enum SimulationPayloadFieldKind {
 }
 
 #[uniffi::remote(Enum)]
-pub enum SimulationPayloadFieldType {
-    Text,
-    Address,
-    Timestamp,
+pub enum SimulationPayloadValue {
+    Text(String),
+    Address(String),
+    Timestamp(DateTimeUtc),
+    Duration(std::time::Duration),
+    Resource(Resource),
+    Action(TransactionType),
 }
 
 #[uniffi::remote(Enum)]
@@ -1643,8 +1646,7 @@ pub struct SimulationHeader {
 pub struct SimulationPayloadField {
     pub kind: SimulationPayloadFieldKind,
     pub label: Option<String>,
-    pub value: String,
-    pub field_type: SimulationPayloadFieldType,
+    pub value: SimulationPayloadValue,
     pub display: SimulationPayloadFieldDisplay,
 }
 
