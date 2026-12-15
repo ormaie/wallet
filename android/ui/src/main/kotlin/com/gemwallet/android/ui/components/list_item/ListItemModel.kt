@@ -99,6 +99,20 @@ enum class ListItemSymbol {
     Warning,
     CurrencyBitcoin,
     Close,
+    SettingsWallets,
+    SettingsSecurity,
+    SettingsNotifications,
+    SettingsAppearance,
+    SettingsPreferences,
+    SettingsWalletConnect,
+    SettingsAboutUs,
+    SettingsDeveloper,
+    SettingsTheme,
+    SettingsCurrency,
+    SettingsLanguage,
+    SettingsNetworks,
+    SettingsContacts,
+    SettingsPriceAlerts,
 }
 
 enum class ListItemTagType {

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.list_item.ListItemImage
 import com.gemwallet.android.ui.components.list_item.ListItemModel
+import com.gemwallet.android.ui.components.list_item.ListItemSymbol
 import com.gemwallet.android.ui.components.list_item.OptionPickerRow
 import com.gemwallet.android.ui.components.screen.Scene
 import com.gemwallet.android.ui.icons.AppIcons
@@ -66,7 +67,7 @@ internal fun AppearanceScene(appearance: Appearance, inlineActions: Boolean, onA
                 model = ListItemModel(
                     title = stringResource(R.string.settings_appearance_theme),
                     subtitle = stringResource(appearance.stringRes()),
-                    image = ListItemImage.Drawable(R.drawable.settings_appearance),
+                    image = ListItemImage.Symbol(ListItemSymbol.SettingsTheme),
                 ),
                 listPosition = ListPosition.Single,
                 current = appearance,

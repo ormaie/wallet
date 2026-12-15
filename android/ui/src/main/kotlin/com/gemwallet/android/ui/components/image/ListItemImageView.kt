@@ -173,4 +173,18 @@ fun ListItemSymbol.vector(): ImageVector = when (this) {
     ListItemSymbol.Warning -> AppIcons.Warning
     ListItemSymbol.CurrencyBitcoin -> AppIcons.CurrencyBitcoin
     ListItemSymbol.Close -> AppIcons.Close
+    ListItemSymbol.SettingsWallets -> AppIcons.SettingsWallets
+    ListItemSymbol.SettingsSecurity -> AppIcons.SettingsSecurity
+    ListItemSymbol.SettingsNotifications -> AppIcons.SettingsNotifications
+    ListItemSymbol.SettingsAppearance -> AppIcons.SettingsAppearance
+    ListItemSymbol.SettingsPreferences -> AppIcons.SettingsPreferences
+    ListItemSymbol.SettingsWalletConnect -> AppIcons.SettingsWalletConnect
+    ListItemSymbol.SettingsAboutUs -> AppIcons.SettingsAboutUs
+    ListItemSymbol.SettingsDeveloper -> AppIcons.SettingsDeveloper
+    ListItemSymbol.SettingsTheme -> AppIcons.SettingsTheme
+    ListItemSymbol.SettingsCurrency -> AppIcons.SettingsCurrency
+    ListItemSymbol.SettingsLanguage -> AppIcons.SettingsLanguage
+    ListItemSymbol.SettingsNetworks -> AppIcons.SettingsNetworks
+    ListItemSymbol.SettingsContacts -> AppIcons.SettingsContacts
+    ListItemSymbol.SettingsPriceAlerts -> AppIcons.SettingsPriceAlerts
 }

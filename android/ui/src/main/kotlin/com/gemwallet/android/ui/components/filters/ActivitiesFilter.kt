@@ -24,7 +24,6 @@ import com.gemwallet.android.ui.components.buttons.MainActionButton
 import com.gemwallet.android.ui.components.filters.model.FilterType
 import com.gemwallet.android.ui.components.list_item.ListItem
 import com.gemwallet.android.ui.components.list_item.ListItemImage
-import com.gemwallet.android.ui.components.list_item.ListItemImageStyle
 import com.gemwallet.android.ui.components.list_item.ListItemModel
 import com.gemwallet.android.ui.components.list_item.ListItemSymbol
 import com.gemwallet.android.ui.components.list_item.property.DataBadgeChevron
@@ -63,7 +62,7 @@ fun TransactionsFilter(
                     model = ListItemModel(
                         title = stringResource(R.string.settings_networks_title),
                         subtitle = view.chainsSummary.text(context),
-                        image = ListItemImage.Drawable(R.drawable.settings_networks),
+                        image = ListItemImage.Symbol(ListItemSymbol.SettingsNetworks),
                     ),
                     listPosition = ListPosition.First,
                     modifier = Modifier.clickable { showedSubFilter = FilterType.ByChains }.testTag("filter_networks"),
@@ -75,7 +74,7 @@ fun TransactionsFilter(
                     model = ListItemModel(
                         title = stringResource(R.string.filter_types),
                         subtitle = view.typesSummary.text(context),
-                        image = ListItemImage.Symbol(ListItemSymbol.Article, style = ListItemImageStyle.Settings),
+                        image = ListItemImage.Symbol(ListItemSymbol.Article),
                     ),
                     listPosition = ListPosition.Last,
                     modifier = Modifier.clickable { showedSubFilter = FilterType.ByTypes },
