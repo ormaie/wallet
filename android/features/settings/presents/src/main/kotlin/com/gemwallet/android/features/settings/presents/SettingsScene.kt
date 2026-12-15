@@ -103,7 +103,7 @@ internal fun ActionPlacementPicker(inlineActions: Boolean, onChange: (Boolean) -
                     .testTag(if (inline) "actions_inline" else "actions_menu"),
                 color = colors.background,
                 contentColor = colors.onSurface,
-                shape = RoundedCornerShape(space24),
+                shape = RoundedCornerShape(paddingDefault),
                 border = if (selected) BorderStroke(space2, colors.onSurface) else null,
             ) {
                 Column(Modifier.padding(paddingMiddle), verticalArrangement = Arrangement.spacedBy(paddingSmall)) {
@@ -129,7 +129,7 @@ private fun LayoutPreview(inline: Boolean) {
         val w = size.width
         val h = size.height
         val unit = minOf(w / 12, h / 8)
-        val radius = CornerRadius(unit)
+        val radius = CornerRadius(unit * .5f)
         drawRoundRect(colors.surface, cornerRadius = radius)
         drawRoundRect(colors.onSurface, Offset(w * .09f, h * .12f), Size(w * .43f, h * .12f), radius)
         if (inline) {

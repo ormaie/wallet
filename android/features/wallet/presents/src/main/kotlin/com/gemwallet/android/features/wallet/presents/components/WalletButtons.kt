@@ -31,11 +31,11 @@ import com.gemwallet.android.features.wallet.presents.WalletAction
 import com.gemwallet.android.ui.icons.AppIcons
 import com.gemwallet.android.ui.localization.stringRes
 import com.gemwallet.android.ui.theme.alpha40
+import com.gemwallet.android.ui.theme.paddingDefault
 import com.gemwallet.android.ui.theme.paddingMiddle
 import com.gemwallet.android.ui.theme.paddingSmall
 import com.gemwallet.android.ui.theme.smallIconSize
 import com.gemwallet.android.ui.theme.space2
-import com.gemwallet.android.ui.theme.space24
 import uniffi.gemstone.GemHeaderActions
 import uniffi.gemstone.GemHeaderButtonAction
 import uniffi.gemstone.GemHeaderButtonKind
@@ -69,7 +69,7 @@ internal fun WalletButtons(actions: GemHeaderActions.Buttons, onAction: (WalletA
             val diagonal = button.kind == GemHeaderButtonKind.SEND || button.kind == GemHeaderButtonKind.RECEIVE
             Column(
                 modifier = Modifier.weight(1f)
-                    .clip(RoundedCornerShape(space24))
+                    .clip(RoundedCornerShape(paddingDefault))
                     .clickable(enabled = button.isEnabled, role = Role.Button) { onAction(destination) }
                     .testTag("${button.kind.name.lowercase()}_button")
                     .alpha(if (button.isEnabled) 1f else alpha40)

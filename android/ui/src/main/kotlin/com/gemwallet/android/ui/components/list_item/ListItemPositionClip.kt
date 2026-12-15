@@ -14,8 +14,6 @@ import com.gemwallet.android.ui.components.LocalRootTab
 import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.theme.adaptivePadding
 import com.gemwallet.android.ui.theme.padding16
-import com.gemwallet.android.ui.theme.paddingDefault
-import com.gemwallet.android.ui.theme.paddingLarge
 import com.gemwallet.android.ui.theme.paddingSmall
 import com.gemwallet.android.ui.theme.space0
 import com.gemwallet.android.ui.theme.space1
@@ -34,6 +32,8 @@ private val lastItemShape = RoundedCornerShape(bottomStart = largeCornerRadius, 
 
 private val middleItemShape = RoundedCornerShape(smallCornerRadius)
 private val singleItemShape = RoundedCornerShape(largeCornerRadius)
+private val firstSegmentShape = RoundedCornerShape(topStart = largeCornerRadius, topEnd = largeCornerRadius)
+private val lastSegmentShape = RoundedCornerShape(bottomStart = largeCornerRadius, bottomEnd = largeCornerRadius)
 
 private fun ListPosition.topPadding(paddingVertical: Dp?) = when (this) {
     ListPosition.Subhead, ListPosition.First, ListPosition.Single -> paddingVertical ?: normalTopPadding
@@ -56,9 +56,9 @@ private fun ListPosition.shape() = when (this) {
 
 private fun ListPosition.segmentShape() = when (this) {
     ListPosition.Subhead, ListPosition.Middle -> RectangleShape
-    ListPosition.First -> RoundedCornerShape(topStart = largeCornerRadius, topEnd = largeCornerRadius)
+    ListPosition.First -> firstSegmentShape
     ListPosition.Single -> singleItemShape
-    ListPosition.Last -> RoundedCornerShape(bottomStart = largeCornerRadius, bottomEnd = largeCornerRadius)
+    ListPosition.Last -> lastSegmentShape
 }
 
 @Composable
@@ -75,14 +75,13 @@ fun Modifier.listItem(position: ListPosition = ListPosition.Single, background: 
     if (LocalRootTab.current && position != ListPosition.Subhead) {
         val first = position == ListPosition.First || position == ListPosition.Single
         val last = position == ListPosition.Last || position == ListPosition.Single
-        val top = if (first) paddingLarge else space0
-        val bottom = if (last) paddingLarge else space0
-        return padding(
-            start = paddingDefault,
-            end = paddingDefault,
-            top = if (first) normalTopPadding else space0,
-            bottom = if (last) normalBottomPadding else space0,
-        ).clip(RoundedCornerShape(top, top, bottom, bottom)).background(background)
+        return padding(horizontal = paddingHorizontal ?: adaptivePadding(default = largeCornerRadius, compact = paddingSmall))
+            .padding(
+                top = if (first) paddingVertical ?: normalTopPadding else space0,
+                bottom = if (last) paddingVertical ?: normalBottomPadding else space0,
+            )
+            .clip(position.segmentShape())
+            .background(background)
     }
     val positionedModifier = this
         .padding(top = position.topPadding(paddingVertical), bottom = position.bottomPadding(paddingVertical))
