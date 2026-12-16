@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -63,9 +62,8 @@ internal fun WalletAssetsHeading(count: Int, showMenu: Boolean, onClick: () -> U
         Spacer(Modifier.weight(1f))
         IconButton(onClick = onClick, modifier = Modifier.testTag(if (showMenu) "walletActions" else "manage")) {
             Icon(
-                imageVector = if (showMenu) AppIcons.MoreVert else AppIcons.Tune,
+                imageVector = AppIcons.Tune,
                 contentDescription = stringResource(if (showMenu) R.string.wallet_quick_actions else R.string.wallet_manage_token_list),
-                modifier = Modifier.rotate(if (showMenu) 90f else 0f),
             )
         }
     }

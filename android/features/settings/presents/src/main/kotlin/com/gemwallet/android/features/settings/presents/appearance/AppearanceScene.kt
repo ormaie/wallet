@@ -25,6 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -124,6 +127,7 @@ internal fun ActionPlacementPicker(inlineActions: Boolean, onChange: (Boolean) -
 @Composable
 private fun LayoutPreview(inline: Boolean) {
     val colors = MaterialTheme.colorScheme
+    val tunePainter = rememberVectorPainter(AppIcons.Tune)
     Canvas(Modifier.fillMaxWidth().height(layoutPreviewHeight)) {
         val w = size.width
         val h = size.height
@@ -134,7 +138,12 @@ private fun LayoutPreview(inline: Boolean) {
         if (inline) {
             repeat(4) { drawCircle(colors.background, unit * .88f, Offset(w * (.17f + .22f * it), h * .44f)) }
         } else {
-            repeat(3) { drawCircle(colors.onSurface, unit * .15f, Offset(w * (.80f + .05f * it), h * .34f)) }
+            val iconSize = unit * 1.2f
+            translate(left = w * .93f - iconSize, top = h * .33f - iconSize / 2f) {
+                with(tunePainter) {
+                    draw(Size(iconSize, iconSize), colorFilter = ColorFilter.tint(colors.onSurface))
+                }
+            }
         }
         val y = h * (if (inline) .62f else .42f)
         drawRoundRect(colors.background, Offset(.07f * w, y), Size(.86f * w, h * .92f - y), radius)
