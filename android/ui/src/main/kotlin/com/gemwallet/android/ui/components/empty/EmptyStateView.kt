@@ -4,13 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -26,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.gemwallet.android.ui.theme.largeIconSize
 import com.gemwallet.android.ui.theme.listItemIconSize
+import com.gemwallet.android.ui.theme.mainActionHeight
 import com.gemwallet.android.ui.theme.paddingDefault
 import com.gemwallet.android.ui.theme.paddingSmall
 import com.gemwallet.android.ui.theme.space8
@@ -48,7 +51,7 @@ fun EmptyStateView(title: String, modifier: Modifier = Modifier, description: St
                     modifier = Modifier
                         .size(largeIconSize)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                        .background(MaterialTheme.colorScheme.background),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (iconVector != null) {
@@ -72,12 +75,13 @@ fun EmptyStateView(title: String, modifier: Modifier = Modifier, description: St
 
             Text(
                 text = title,
+                modifier = Modifier.padding(horizontal = paddingDefault),
                 style = if (icon != null || iconVector != null || description != null) {
                     MaterialTheme.typography.bodyLarge
                 } else {
                     MaterialTheme.typography.bodyMedium
                 },
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
             )
 
@@ -94,22 +98,27 @@ fun EmptyStateView(title: String, modifier: Modifier = Modifier, description: St
 
             if (buttons.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(paddingDefault))
-                Row(horizontalArrangement = Arrangement.spacedBy(paddingSmall)) {
+                FlowRow(
+                    modifier = Modifier.padding(horizontal = paddingDefault),
+                    horizontalArrangement = Arrangement.spacedBy(paddingSmall, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(paddingSmall),
+                ) {
                     buttons.forEach { action ->
-                        when (action.style) {
-                            EmptyActionStyle.Primary -> Button(onClick = action.onClick) {
-                                Text(action.title)
-                            }
+                        val colors = MaterialTheme.colorScheme
+                        Button(
+                            modifier = Modifier.heightIn(min = mainActionHeight),
+                            shape = RoundedCornerShape(paddingDefault),
+                            onClick = action.onClick,
+                            colors = when (action.style) {
+                                EmptyActionStyle.Primary -> ButtonDefaults.buttonColors()
 
-                            EmptyActionStyle.Secondary -> Button(
-                                onClick = action.onClick,
-                                colors = ButtonDefaults.buttonColors().copy(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    contentColor = MaterialTheme.colorScheme.onSurface,
-                                ),
-                            ) {
-                                Text(action.title)
-                            }
+                                EmptyActionStyle.Secondary -> ButtonDefaults.buttonColors(
+                                    containerColor = colors.background,
+                                    contentColor = colors.onSurface,
+                                )
+                            },
+                        ) {
+                            Text(action.title, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                         }
                     }
                 }

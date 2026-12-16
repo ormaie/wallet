@@ -1,7 +1,9 @@
 package com.gemwallet.android.features.contacts.presents
 
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import com.gemwallet.android.features.contacts.viewmodels.models.ContactAddressInput
 import com.gemwallet.android.features.qr_scanner.presents.QRScannerModal
 import com.gemwallet.android.ui.R
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.fields.AddressChainField
 import com.gemwallet.android.ui.components.fields.MemoTextField
 import com.gemwallet.android.ui.components.list_item.ChainItem
@@ -32,35 +35,41 @@ fun ContactAddressEditorScene(input: ContactAddressInput, onAction: (ContactAddr
         title = stringResource(R.string.common_address),
         onClose = { onAction(ContactAddressEditorAction.Cancel) },
         actions = {
-            IconButton(onClick = { onAction(ContactAddressEditorAction.Confirm) }, enabled = input.isAddressValid, modifier = Modifier.testTag("save_address")) {
-                Icon(imageVector = AppIcons.Check, contentDescription = stringResource(R.string.common_done))
-            }
+            ToolbarIconButton(
+                icon = AppIcons.Check,
+                label = stringResource(R.string.common_done),
+                onClick = { onAction(ContactAddressEditorAction.Confirm) },
+                modifier = Modifier.testTag("save_address"),
+                enabled = input.isAddressValid,
+            )
         },
     ) {
-        SubheaderItem(title = stringResource(R.string.transfer_network))
-        ChainItem(
-            row = chainRow(input.chain.string),
-            listPosition = ListPosition.Single,
-            trailing = { DataBadgeChevron() },
-            onClick = { onAction(ContactAddressEditorAction.SelectChain) },
-        )
-        AddressChainField(
-            value = input.address,
-            label = stringResource(R.string.common_address),
-            indicator = input.nameResolveIndicator,
-            onValueChange = { onAction(ContactAddressEditorAction.SetAddress(it)) },
-            modifier = Modifier.testTag("addressInputField"),
-            error = input.addressError,
-            onPaste = { onAction(ContactAddressEditorAction.Paste(it)) },
-            onQrScanner = { scanning = true },
-            onSubmit = { onAction(ContactAddressEditorAction.ValidateAddress) },
-        )
-        if (input.showsMemo) {
-            MemoTextField(
-                value = input.memo,
-                label = stringResource(R.string.transfer_memo),
-                onValueChange = { onAction(ContactAddressEditorAction.SetMemo(it)) },
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+            SubheaderItem(title = stringResource(R.string.transfer_network))
+            ChainItem(
+                row = chainRow(input.chain.string),
+                listPosition = ListPosition.Single,
+                trailing = { DataBadgeChevron() },
+                onClick = { onAction(ContactAddressEditorAction.SelectChain) },
             )
+            AddressChainField(
+                value = input.address,
+                label = stringResource(R.string.common_address),
+                indicator = input.nameResolveIndicator,
+                onValueChange = { onAction(ContactAddressEditorAction.SetAddress(it)) },
+                modifier = Modifier.testTag("addressInputField"),
+                error = input.addressError,
+                onPaste = { onAction(ContactAddressEditorAction.Paste(it)) },
+                onQrScanner = { scanning = true },
+                onSubmit = { onAction(ContactAddressEditorAction.ValidateAddress) },
+            )
+            if (input.showsMemo) {
+                MemoTextField(
+                    value = input.memo,
+                    label = stringResource(R.string.transfer_memo),
+                    onValueChange = { onAction(ContactAddressEditorAction.SetMemo(it)) },
+                )
+            }
         }
     }
 

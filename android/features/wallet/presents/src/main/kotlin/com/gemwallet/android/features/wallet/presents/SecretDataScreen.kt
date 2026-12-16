@@ -2,7 +2,6 @@ package com.gemwallet.android.features.wallet.presents
 
 import android.content.res.Configuration
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -21,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -48,10 +46,8 @@ import com.gemwallet.android.ui.components.sensitiveData
 import com.gemwallet.android.ui.localization.string
 import com.gemwallet.android.ui.theme.SceneSizing
 import com.gemwallet.android.ui.theme.WalletTheme
-import com.gemwallet.android.ui.theme.hairlineThickness
 import com.gemwallet.android.ui.theme.paddingDefault
 import com.gemwallet.android.ui.theme.paddingSmall
-import com.gemwallet.android.ui.theme.plainContainer
 import com.gemwallet.android.ui.theme.sceneContentPaddingValues
 import uniffi.gemstone.GemPrivateKeyScope
 import uniffi.gemstone.GemSecretWarning
@@ -78,12 +74,11 @@ fun SecretDataScreen(onCancel: () -> Unit, viewModel: SecretDataViewModel = hilt
     val secret = result?.getOrNull()
     val screen = secretScreen(viewModel.secretKind, false)
     val title = screen.title.string(context)
-    val containerColor = MaterialTheme.colorScheme.plainContainer
     if (secret == null) {
         if (result == null) {
-            LoadingScene(title = title, onCancel = onCancel, containerColor = containerColor)
+            LoadingScene(title = title, onCancel = onCancel)
         } else {
-            SecretDataErrorScene(title = title, onCancel = onCancel, containerColor = containerColor)
+            SecretDataErrorScene(title = title, onCancel = onCancel)
         }
         return
     }
@@ -110,7 +105,6 @@ internal fun SecretDataScene(title: String, warning: GemSecretWarning, secretKin
 
     Scene(
         title = title,
-        containerColor = MaterialTheme.colorScheme.plainContainer,
         padding = sceneContentPaddingValues(),
         actions = {
             DocsInfoButton(AppUrl.secretSecurity(secretKind))
@@ -172,8 +166,7 @@ private fun PrivateKeyCard(key: String) {
             .fillMaxWidth()
             .testTag("private_key_card"),
         shape = RoundedCornerShape(paddingDefault),
-        color = MaterialTheme.colorScheme.plainContainer,
-        border = BorderStroke(hairlineThickness, MaterialTheme.colorScheme.outlineVariant),
+        color = MaterialTheme.colorScheme.background,
     ) {
         Text(
             text = key,
@@ -200,10 +193,9 @@ private fun GemSecretWarning.descriptionRes(): Int = when (this) {
 }
 
 @Composable
-internal fun SecretDataErrorScene(title: String, onCancel: () -> Unit, containerColor: Color = MaterialTheme.colorScheme.surface) {
+internal fun SecretDataErrorScene(title: String, onCancel: () -> Unit) {
     Scene(
         title = title,
-        containerColor = containerColor,
         padding = sceneContentPaddingValues(),
         onClose = onCancel,
     ) {

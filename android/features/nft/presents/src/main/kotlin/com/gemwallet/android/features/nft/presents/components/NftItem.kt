@@ -32,11 +32,9 @@ import uniffi.gemstone.GemNftRow
 fun NftItem(row: GemNftRow, onClick: () -> Unit) {
     Card(
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = paddingDefault),
-        shape = RoundedCornerShape(paddingDefault + paddingSmall),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(paddingDefault),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
     ) {
         Column(
             modifier = Modifier
@@ -49,7 +47,7 @@ fun NftItem(row: GemNftRow, onClick: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(RoundedCornerShape(paddingDefault)),
+                        .clip(RoundedCornerShape(paddingSmall)),
                 )
                 val countText = row.countText
                 if (countText != null) {
@@ -64,7 +62,7 @@ fun NftItem(row: GemNftRow, onClick: () -> Unit) {
             NftTitle(
                 name = row.title,
                 isVerified = row.isVerified,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(top = paddingSmall),
             )
         }
     }

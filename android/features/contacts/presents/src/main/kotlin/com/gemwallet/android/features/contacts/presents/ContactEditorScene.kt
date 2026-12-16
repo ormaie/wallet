@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -21,6 +19,7 @@ import com.gemwallet.android.ext.toPrimitives
 import com.gemwallet.android.features.contacts.viewmodels.models.ContactEditorUIState
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.GemTextField
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.list_item.ActionIcon
 import com.gemwallet.android.ui.components.list_item.ListItem
 import com.gemwallet.android.ui.components.list_item.ListItemImage
@@ -45,9 +44,13 @@ fun ContactEditorScene(state: ContactEditorUIState, snackbar: SnackbarHostState?
         onClose = { onAction(ContactEditorAction.Cancel) },
         snackbar = snackbar,
         actions = {
-            IconButton(onClick = { onAction(ContactEditorAction.Save) }, enabled = state.isSaveEnabled, modifier = Modifier.testTag("save_contact")) {
-                Icon(imageVector = AppIcons.Check, contentDescription = stringResource(R.string.common_done))
-            }
+            ToolbarIconButton(
+                icon = AppIcons.Check,
+                label = stringResource(R.string.common_done),
+                onClick = { onAction(ContactEditorAction.Save) },
+                modifier = Modifier.testTag("save_contact"),
+                enabled = state.isSaveEnabled,
+            )
         },
     ) {
         LazyColumn(modifier = Modifier.fillMaxWidth()) {

@@ -1,8 +1,8 @@
 package com.gemwallet.android.ui.components.list_item
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -63,7 +63,7 @@ private fun GemListItemView(item: GemListItem, listPosition: ListPosition, onSel
             model = ListItemModel(title = item.row.title),
             listPosition = listPosition,
             modifier = Modifier
-                .clickable { onSelect(item) }
+                .selectable(selected = item.row.isSelected) { onSelect(item) }
                 .testTag(item.row.currency.name),
             minHeight = ListItemDefaults.plainMinHeight,
             accessory = if (item.row.isSelected) {

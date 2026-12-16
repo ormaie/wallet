@@ -1,5 +1,7 @@
 package com.gemwallet.android.ui.components
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -11,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
 import androidx.core.util.PatternsCompat
+import com.gemwallet.android.ui.theme.actionText
 
 private val linkRegex = """\[(.*?)\]\((.*?)\)""".toRegex()
 private val autolinkRegex = """<(https?://[^>\s]+)>""".toRegex()
@@ -19,7 +22,18 @@ private val italicRegex = """\*(.*?)\*""".toRegex()
 private val codeBlockRegex = """```([\s\S]*?)```""".toRegex()
 private val inlineCodeRegex = """`(.*?)`""".toRegex()
 
-fun parseMarkdownToAnnotatedString(markdown: String, linkColor: Color = Color.Blue): AnnotatedString {
+@Composable
+fun markdownText(markdown: String): AnnotatedString {
+    val colors = MaterialTheme.colorScheme
+    return parseMarkdownToAnnotatedString(
+        markdown = markdown,
+        linkColor = colors.actionText,
+        codeColor = colors.onSurface,
+        codeBackground = colors.surfaceContainerHighest,
+    )
+}
+
+fun parseMarkdownToAnnotatedString(markdown: String, linkColor: Color = Color.Unspecified, codeColor: Color = Color.Unspecified, codeBackground: Color = Color.Unspecified): AnnotatedString {
     val tokens = mutableListOf<MarkdownToken>()
     fun addMatches(pattern: Regex, type: TokenType, groupCount: Int) {
         pattern.findAll(markdown).forEach { result ->
@@ -76,8 +90,8 @@ fun parseMarkdownToAnnotatedString(markdown: String, linkColor: Color = Color.Bl
                 builder.append(codeContent)
                 builder.addStyle(
                     SpanStyle(
-                        background = Color(0xFFEFEFEF),
-                        color = Color(0xFF333333),
+                        background = codeBackground,
+                        color = codeColor,
                         fontSize = 16.sp,
                         fontFamily = FontFamily.Monospace,
                     ),
@@ -92,7 +106,8 @@ fun parseMarkdownToAnnotatedString(markdown: String, linkColor: Color = Color.Bl
                 builder.append(codeContent)
                 builder.addStyle(
                     SpanStyle(
-                        background = Color.LightGray,
+                        background = codeBackground,
+                        color = codeColor,
                         fontSize = 14.sp,
                         fontFamily = FontFamily.Monospace,
                     ),

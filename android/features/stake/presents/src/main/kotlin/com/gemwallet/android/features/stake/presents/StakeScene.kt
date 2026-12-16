@@ -27,7 +27,7 @@ import com.gemwallet.android.ui.components.screen.PullToRefreshBox
 import com.gemwallet.android.ui.components.screen.Scene
 import com.gemwallet.android.ui.localization.stringRes
 import com.gemwallet.android.ui.models.ListPosition
-import com.gemwallet.android.ui.theme.paddingLarge
+import com.gemwallet.android.ui.theme.paddingDefault
 import com.wallet.core.primitives.AssetData
 import uniffi.gemstone.GemListPhase
 import uniffi.gemstone.GemListRow
@@ -83,7 +83,7 @@ internal fun StakeScene(inSync: Boolean, assetInfo: AssetData, state: GemStakeVi
 
                 if (GemStakeSection.DELEGATIONS !in state.sections) {
                     item {
-                        Spacer(modifier = Modifier.height(paddingLarge))
+                        Spacer(modifier = Modifier.height(paddingDefault))
                         when (val phase = state.delegationsPhase) {
                             null -> GemListRowView(row = GemListRow.Loading, listPosition = ListPosition.Single)
                             is GemListPhase.Empty -> EmptyContentView(state = phase.state, symbol = assetInfo.asset.symbol)

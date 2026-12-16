@@ -1,8 +1,6 @@
 package com.gemwallet.android.features.transfer.presents.confirm
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,6 +17,7 @@ import com.gemwallet.android.features.transfer.viewmodels.confirm.PaymentVerific
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.InfoBottomSheet
 import com.gemwallet.android.ui.components.WebView
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.infoSheet
 import com.gemwallet.android.ui.components.screen.Scene
 import com.gemwallet.android.ui.components.screen.ToastEffect
@@ -49,9 +48,11 @@ fun PaymentVerificationScreen(onCancel: () -> Unit, onConfirm: ConfirmTransactio
         onClose = onCancel,
         snackbar = snackbar,
         actions = {
-            IconButton(onClick = { isInfoVisible = true }) {
-                Icon(AppIcons.InfoOutlined, stringResource(R.string.common_learn_more))
-            }
+            ToolbarIconButton(
+                icon = AppIcons.InfoOutlined,
+                label = stringResource(R.string.common_learn_more),
+                onClick = { isInfoVisible = true },
+            )
         },
     ) {
         WebView(

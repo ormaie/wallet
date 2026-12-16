@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import com.gemwallet.android.ext.toGem
 import com.gemwallet.android.ext.toPrimitives
 import com.gemwallet.android.model.text
-import com.gemwallet.android.ui.components.LocalRootTab
 import com.gemwallet.android.ui.components.image.AssetIcon
 import com.gemwallet.android.ui.components.image.BadgeCircle
 import com.gemwallet.android.ui.components.image.IconWithBadge
@@ -70,7 +69,7 @@ import uniffi.gemstone.assetText
 private val badgeStartPadding = 5.dp
 
 @Composable
-fun TransactionItem(data: GemTransactionRow, listPosition: ListPosition, onClick: () -> Unit) {
+fun TransactionItem(data: GemTransactionRow, listPosition: ListPosition, showChevron: Boolean = true, onClick: () -> Unit) {
     val context = LocalContext.current
     ListItem(
         modifier = Modifier
@@ -97,7 +96,7 @@ fun TransactionItem(data: GemTransactionRow, listPosition: ListPosition, onClick
                     ListItemSupportText(it)
                 }
             }
-            if (!LocalRootTab.current) DataBadgeChevron()
+            if (showChevron) DataBadgeChevron()
         },
     )
 }

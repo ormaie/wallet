@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
@@ -78,7 +77,7 @@ fun LinkItem(
 
             else -> null
         },
-        title = { Text(text = title) },
+        title = { ListItemTitleText(text = title) },
         subtitle = supportingContent,
         trailing = trailingContent ?: { DataBadgeChevron() },
         listPosition = listPosition,

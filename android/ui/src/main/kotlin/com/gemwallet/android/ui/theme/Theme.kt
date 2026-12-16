@@ -33,23 +33,26 @@ val ColorScheme.secondaryFaded: Color
 val ColorScheme.isLightSurface: Boolean
     get() = surface.luminance() > LightSurfaceLuminanceThreshold
 
-val ColorScheme.plainContainer: Color
-    get() = if (isLightSurface) background else surface
+val ColorScheme.actionText: Color
+    get() = if (isLightSurface) primary else Color(0xFF78A5FF)
 
-val ColorScheme.neutralFill: Color
-    get() = if (isLightSurface) surface else surfaceContainerHighest
+val ColorScheme.destructiveText: Color
+    get() = if (isLightSurface) Color(0xFFD92D20) else Color(0xFFFF7773)
 
 private val DarkColorScheme = darkColorScheme(
     primary = Color(0xFF2D5BE6),
-    secondary = Color(0xFF808d99),
+    secondary = Color(0xFFA1A2AC),
     tertiary = Color(0xFF1B9A6C),
-    background = Color(0xFF24262A),
-    surface = Color(0xFF1A191A),
+    background = Color(0xFF1E1F23),
+    surface = Color(0xFF101113),
+    surfaceContainerHigh = Color(0xFF25262A),
     surfaceContainerHighest = Color(0xFF2C2C2E),
+    onSurfaceVariant = Color(0xFFA1A2AC),
     onPrimary = Color.White,
     onSecondary = Color.White,
     onTertiary = Color.White,
-    onBackground = Color(0xFF818181),
+    onBackground = Color(0xFFFAFAFC),
+    onSurface = Color(0xFFFAFAFC),
     error = Color(0xFFF84E4E),
     outline = Color(0xFF767A81),
     outlineVariant = Color(0xFF3A3A3C),
@@ -58,13 +61,15 @@ private val DarkColorScheme = darkColorScheme(
 
 private val LightColorScheme = lightColorScheme(
     primary = Color(0xFF2D5BE6),
-    secondary = Color(0xFF999999),
+    secondary = Color(0xFF71717A),
     tertiary = Color(0xFF1B9A6C),
     background = Color(0xFFFFFFFF),
-    surface = Color(0xFFF0F0F5),
+    surface = Color(0xFFEFEFF2),
+    surfaceContainerHigh = Color(0xFFFFFFFF),
     surfaceContainerHighest = Color(0xFFE5E5EA),
-    onBackground = Color(0xFF1A191A),
-    onSurface = Color(0xFF1C1B1F),
+    onSurfaceVariant = Color(0xFF71717A),
+    onBackground = Color(0xFF0B0B0E),
+    onSurface = Color(0xFF0B0B0E),
     error = Color(0xFFF84E4E),
     outline = Color(0xFF767A81),
     outlineVariant = Color(0xFFD1D1D6),

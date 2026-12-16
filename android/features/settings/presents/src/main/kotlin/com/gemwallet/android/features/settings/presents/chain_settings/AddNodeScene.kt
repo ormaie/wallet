@@ -1,7 +1,10 @@
 package com.gemwallet.android.features.settings.presents.chain_settings
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -34,7 +37,6 @@ import com.gemwallet.android.ui.localization.text
 import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.models.buttonState
 import com.gemwallet.android.ui.open
-import com.gemwallet.android.ui.theme.Spacer16
 import com.wallet.core.primitives.Chain
 import com.wallet.core.primitives.QRScanType
 import uniffi.gemstone.DocsUrl
@@ -67,36 +69,42 @@ internal fun AddNodeScene(chain: Chain, state: GemAddNodeViewState, url: Mutable
         },
         onClose = { onAction(AddNodeAction.Cancel) },
     ) {
-        SubheaderItem(R.string.transfer_network)
-        ChainItem(
-            row = chainRow(chain.string),
-            listPosition = ListPosition.Single,
-            onClick = null,
-        )
-        UrlField(
-            value = url,
-            error = state.urlError?.text(context).orEmpty(),
-            onValueChange = { onAction(AddNodeAction.UrlChange) },
-            onQRScan = {
-                isShowQRScan = true
-            },
-        )
-        (phase as? GemAddNodePhase.Failed)?.let {
-            WarningItem(
-                title = stringResource(R.string.errors_error_occurred),
-                message = it.error.text(context),
-                color = MaterialTheme.colorScheme.error,
-                position = ListPosition.Single,
-                onClick = { uriHandler.open(context, AppUrl.docs(DocsUrl.CustomNodeRefused)) },
-            )
-        }
-        Spacer16()
-        (phase as? GemAddNodePhase.Ready)?.rows.orEmpty().forEach { NodeCheckRow(it) }
-        if (state.showsWarning) {
-            ListItem(
-                model = ListItemModel(title = stringResource(R.string.asset_verification_warning_title), titleExtra = stringResource(R.string.nodes_import_node_warning_message)),
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+            SubheaderItem(R.string.transfer_network)
+            ChainItem(
+                row = chainRow(chain.string),
                 listPosition = ListPosition.Single,
+                onClick = null,
             )
+            UrlField(
+                value = url,
+                error = state.urlError?.text(context).orEmpty(),
+                onValueChange = { onAction(AddNodeAction.UrlChange) },
+                onQRScan = {
+                    isShowQRScan = true
+                },
+            )
+            (phase as? GemAddNodePhase.Failed)?.let {
+                WarningItem(
+                    title = stringResource(R.string.errors_error_occurred),
+                    message = it.error.text(context),
+                    color = MaterialTheme.colorScheme.error,
+                    position = ListPosition.Single,
+                    onClick = { uriHandler.open(context, AppUrl.docs(DocsUrl.CustomNodeRefused)) },
+                )
+            }
+            val checks = (phase as? GemAddNodePhase.Ready)?.rows.orEmpty()
+            checks.forEachIndexed { index, row ->
+                NodeCheckRow(row, ListPosition.getPosition(index, checks.size))
+            }
+            if (state.showsWarning) {
+                WarningItem(
+                    title = stringResource(R.string.asset_verification_warning_title),
+                    message = stringResource(R.string.nodes_import_node_warning_message),
+                    color = MaterialTheme.colorScheme.error,
+                    position = ListPosition.Single,
+                )
+            }
         }
     }
 
@@ -145,18 +153,18 @@ private fun UrlField(value: MutableState<String> = mutableStateOf(""), error: St
 }
 
 @Composable
-private fun NodeCheckRow(row: GemNodeCheckRow) {
+private fun NodeCheckRow(row: GemNodeCheckRow, position: ListPosition) {
     val context = LocalContext.current
     val isInSync = (row as? GemNodeCheckRow.InSync)?.state?.let { it == GemNodeSyncState.IN_SYNC }
     ListItem(
         model = ListItemModel(title = stringResource(row.stringRes()), subtitle = row.text(context).takeIf { row !is GemNodeCheckRow.InSync }),
-        listPosition = ListPosition.Middle,
+        listPosition = position,
         accessory = isInSync?.let {
             {
                 Icon(
                     imageVector = if (it) AppIcons.CheckCircleOutlined else AppIcons.Cancel,
                     tint = if (it) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
-                    contentDescription = "",
+                    contentDescription = stringResource(if (it) R.string.nodes_import_node_in_sync else R.string.errors_node_out_of_sync),
                 )
             }
         },

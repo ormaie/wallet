@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -15,13 +16,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import com.gemwallet.android.ui.components.progress.CircularProgressIndicator20
 import com.gemwallet.android.ui.models.ButtonState
 import com.gemwallet.android.ui.theme.alpha50
 import com.gemwallet.android.ui.theme.mainActionHeight
+import com.gemwallet.android.ui.theme.paddingDefault
 import com.gemwallet.android.ui.theme.paddingHalfSmall
+
 @Composable
 fun MainActionButton(title: String, modifier: Modifier = Modifier, state: ButtonState = ButtonState.Enabled, colors: ButtonColors = mainActionButtonColors(), icon: ImageVector? = null, onClick: () -> Unit) {
     MainActionButton(modifier, state, colors, onClick) {
@@ -33,6 +37,7 @@ fun MainActionButton(title: String, modifier: Modifier = Modifier, state: Button
                 modifier = Modifier.padding(paddingHalfSmall),
                 text = title,
                 fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
             )
         }
@@ -48,6 +53,7 @@ fun MainActionButton(modifier: Modifier = Modifier, state: ButtonState = ButtonS
             .testTag("main_action"),
         onClick = onClick,
         enabled = state == ButtonState.Enabled,
+        shape = RoundedCornerShape(paddingDefault),
         colors = colors.forState(state),
     ) {
         content()

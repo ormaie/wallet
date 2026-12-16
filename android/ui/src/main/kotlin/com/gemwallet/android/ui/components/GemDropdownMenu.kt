@@ -22,8 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -32,20 +30,22 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.gemwallet.android.ui.icons.AppIcons
+import com.gemwallet.android.ui.theme.actionIconSize
+import com.gemwallet.android.ui.theme.actionText
+import com.gemwallet.android.ui.theme.destructiveText
 import com.gemwallet.android.ui.theme.hairlineThickness
+import com.gemwallet.android.ui.theme.isLightSurface
+import com.gemwallet.android.ui.theme.paddingDefault
 import com.gemwallet.android.ui.theme.space0
 
-private val menuCornerRadius = 16.dp
 private val menuShadowElevation = 8.dp
 private val menuItemMinWidth = 148.dp
-private val menuItemMinHeight = 40.dp
 private val menuItemHorizontalPadding = 16.dp
 private val menuItemVerticalPadding = 8.dp
 private val menuItemIconSpacing = 20.dp
 private val menuIconSize = 18.dp
 private val menuDividerInset = 14.dp
 
-private const val darkLuminanceThreshold = 0.5f
 private const val lightBorderAlpha = 0.08f
 private const val darkBorderAlpha = 0.10f
 private const val lightItemDividerAlpha = 0.40f
@@ -53,7 +53,6 @@ private const val darkItemDividerAlpha = 0.48f
 private const val lightGroupDividerAlpha = 0.72f
 private const val darkGroupDividerAlpha = 0.85f
 private const val menuIconAlpha = 0.70f
-private const val darkPrimaryLift = 0.28f
 
 @Composable
 fun GemDropdownMenu(
@@ -72,7 +71,7 @@ fun GemDropdownMenu(
         offset = offset,
         scrollState = scrollState,
         properties = properties,
-        shape = RoundedCornerShape(menuCornerRadius),
+        shape = RoundedCornerShape(paddingDefault),
         containerColor = gemMenuContainerColor(),
         tonalElevation = space0,
         shadowElevation = menuShadowElevation,
@@ -82,14 +81,7 @@ fun GemDropdownMenu(
 }
 
 @Composable
-fun GemDropdownMenuItem(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    trailingIcon: ImageVector? = null,
-    isSelected: Boolean = false,
-    isDestructive: Boolean = false,
-) {
+fun GemDropdownMenuItem(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, trailingIcon: ImageVector? = null, isSelected: Boolean = false, isDestructive: Boolean = false) {
     val iconVector = trailingIcon ?: if (isSelected) AppIcons.Check else null
     val iconTint = gemMenuIconColor(isSelected = isSelected, isDestructive = isDestructive)
     GemDropdownMenuRow(
@@ -112,13 +104,7 @@ fun GemDropdownMenuItem(
 }
 
 @Composable
-fun GemDropdownMenuItem(
-    text: String,
-    trailingIcon: Painter,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    isDestructive: Boolean = false,
-) {
+fun GemDropdownMenuItem(text: String, trailingIcon: Painter, onClick: () -> Unit, modifier: Modifier = Modifier, isDestructive: Boolean = false) {
     val iconTint = gemMenuIconColor(isSelected = false, isDestructive = isDestructive)
     GemDropdownMenuRow(
         text = text,
@@ -156,24 +142,17 @@ fun GemDropdownMenuGroupDivider(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun GemDropdownMenuRow(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier,
-    isSelected: Boolean,
-    isDestructive: Boolean,
-    trailing: (@Composable () -> Unit)?,
-) {
+private fun GemDropdownMenuRow(text: String, onClick: () -> Unit, modifier: Modifier, isSelected: Boolean, isDestructive: Boolean, trailing: (@Composable () -> Unit)?) {
     val textColor = when {
-        isDestructive -> MaterialTheme.colorScheme.error
-        isSelected -> gemMenuSelectedColor()
+        isDestructive -> MaterialTheme.colorScheme.destructiveText
+        isSelected -> MaterialTheme.colorScheme.actionText
         else -> MaterialTheme.colorScheme.onSurface
     }
     Row(
         modifier = modifier
             .fillMaxWidth()
             .widthIn(min = menuItemMinWidth)
-            .defaultMinSize(minHeight = menuItemMinHeight)
+            .defaultMinSize(minHeight = actionIconSize)
             .clickable(onClick = onClick)
             .padding(horizontal = menuItemHorizontalPadding, vertical = menuItemVerticalPadding),
         verticalAlignment = Alignment.CenterVertically,
@@ -193,10 +172,7 @@ private fun GemDropdownMenuRow(
 }
 
 @Composable
-private fun isDarkColorScheme(): Boolean = MaterialTheme.colorScheme.surface.luminance() < darkLuminanceThreshold
-
-@Composable
-private fun gemMenuContainerColor(): Color = if (isDarkColorScheme()) {
+private fun gemMenuContainerColor(): Color = if (!MaterialTheme.colorScheme.isLightSurface) {
     MaterialTheme.colorScheme.surfaceContainerHighest
 } else {
     MaterialTheme.colorScheme.background
@@ -204,31 +180,25 @@ private fun gemMenuContainerColor(): Color = if (isDarkColorScheme()) {
 
 @Composable
 private fun gemMenuBorderColor(): Color {
-    val alpha = if (isDarkColorScheme()) darkBorderAlpha else lightBorderAlpha
+    val alpha = if (!MaterialTheme.colorScheme.isLightSurface) darkBorderAlpha else lightBorderAlpha
     return MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
 }
 
 @Composable
 private fun gemMenuItemDividerColor(): Color {
-    val alpha = if (isDarkColorScheme()) darkItemDividerAlpha else lightItemDividerAlpha
+    val alpha = if (!MaterialTheme.colorScheme.isLightSurface) darkItemDividerAlpha else lightItemDividerAlpha
     return MaterialTheme.colorScheme.outlineVariant.copy(alpha = alpha)
 }
 
 @Composable
 private fun gemMenuGroupDividerColor(): Color {
-    val alpha = if (isDarkColorScheme()) darkGroupDividerAlpha else lightGroupDividerAlpha
+    val alpha = if (!MaterialTheme.colorScheme.isLightSurface) darkGroupDividerAlpha else lightGroupDividerAlpha
     return MaterialTheme.colorScheme.outlineVariant.copy(alpha = alpha)
 }
 
 @Composable
-private fun gemMenuSelectedColor(): Color {
-    val primary = MaterialTheme.colorScheme.primary
-    return if (isDarkColorScheme()) lerp(primary, Color.White, darkPrimaryLift) else primary
-}
-
-@Composable
 private fun gemMenuIconColor(isSelected: Boolean, isDestructive: Boolean): Color = when {
-    isDestructive -> MaterialTheme.colorScheme.error
-    isSelected -> gemMenuSelectedColor()
+    isDestructive -> MaterialTheme.colorScheme.destructiveText
+    isSelected -> MaterialTheme.colorScheme.actionText
     else -> MaterialTheme.colorScheme.onSurface.copy(alpha = menuIconAlpha)
 }

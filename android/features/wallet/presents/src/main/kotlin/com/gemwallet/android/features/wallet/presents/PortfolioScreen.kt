@@ -3,8 +3,6 @@ package com.gemwallet.android.features.wallet.presents
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -32,15 +30,12 @@ fun PortfolioScreen(onCancel: () -> Unit, viewModel: PortfolioViewModel = hiltVi
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scene(
-        titleContent = {
-            Text(stringResource(R.string.wallet_portfolio_title))
-        },
+        title = stringResource(R.string.wallet_portfolio_title),
         onClose = onCancel,
     ) {
         PullToRefreshBox(
             isRefreshing = uiState.isRefreshing,
             onRefresh = viewModel::refresh,
-            containerColor = PullToRefreshDefaults.indicatorContainerColor,
         ) {
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 item(key = "portfolio_chart", contentType = "portfolio_chart") {

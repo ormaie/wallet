@@ -1,7 +1,6 @@
 package com.gemwallet.android.features.settings.presents.chain_settings
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,7 +18,6 @@ import com.gemwallet.android.ui.localization.string
 import com.gemwallet.android.ui.localization.text
 import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.theme.WalletTheme
-import com.gemwallet.android.ui.theme.paddingSmall
 import uniffi.gemstone.GemLatencyStatus
 import uniffi.gemstone.GemLocalizedText
 import uniffi.gemstone.GemNodeRow
@@ -35,9 +33,9 @@ internal fun ChainNodeItem(row: GemNodeRow, listPosition: ListPosition, isDelete
         ListItem(
             model = model,
             listPosition = position,
-            modifier = Modifier.clickable(onClick = { onSelect(row.node.url) }),
+            modifier = Modifier.selectable(selected = row.node.isSelected) { onSelect(row.node.url) },
             accessory = if (row.node.isSelected) {
-                { SelectionCheckmark(modifier = Modifier.padding(end = paddingSmall)) }
+                { SelectionCheckmark() }
             } else {
                 null
             },

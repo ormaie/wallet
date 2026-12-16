@@ -57,10 +57,10 @@ internal fun ConnectionProposalScene(
             )
         },
         onClose = { onAction(ConnectionProposalAction.Reject) },
-    ) { paddingValues ->
+    ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = paddingValues.calculateBottomPadding() + paddingDefault),
+            contentPadding = PaddingValues(bottom = paddingDefault),
         ) {
             item {
                 CenteredListHead(

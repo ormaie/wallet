@@ -7,34 +7,32 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import com.gemwallet.android.ui.theme.alpha60
+import com.gemwallet.android.ui.theme.isLightSurface
 import com.gemwallet.android.ui.theme.paddingDefault
 import com.gemwallet.android.ui.theme.paddingMiddle
 import com.gemwallet.android.ui.theme.paddingSmall
@@ -42,10 +40,8 @@ import com.gemwallet.android.ui.theme.space2
 import kotlin.math.roundToInt
 
 private const val THUMB_LAYOUT_ID = "thumb"
-private const val DARK_LUMINANCE_THRESHOLD = 0.5f
-private val tabHeight = 36.dp
+private val minTabHeight = 36.dp
 private val trackPadding = 3.dp
-private val equalTabHorizontalPadding = 18.dp
 private val minEqualTabWidth = 72.dp
 private val tabsBarAnimationSpec = spring<Float>(
     dampingRatio = Spring.DampingRatioNoBouncy,
@@ -63,29 +59,24 @@ fun <T> rememberTabsBarProgress(tabs: List<T>, selected: T): () -> Float {
 }
 
 @Composable
-fun <T> TabsBar(
-    tabs: List<T>,
-    selected: T,
-    onSelect: (T) -> Unit,
-    scrollable: Boolean = false,
-    equalWidth: Boolean = true,
-    progress: (() -> Float)? = null,
-    itemContent: @Composable RowScope.(T) -> Unit,
-) {
+fun <T> TabsBar(tabs: List<T>, selected: T, onSelect: (T) -> Unit, scrollable: Boolean = false, equalWidth: Boolean = true, progress: (() -> Float)? = null, label: @Composable (T) -> String) {
     if (tabs.isEmpty()) {
         return
     }
-    val selectedIndex = tabs.indexOf(selected)
-    val hasSelection = selectedIndex >= 0
+    val hasSelection = selected in tabs
     val resolvedProgress = progress ?: rememberTabsBarProgress(tabs, selected)
     val scrollState = rememberScrollState()
 
     val colorScheme = MaterialTheme.colorScheme
-    val isDark = colorScheme.background.luminance() < DARK_LUMINANCE_THRESHOLD
     val trackColor = colorScheme.surfaceContainerHighest
-    val thumbColor = if (isDark) colorScheme.outlineVariant else colorScheme.background
+    val thumbColor = if (colorScheme.isLightSurface) colorScheme.background else colorScheme.outlineVariant
     val textStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
-    val itemHorizontalPadding = if (equalWidth) equalTabHorizontalPadding else paddingMiddle
+    val tabHeight = with(LocalDensity.current) { maxOf(minTabHeight, textStyle.lineHeight.toDp() + paddingMiddle) }
+    val itemHorizontalPadding = if (equalWidth) paddingSmall else paddingMiddle
+    val labelSize = TextAutoSize.StepBased(
+        minFontSize = MaterialTheme.typography.labelSmall.fontSize,
+        maxFontSize = textStyle.fontSize,
+    )
 
     Box(
         modifier = Modifier
@@ -139,23 +130,21 @@ fun <T> TabsBar(
                     } else {
                         Modifier
                             .clip(CircleShape)
-                            .background(trackColor)
+                            .background(colorScheme.background)
                             .clickable { onSelect(item) }
                     }
                     Box(
                         modifier = itemModifier.padding(horizontal = itemHorizontalPadding),
                         contentAlignment = Alignment.Center,
                     ) {
-                        CompositionLocalProvider(
-                            LocalContentColor provides contentColor,
-                            LocalTextStyle provides textStyle,
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center,
-                                content = { itemContent(item) },
-                            )
-                        }
+                        Text(
+                            text = label(item),
+                            style = textStyle,
+                            color = contentColor,
+                            maxLines = 1,
+                            autoSize = labelSize,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             },

@@ -9,8 +9,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.icons.AppIcons
 import com.gemwallet.android.ui.theme.space4
 import com.gemwallet.android.ui.theme.tinyIconSize
@@ -26,12 +29,13 @@ fun NftTitle(name: String, isVerified: Boolean, modifier: Modifier = Modifier, i
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             text = name,
+            fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f, fill = false),
         )
         if (isVerified) {
             Icon(
                 imageVector = AppIcons.Verified,
-                contentDescription = null,
+                contentDescription = stringResource(R.string.asset_verification_verified),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(iconSize),
             )

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,9 +18,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -37,13 +35,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import com.gemwallet.android.domains.asset.aggregates.AssetInfoDataAggregate
 import com.gemwallet.android.ext.toIdentifier
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.SearchBar
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.empty.EmptyContentView
 import com.gemwallet.android.ui.components.filters.AssetsFilter
 import com.gemwallet.android.ui.components.image.AssetIcon
@@ -52,16 +50,17 @@ import com.gemwallet.android.ui.components.list_item.AssetContextMenuRow
 import com.gemwallet.android.ui.components.list_item.AssetItemAction
 import com.gemwallet.android.ui.components.list_item.AssetListItem
 import com.gemwallet.android.ui.components.list_item.AssetSectionHeaderItem
+import com.gemwallet.android.ui.components.list_item.ListItemDefaults
 import com.gemwallet.android.ui.components.list_item.SubheaderItem
 import com.gemwallet.android.ui.components.list_item.property.DataBadgeChevron
 import com.gemwallet.android.ui.components.list_item.property.itemsPositioned
 import com.gemwallet.android.ui.components.progress.CircularProgressIndicator16
 import com.gemwallet.android.ui.components.screen.Scene
+import com.gemwallet.android.ui.components.screen.SceneTitle
 import com.gemwallet.android.ui.icons.AppIcons
 import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.theme.defaultPadding
 import com.gemwallet.android.ui.theme.paddingDefault
-import com.gemwallet.android.ui.theme.paddingHalfSmall
 import com.gemwallet.android.ui.theme.paddingSmall
 import com.gemwallet.android.ui.theme.smallIconSize
 import com.wallet.core.primitives.Asset
@@ -100,14 +99,7 @@ fun SelectAssetScene(
     snackbar: SnackbarHostState? = null,
 ) {
     SelectAssetScene(
-        title = {
-            Text(
-                modifier = Modifier,
-                text = title,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
+        title = { SceneTitle(title) },
         popular = popular,
         pinned = pinned,
         unpinned = unpinned,
@@ -196,17 +188,12 @@ fun SelectAssetScene(
         titleContent = title,
         actions = {
             if (showFilter && filter != null && availableChains.isNotEmpty()) {
-                IconButton(onClick = { showSelectNetworks = !showSelectNetworks }) {
-                    Icon(
-                        imageVector = AppIcons.FilterAlt,
-                        tint = if (filter.isFiltered) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            LocalContentColor.current
-                        },
-                        contentDescription = stringResource(R.string.filter_title),
-                    )
-                }
+                ToolbarIconButton(
+                    icon = AppIcons.FilterAlt,
+                    label = stringResource(R.string.filter_title),
+                    onClick = { showSelectNetworks = !showSelectNetworks },
+                    selected = filter.isFiltered,
+                )
             }
             actions()
         },
@@ -378,7 +365,8 @@ fun LazyListScope.recentAssets(items: List<Asset>, onSelect: (Asset) -> Unit, on
     }
     item(key = "recents_row", contentType = "recents_row") {
         LazyRow(
-            modifier = Modifier.padding(top = paddingHalfSmall, start = paddingDefault, bottom = paddingSmall, end = paddingDefault),
+            contentPadding = PaddingValues(horizontal = ListItemDefaults.horizontalPadding, vertical = paddingSmall),
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(paddingSmall),
         ) {
             items(items, key = { it.id.toIdentifier() }, contentType = { "recent_chip" }) { asset ->

@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -53,14 +54,14 @@ fun CenteredListHead(
             subtitleLayout == CenteredListHeadSubtitleLayout.Horizontal -> Row(
                 horizontalArrangement = Arrangement.spacedBy(paddingHalfSmall),
             ) {
-                CenteredListHeadTitle(title, modifier = Modifier.alignByBaseline())
+                CenteredListHeadTitle(title, modifier = Modifier.weight(1f, fill = false).alignByBaseline())
                 CenteredListHeadSubtitle(subtitleText, modifier = Modifier.alignByBaseline())
             }
 
             else -> {
                 CenteredListHeadTitle(title)
                 Spacer(modifier = Modifier.height(paddingHalfSmall))
-                CenteredListHeadSubtitle(subtitleText)
+                CenteredListHeadSubtitle(subtitleText, maxLines = Int.MAX_VALUE)
             }
         }
     }
@@ -97,6 +98,7 @@ private fun CenteredListHeadTitle(title: String, modifier: Modifier = Modifier) 
         text = title,
         modifier = modifier,
         style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         textAlign = TextAlign.Center,
@@ -104,13 +106,13 @@ private fun CenteredListHeadTitle(title: String, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun CenteredListHeadSubtitle(subtitle: String, modifier: Modifier = Modifier) {
+private fun CenteredListHeadSubtitle(subtitle: String, modifier: Modifier = Modifier, maxLines: Int = 1) {
     Text(
         text = subtitle,
         modifier = modifier,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.secondary,
-        maxLines = 1,
+        maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
         textAlign = TextAlign.Center,
     )

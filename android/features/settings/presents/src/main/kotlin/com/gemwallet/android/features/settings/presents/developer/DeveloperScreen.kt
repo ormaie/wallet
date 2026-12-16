@@ -12,6 +12,7 @@ import com.gemwallet.android.ui.components.clipboard.rememberClipboard
 import com.gemwallet.android.ui.components.list_item.LinkItem
 import com.gemwallet.android.ui.components.list_item.property.PropertyItem
 import com.gemwallet.android.ui.components.screen.Scene
+import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.theme.Placeholder
 
 @Composable
@@ -27,11 +28,12 @@ fun DeveloperScreen(onPayments: () -> Unit, onCancel: () -> Unit, viewModel: Dev
             item {
                 LinkItem(
                     title = "Payments",
+                    listPosition = ListPosition.Single,
                     onClick = onPayments,
                 )
             }
             item {
-                PropertyItem("Clear Transactions", data = "") { viewModel.clearTransactions() }
+                PropertyItem("Clear Transactions", data = "", listPosition = ListPosition.First) { viewModel.clearTransactions() }
                 PropertyItem("Clear Pending Transactions", data = "") { viewModel.clearPendingTransactions() }
                 PropertyItem("Clear Assets", data = "") { viewModel.clearAssets() }
                 PropertyItem("Clear Delegations", data = "") { viewModel.clearDelegations() }
@@ -42,10 +44,10 @@ fun DeveloperScreen(onPayments: () -> Unit, onCancel: () -> Unit, viewModel: Dev
                 PropertyItem("Clear Preferences", data = "") { viewModel.clearPreferences() }
                 PropertyItem("Delete Wallet Preferences", data = "") { viewModel.deleteWalletPreferences() }
                 PropertyItem("Reset Transactions Timestamp", data = "") { viewModel.resetTransactionsTimestamp() }
-                PropertyItem("Add Sample Transactions", data = "") { viewModel.addSampleTransactions() }
+                PropertyItem("Add Sample Transactions", data = "", listPosition = ListPosition.Last) { viewModel.addSampleTransactions() }
             }
             item {
-                PropertyItem("Device Id", data = deviceId.ifEmpty { Placeholder.empty }) {
+                PropertyItem("Device Id", listPosition = ListPosition.First, data = deviceId.ifEmpty { Placeholder.empty }) {
                     clipboard.copy(deviceId)
                 }
                 if (notificationsAvailable) {
@@ -55,7 +57,7 @@ fun DeveloperScreen(onPayments: () -> Unit, onCancel: () -> Unit, viewModel: Dev
                     }
                 }
                 val platformStore by viewModel.platformStore.collectAsState()
-                PropertyItem("Store", data = platformStore?.string ?: Placeholder.empty) {
+                PropertyItem("Store", listPosition = ListPosition.Last, data = platformStore?.string ?: Placeholder.empty) {
                     clipboard.copy(platformStore?.string ?: "")
                 }
             }

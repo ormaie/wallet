@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import com.gemwallet.android.ui.components.parseMarkdownToAnnotatedString
+import com.gemwallet.android.ui.components.markdownText
 import com.gemwallet.android.ui.icons.AppIcons
 import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.theme.Spacer4
@@ -43,7 +43,7 @@ fun WarningItem(title: String, message: String? = null, color: Color, position: 
                 )
                 Spacer8()
                 Text(
-                    text = parseMarkdownToAnnotatedString(title),
+                    text = markdownText(title),
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 )
@@ -51,7 +51,7 @@ fun WarningItem(title: String, message: String? = null, color: Color, position: 
             message?.takeIf { it.isNotBlank() }?.let {
                 Spacer4()
                 Text(
-                    text = parseMarkdownToAnnotatedString(it),
+                    text = markdownText(it),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.secondary,
                 )

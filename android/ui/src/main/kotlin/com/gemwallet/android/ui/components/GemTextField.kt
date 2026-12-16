@@ -21,19 +21,21 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.gemwallet.android.ui.components.list_item.listItem
 import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.theme.Spacer4
 import com.gemwallet.android.ui.theme.paddingDefault
+import com.gemwallet.android.ui.theme.paddingMiddle
 
 private const val FLOATING_LABEL_FADE_IN_MS = 180
 private const val FLOATING_LABEL_FADE_OUT_MS = 140
@@ -61,7 +63,6 @@ fun GemTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onKeyboardAction: KeyboardActionHandler? = null,
     listPosition: ListPosition = ListPosition.Single,
-    errorDivider: Boolean = false,
 ) {
     val hasFloatingLabel = value.isNotEmpty() && label.isNotEmpty()
     val state = rememberValueTextFieldState(value)
@@ -70,7 +71,7 @@ fun GemTextField(
         modifier = modifier
             .fillMaxWidth()
             .listItem(listPosition)
-            .padding(paddingDefault),
+            .padding(horizontal = paddingDefault, vertical = paddingMiddle),
         verticalArrangement = Arrangement.Center,
     ) {
         Row(
@@ -78,7 +79,9 @@ fun GemTextField(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BasicTextField(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).semantics {
+                    if (error.isNotEmpty()) this.error(error)
+                },
                 state = state,
                 inputTransformation = valueChangeTransformation(value, onValueChange),
                 readOnly = readOnly,
@@ -142,13 +145,8 @@ fun GemTextField(
             trailing?.invoke()
         }
         if (error.isNotEmpty()) {
-            if (errorDivider) {
-                Spacer4()
-                HorizontalDivider()
-            }
             Spacer4()
             Text(
-                modifier = Modifier,
                 text = error,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,

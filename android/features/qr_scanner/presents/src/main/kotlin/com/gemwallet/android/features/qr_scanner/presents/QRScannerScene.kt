@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.buttons.MainActionButton
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.buttons.mainActionButtonColors
 import com.gemwallet.android.ui.components.empty.EmptyAction
 import com.gemwallet.android.ui.components.empty.EmptyStateView
@@ -105,12 +104,12 @@ fun QRScannerScene(
         closeIcon = true,
         titleContent = titleContent,
         actions = {
-            IconButton(
+            ToolbarIconButton(
+                icon = AppIcons.Image,
+                label = stringResource(R.string.library_select_from_photo_library),
                 onClick = { galleryLauncher.launch("image/*") },
                 modifier = Modifier.testTag(SCAN_FROM_GALLERY_TAG),
-            ) {
-                Icon(imageVector = AppIcons.Image, contentDescription = stringResource(R.string.library_select_from_photo_library))
-            }
+            )
         },
         onClose = onCancel,
         mainAction = when {

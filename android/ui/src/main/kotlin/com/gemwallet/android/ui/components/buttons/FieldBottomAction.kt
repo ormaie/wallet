@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import com.gemwallet.android.ui.theme.paddingSmall
 
 @Composable
@@ -33,7 +35,8 @@ fun FieldBottomAction(imageVector: ImageVector, text: String, modifier: Modifier
             Spacer(modifier = Modifier.size(paddingSmall))
             Text(
                 text = text,
-                maxLines = 1,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
             )
         }
     }

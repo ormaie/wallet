@@ -3,13 +3,10 @@ package com.gemwallet.android.features.onboarding.presents.import_wallet.compone
 import android.view.inputmethod.EditorInfo
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.OutputTransformation
@@ -38,7 +35,6 @@ import com.gemwallet.android.ui.components.fields.NameResolveIndicator
 import com.gemwallet.android.ui.icons.AppIcons
 import com.gemwallet.android.ui.theme.Spacer16
 import com.gemwallet.android.ui.theme.paddingSmall
-import com.gemwallet.android.ui.theme.space8
 import uniffi.gemstone.GemNameIndicator
 
 private val noPersonalizedLearning = PlatformTextInputInterceptor { request, nextHandler ->
@@ -57,13 +53,13 @@ internal fun ImportInput(state: TextFieldState, input: ImportInputUIModel, indic
     val highlight = remember(input, errorColor) { invalidWordsHighlight(input, errorColor) }
 
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(paddingSmall)) {
             InterceptPlatformTextInput(noPersonalizedLearning) {
                 BasicTextField(
                     modifier = Modifier
-                        .fillMaxWidth()
+                        .weight(1f)
                         .testTag("importInputField"),
                     state = state,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
@@ -89,18 +85,10 @@ internal fun ImportInput(state: TextFieldState, input: ImportInputUIModel, indic
                     interactionSource = interactionSource,
                 )
             }
-            Row(
-                modifier = Modifier.align(Alignment.TopEnd),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                NameResolveIndicator(indicator)
-                if (indicator != null) {
-                    Spacer(modifier = Modifier.size(space8))
-                }
-            }
+            NameResolveIndicator(indicator)
         }
         Spacer16()
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(paddingSmall, Alignment.CenterHorizontally),
         ) {

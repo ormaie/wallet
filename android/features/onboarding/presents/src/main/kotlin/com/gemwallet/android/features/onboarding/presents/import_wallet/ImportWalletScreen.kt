@@ -3,11 +3,9 @@ package com.gemwallet.android.features.onboarding.presents.import_wallet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -19,6 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,7 +27,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -56,7 +54,7 @@ import com.gemwallet.android.ui.components.dialog.ErrorDialog
 import com.gemwallet.android.ui.components.infoSheet
 import com.gemwallet.android.ui.components.list_item.listItem
 import com.gemwallet.android.ui.components.list_item.sectionHeaderItem
-import com.gemwallet.android.ui.components.parseMarkdownToAnnotatedString
+import com.gemwallet.android.ui.components.markdownText
 import com.gemwallet.android.ui.components.screen.Scene
 import com.gemwallet.android.ui.models.ButtonState
 import com.gemwallet.android.ui.models.ListPosition
@@ -64,10 +62,11 @@ import com.gemwallet.android.ui.models.buttonState
 import com.gemwallet.android.ui.requestAuth
 import com.gemwallet.android.ui.theme.Spacer16
 import com.gemwallet.android.ui.theme.WalletTheme
+import com.gemwallet.android.ui.theme.paddingDefault
 import com.gemwallet.android.ui.theme.paddingHalfSmall
+import com.gemwallet.android.ui.theme.paddingMiddle
 import com.gemwallet.android.ui.theme.paddingSmall
 import com.gemwallet.android.ui.theme.sceneContentPadding
-import com.gemwallet.android.ui.theme.space0
 import com.wallet.core.primitives.Chain
 import com.wallet.core.primitives.QRScanType
 import uniffi.gemstone.GemInfoTopic
@@ -187,8 +186,7 @@ private fun ImportWalletScene(
                     modifier = Modifier
                         .fillMaxWidth()
                         .listItem(ListPosition.Single)
-                        .padding(sceneContentPadding())
-                        .padding(bottom = space0),
+                        .padding(sceneContentPadding()),
                     verticalArrangement = Arrangement.spacedBy(paddingHalfSmall),
                 ) {
                     TypeSelection(tabs, showsTabs) { onAction(ImportWalletAction.SelectType(it)) }
@@ -210,7 +208,7 @@ private fun ImportWalletScene(
                 item {
                     Text(
                         modifier = Modifier.sectionHeaderItem().testTag("view_only_warning"),
-                        text = parseMarkdownToAnnotatedString(
+                        text = markdownText(
                             stringResource(R.string.wallet_import_address_warning),
                         ),
                         color = MaterialTheme.colorScheme.secondary,
@@ -218,7 +216,6 @@ private fun ImportWalletScene(
                     )
                 }
             }
-            item { Spacer(modifier = Modifier.size(it.calculateBottomPadding())) }
         }
     }
 }
@@ -239,6 +236,12 @@ private fun DataInput(input: ImportInputUIModel, inputState: TextFieldState, nam
             items(suggestions) { word ->
                 SuggestionChip(
                     modifier = Modifier.testTag("word_suggestion"),
+                    shape = RoundedCornerShape(paddingMiddle),
+                    colors = SuggestionChipDefaults.suggestionChipColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        labelColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    border = null,
                     onClick = { onSelectSuggestion(word) },
                     label = { Text(text = word) },
                 )
@@ -254,10 +257,10 @@ private fun TypeSelection(tabs: List<ImportTabUIModel>, showsTabs: Boolean, onTy
         return
     }
     PrimaryTabRow(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(paddingHalfSmall)).testTag("import_kinds"),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(paddingDefault)).testTag("import_kinds"),
         selectedTabIndex = tabs.indexOfFirst { it.isSelected }.coerceAtLeast(0),
-        indicator = { Box {} },
-        containerColor = Color.Transparent,
+        indicator = {},
+        containerColor = MaterialTheme.colorScheme.surface,
         divider = {},
     ) {
         tabs.forEach { tab ->

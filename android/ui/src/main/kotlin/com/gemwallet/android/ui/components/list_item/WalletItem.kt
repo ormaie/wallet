@@ -24,7 +24,6 @@ import com.gemwallet.android.ui.localization.string
 import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.style.badgeImage
 import com.gemwallet.android.ui.style.listItemImage
-import com.gemwallet.android.ui.theme.Spacer16
 import com.gemwallet.android.ui.theme.Spacer8
 import com.gemwallet.android.ui.theme.paddingSmall
 import com.gemwallet.android.ui.theme.space0
@@ -38,14 +37,7 @@ import uniffi.gemstone.GemWalletRow
 import uniffi.gemstone.GemWalletSubtitle
 
 @Composable
-fun WalletItem(
-    row: GemWalletRow,
-    isCurrent: Boolean,
-    modifier: Modifier = Modifier,
-    listPosition: ListPosition,
-    isOffline: Boolean = false,
-    onEdit: ((String) -> Unit)? = null,
-) {
+fun WalletItem(row: GemWalletRow, isCurrent: Boolean, modifier: Modifier = Modifier, listPosition: ListPosition, isOffline: Boolean = false, onEdit: ((String) -> Unit)? = null) {
     val context = LocalContext.current
     ListItem(
         modifier = modifier,
@@ -76,12 +68,11 @@ fun WalletItem(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Spacer16()
                 if (isCurrent) {
                     SelectionCheckmark()
                 }
                 if (onEdit != null) {
-                    Spacer8()
+                    if (isCurrent) Spacer8()
                     WalletEditButton(onClick = { onEdit(row.id) })
                 }
             }

@@ -4,7 +4,6 @@ import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -18,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,19 +34,18 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gemwallet.android.ui.components.sensitiveData
 import com.gemwallet.android.ui.theme.WalletTheme
 import com.gemwallet.android.ui.theme.WindowDimension
 import com.gemwallet.android.ui.theme.adaptivePadding
+import com.gemwallet.android.ui.theme.alpha50
 import com.gemwallet.android.ui.theme.hairlineThickness
 import com.gemwallet.android.ui.theme.isCompactDimension
 import com.gemwallet.android.ui.theme.isLightSurface
 import com.gemwallet.android.ui.theme.paddingDefault
 import com.gemwallet.android.ui.theme.paddingMiddle
-import com.gemwallet.android.ui.theme.plainContainer
 import com.gemwallet.android.ui.theme.space10
 import com.gemwallet.android.ui.theme.space8
 import uniffi.gemstone.GemSecretPhraseRow
@@ -74,16 +73,14 @@ fun PhraseLayout(words: List<String>, modifier: Modifier = Modifier, highlightIn
         return
     }
     val isLight = MaterialTheme.colorScheme.isLightSurface
-    val containerColor = MaterialTheme.colorScheme.plainContainer
-    val dividerColor = MaterialTheme.colorScheme.outlineVariant
+    val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = alpha50)
 
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .testTag("phrase_layout"),
         shape = RoundedCornerShape(paddingDefault),
-        color = containerColor,
-        border = BorderStroke(hairlineThickness, dividerColor),
+        color = MaterialTheme.colorScheme.background,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             rows.forEachIndexed { rowIndex, row ->
@@ -190,8 +187,10 @@ private fun PhraseWordCell(index: Int, word: String, isHighlighted: Boolean, isL
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodyLarge.copy(lineHeightStyle = wordLineHeightStyle),
             fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = MaterialTheme.typography.bodySmall.fontSize,
+                maxFontSize = MaterialTheme.typography.bodyLarge.fontSize,
+            ),
         )
     }
 }

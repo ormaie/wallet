@@ -18,8 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.LoadOnListEnd
-import com.gemwallet.android.ui.components.RootIconButton
 import com.gemwallet.android.ui.components.RootTabPage
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.empty.EmptyContentView
 import com.gemwallet.android.ui.components.filters.TransactionsFilter
 import com.gemwallet.android.ui.components.list_item.DaySectionedList
@@ -55,7 +55,7 @@ internal fun TransactionsScene(
     RootTabPage(
         title = stringResource(R.string.activity_title),
         action = {
-            RootIconButton(
+            ToolbarIconButton(
                 icon = AppIcons.Tune,
                 label = stringResource(R.string.filter_title),
                 selected = filterView.isFiltered,
@@ -110,6 +110,7 @@ internal fun TransactionsScene(
                     ) {
                         transactionsList(
                             sections = transactionSections,
+                            showChevron = false,
                             onTransactionClick = onTransactionClick,
                         )
                     }

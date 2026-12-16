@@ -1,5 +1,6 @@
 package com.gemwallet.android.features.nft.presents
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,8 +12,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,8 +19,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.gemwallet.android.features.nft.presents.components.NftItem
 import com.gemwallet.android.ui.R
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.empty.EmptyContentView
 import com.gemwallet.android.ui.components.list_item.GemListRowView
+import com.gemwallet.android.ui.components.list_item.ListItemDefaults
 import com.gemwallet.android.ui.components.screen.PullToRefreshBox
 import com.gemwallet.android.ui.components.screen.Scene
 import com.gemwallet.android.ui.icons.AppIcons
@@ -53,12 +54,11 @@ internal fun CollectionsScene(
         title = title,
         actions = {
             if (showReceiveAction) {
-                IconButton(onClick = { onAction(CollectionsAction.Receive) }) {
-                    Icon(
-                        imageVector = AppIcons.Add,
-                        contentDescription = stringResource(R.string.wallet_receive),
-                    )
-                }
+                ToolbarIconButton(
+                    icon = AppIcons.Add,
+                    label = stringResource(R.string.wallet_receive),
+                    onClick = { onAction(CollectionsAction.Receive) },
+                )
             }
         },
         onClose = { onAction(CollectionsAction.Close) },
@@ -89,7 +89,7 @@ internal fun CollectionsScene(
                     item { GemListRowView(row = GemListRow.Error(phase.error), listPosition = ListPosition.Single) }
                 }
 
-                GemListPhase.Rows -> Column(modifier = Modifier.fillMaxSize().padding(top = paddingDefault)) {
+                GemListPhase.Rows -> Column(modifier = Modifier.fillMaxSize().padding(top = paddingSmall)) {
                     if (items.isNotEmpty()) {
                         LazyVerticalGrid(
                             modifier = Modifier
@@ -97,9 +97,11 @@ internal fun CollectionsScene(
                                 .fillMaxWidth(),
                             columns = GridCells.Adaptive(minSize = collectibleCellMinSize),
                             state = listState,
+                            horizontalArrangement = Arrangement.spacedBy(paddingSmall),
+                            verticalArrangement = Arrangement.spacedBy(paddingSmall),
                             contentPadding = PaddingValues(
-                                start = paddingSmall,
-                                end = paddingSmall,
+                                start = ListItemDefaults.horizontalPadding,
+                                end = ListItemDefaults.horizontalPadding,
                                 bottom = paddingDefault,
                             ),
                         ) {

@@ -54,26 +54,25 @@ fun InfoBottomSheet(item: InfoSheetEntity?, onClose: () -> Unit) {
     ModalBottomSheet(
         item = item,
         expansion = SheetExpansion.Full,
-        containerColor = MaterialTheme.colorScheme.background,
         onDismissRequest = onClose,
     ) { shownItem ->
         val sheet = shownItem.sheet
         val onAction = shownItem.onAction
         val action = sheet.button(onAction != null)
+        DialogBar(onDismissRequest = onClose)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            DialogBar(onDismissRequest = onClose)
             InfoSheetIcon(sheet.image)
             Spacer16()
             Text(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = paddingDefault),
-                text = parseMarkdownToAnnotatedString(sheet.title.string(context)),
+                text = markdownText(sheet.title.string(context)),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.headlineMedium,
@@ -81,7 +80,7 @@ fun InfoBottomSheet(item: InfoSheetEntity?, onClose: () -> Unit) {
             )
             Text(
                 modifier = Modifier.padding(vertical = paddingSmall, horizontal = paddingDefault),
-                text = parseMarkdownToAnnotatedString(sheet.description.string(context)),
+                text = markdownText(sheet.description.string(context)),
                 color = MaterialTheme.colorScheme.secondary,
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
@@ -119,7 +118,7 @@ private fun InfoSheetIcon(image: GemInfoImage) {
                 image = it,
                 badgeImage = image.badgeImage(),
                 size = infoSheetIconSize,
-                badgeBackgroundColor = MaterialTheme.colorScheme.background,
+                badgeBackgroundColor = MaterialTheme.colorScheme.surface,
             )
         }
     }

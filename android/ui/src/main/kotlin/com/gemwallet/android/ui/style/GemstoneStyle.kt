@@ -84,14 +84,17 @@ fun GemAssetMenuIcon.iconRes(): Int = when (this) {
     GemAssetMenuIcon.COPY -> R.drawable.ic_content_copy_outlined
 }
 
-@DrawableRes
-fun GemHeaderButtonKind.iconRes(): Int = when (this) {
-    GemHeaderButtonKind.SEND -> R.drawable.ic_action_send
-    GemHeaderButtonKind.RECEIVE -> R.drawable.ic_action_receive
-    GemHeaderButtonKind.BUY -> R.drawable.ic_action_buy
-    GemHeaderButtonKind.SWAP -> R.drawable.ic_action_swap
-    GemHeaderButtonKind.MORE -> R.drawable.ic_more_vert
+@Composable
+fun GemHeaderButtonKind.icon(): ImageVector = when (this) {
+    GemHeaderButtonKind.SEND -> AppIcons.ArrowUpward
+    GemHeaderButtonKind.RECEIVE -> AppIcons.ArrowDownward
+    GemHeaderButtonKind.BUY -> AppIcons.Add
+    GemHeaderButtonKind.SWAP -> AppIcons.Swap
+    GemHeaderButtonKind.MORE -> AppIcons.MoreVert
 }
+
+val GemHeaderButtonKind.iconRotation: Float
+    get() = if (this == GemHeaderButtonKind.SEND || this == GemHeaderButtonKind.RECEIVE) 45f else 0f
 
 @DrawableRes
 fun GemTransactionStateTone.badgeIconRes(): Int = when (this) {

@@ -122,7 +122,7 @@ private class NumericTransition {
         }
     }
 
-    private fun TextLayoutResult.isNumeric(): Boolean = layoutInput.text.text.any(Char::isDigit) && !isLineEllipsized(lineCount - 1)
+    private fun TextLayoutResult.isNumeric(): Boolean = lineCount == 1 && layoutInput.text.text.any(Char::isDigit) && !isLineEllipsized(0)
 
     private companion object {
         const val SLIDE_FRACTION = 0.6f

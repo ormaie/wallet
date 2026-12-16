@@ -18,6 +18,7 @@ import com.gemwallet.android.ui.components.image.NftImage
 import com.gemwallet.android.ui.components.image.toImageSource
 import com.gemwallet.android.ui.components.list_item.GemListRowView
 import com.gemwallet.android.ui.components.list_item.ListItem
+import com.gemwallet.android.ui.components.list_item.ListItemDefaults
 import com.gemwallet.android.ui.components.list_item.ListItemModel
 import com.gemwallet.android.ui.components.list_item.SubheaderItem
 import com.gemwallet.android.ui.components.list_item.property.itemsPositioned
@@ -27,7 +28,6 @@ import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.theme.compactIconSize
 import com.gemwallet.android.ui.theme.paddingDefault
 import com.gemwallet.android.ui.theme.paddingSmall
-import com.gemwallet.android.ui.theme.sceneContentPadding
 import com.wallet.core.primitives.ChainAddress
 import com.wallet.core.primitives.NFTAssetData
 import uniffi.gemstone.GemCollectibleAttributeValue
@@ -55,7 +55,7 @@ internal fun CollectibleScene(assetData: NFTAssetData, details: GemCollectibleDe
                 NftImage(
                     source = assetData.asset.toImageSource(),
                     modifier = Modifier
-                        .padding(horizontal = sceneContentPadding())
+                        .padding(horizontal = ListItemDefaults.horizontalPadding, vertical = paddingSmall)
                         .fillMaxWidth()
                         .aspectRatio(1f)
                         .clip(RoundedCornerShape(paddingDefault)),
@@ -65,7 +65,7 @@ internal fun CollectibleScene(assetData: NFTAssetData, details: GemCollectibleDe
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = paddingDefault, bottom = paddingSmall),
+                        .padding(vertical = paddingSmall),
                     contentAlignment = Alignment.Center,
                 ) {
                     NftHeaderActions(

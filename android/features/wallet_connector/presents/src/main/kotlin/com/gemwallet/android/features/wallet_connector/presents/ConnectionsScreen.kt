@@ -25,6 +25,7 @@ import com.gemwallet.android.ui.components.empty.EmptyContentView
 import com.gemwallet.android.ui.components.list_item.ListItem
 import com.gemwallet.android.ui.components.list_item.gemGroups
 import com.gemwallet.android.ui.components.list_item.listItem
+import com.gemwallet.android.ui.components.list_item.property.DataBadgeChevron
 import com.gemwallet.android.ui.components.screen.Scene
 import com.gemwallet.android.ui.components.screen.showSnackbar
 import com.gemwallet.android.ui.models.ListPosition
@@ -90,6 +91,7 @@ fun ConnectionsScreen(onConnection: (String) -> Unit, onCancel: () -> Unit, view
                         ListItem(
                             model = item.connection.row.listItem(),
                             listPosition = position,
+                            accessory = { DataBadgeChevron() },
                             modifier = Modifier.clickable { onConnection(item.connection.connection.session.id) },
                         )
                     }

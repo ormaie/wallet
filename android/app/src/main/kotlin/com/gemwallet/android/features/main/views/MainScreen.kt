@@ -102,7 +102,6 @@ import com.gemwallet.android.ui.LocalNavTransitionRunning
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.ConnectionStatusBannerHost
 import com.gemwallet.android.ui.components.LocalConnectionBannerHandled
-import com.gemwallet.android.ui.components.RootTabTheme
 import com.gemwallet.android.ui.icons.AppIcons
 import com.gemwallet.android.ui.models.actions.SettingsAction
 import com.gemwallet.android.ui.navigation.WalletNavigator
@@ -173,19 +172,11 @@ fun MainScreen(navigator: WalletNavigator, currentTab: MutableState<String>, onW
         },
     )
 
-    RootTabTheme {
-        MainTabs(navigator, currentTab, onWalletContentReady, viewModel, onScan = { isPresentingScanner = true })
-    }
+    MainTabs(navigator, currentTab, onWalletContentReady, viewModel, onScan = { isPresentingScanner = true })
 }
 
 @Composable
-private fun MainTabs(
-    navigator: WalletNavigator,
-    currentTab: MutableState<String>,
-    onWalletContentReady: () -> Unit,
-    viewModel: MainScreenViewModel,
-    onScan: () -> Unit,
-) {
+private fun MainTabs(navigator: WalletNavigator, currentTab: MutableState<String>, onWalletContentReady: () -> Unit, viewModel: MainScreenViewModel, onScan: () -> Unit) {
     val inlineActions by viewModel.inlineActions.collectAsStateWithLifecycle()
     val pendingCount by viewModel.pendingTxCount.collectAsStateWithLifecycle()
     RootTabBackHandler(navigator = navigator, currentTab = currentTab)

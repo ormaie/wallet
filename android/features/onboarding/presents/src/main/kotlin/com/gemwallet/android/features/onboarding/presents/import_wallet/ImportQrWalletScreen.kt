@@ -2,11 +2,8 @@ package com.gemwallet.android.features.onboarding.presents.import_wallet
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -33,11 +30,10 @@ import com.gemwallet.android.ui.components.dialog.ErrorDialog
 import com.gemwallet.android.ui.components.infoSheet
 import com.gemwallet.android.ui.components.list_item.ListItem
 import com.gemwallet.android.ui.components.list_item.ListItemModel
+import com.gemwallet.android.ui.components.list_item.property.itemsPositioned
 import com.gemwallet.android.ui.components.screen.Scene
 import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.models.buttonState
-import com.gemwallet.android.ui.theme.Spacer16
-import com.gemwallet.android.ui.theme.paddingDefault
 import com.gemwallet.android.ui.theme.paddingSmall
 import com.wallet.core.primitives.QRScanType
 import uniffi.gemstone.GemInfoTopic
@@ -120,13 +116,7 @@ fun ImportQrWalletScreen(onImported: () -> Unit, onCancel: () -> Unit) {
 }
 
 @Composable
-private fun ImportQrWalletScene(
-    uiState: ImportQrWalletUIState,
-    onNameChange: (String) -> Unit,
-    onStartScan: () -> Unit,
-    onImport: () -> Unit,
-    onCancel: () -> Unit,
-) {
+private fun ImportQrWalletScene(uiState: ImportQrWalletUIState, onNameChange: (String) -> Unit, onStartScan: () -> Unit, onImport: () -> Unit, onCancel: () -> Unit) {
     val preview = uiState.completedPreview ?: return
     val deviceName = preview.device
     val rows = buildList {
@@ -148,7 +138,7 @@ private fun ImportQrWalletScene(
                 MainActionButton(
                     title = stringResource(id = R.string.wallet_scan_another_qr),
                     colors = mainActionButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        containerColor = MaterialTheme.colorScheme.background,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
                     onClick = onStartScan,
@@ -160,11 +150,9 @@ private fun ImportQrWalletScene(
                 )
             }
         },
-    ) { paddingValues ->
+    ) {
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = paddingDefault),
+            modifier = Modifier.fillMaxSize(),
         ) {
             item {
                 GemTextField(
@@ -176,14 +164,12 @@ private fun ImportQrWalletScene(
                     listPosition = ListPosition.Single,
                 )
             }
-            item { Spacer16() }
-            items(rows.size) { index ->
+            itemsPositioned(rows) { position, model ->
                 ListItem(
-                    model = rows[index],
-                    listPosition = ListPosition.getPosition(index, rows.size),
+                    model = model,
+                    listPosition = position,
                 )
             }
-            item { Spacer(modifier = Modifier.size(paddingValues.calculateBottomPadding())) }
         }
     }
 }

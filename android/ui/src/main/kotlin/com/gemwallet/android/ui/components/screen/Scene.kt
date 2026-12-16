@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -20,8 +21,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -33,9 +32,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.ConnectionStatusBannerHost
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.keyboard
 import com.gemwallet.android.ui.icons.AppIcons
 import com.gemwallet.android.ui.theme.SceneSizing
@@ -43,8 +46,10 @@ import com.gemwallet.android.ui.theme.Spacer16
 import com.gemwallet.android.ui.theme.WindowDimension
 import com.gemwallet.android.ui.theme.isCompactDimension
 import com.gemwallet.android.ui.theme.paddingDefault
+import com.gemwallet.android.ui.theme.paddingSmall
 import com.gemwallet.android.ui.theme.sceneContentPadding
 import com.gemwallet.android.ui.theme.space0
+
 enum class MainActionWidth {
     Constrained,
     FillWidth,
@@ -91,11 +96,14 @@ fun Scene(
 }
 
 @Composable
-fun SceneTitle(text: String) {
+fun SceneTitle(text: String, overflow: TextOverflow = TextOverflow.Ellipsis) {
     Text(
         text = text,
+        modifier = Modifier.semantics { heading() },
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
         maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        overflow = overflow,
     )
 }
 
@@ -131,15 +139,21 @@ fun Scene(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = containerColor),
                     navigationIcon = {
                         if (onClose != null) {
-                            IconButton(onClick = onClose) {
-                                Icon(
-                                    imageVector = if (closeIcon) AppIcons.Close else AppIcons.ArrowBack,
-                                    contentDescription = stringResource(if (closeIcon) R.string.common_close else R.string.common_back),
-                                )
-                            }
+                            ToolbarIconButton(
+                                icon = if (closeIcon) AppIcons.Close else AppIcons.ArrowBack,
+                                label = stringResource(if (closeIcon) R.string.common_close else R.string.common_back),
+                                onClick = onClose,
+                                modifier = Modifier.padding(start = paddingSmall),
+                            )
                         }
                     },
-                    actions = actions,
+                    actions = {
+                        Row(
+                            modifier = Modifier.padding(end = paddingSmall),
+                            verticalAlignment = Alignment.CenterVertically,
+                            content = actions,
+                        )
+                    },
                 )
                 progress?.let {
                     LinearProgressIndicator(

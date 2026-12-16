@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.sp
+import com.gemwallet.android.ui.components.list_item.ListItemDefaults
 import com.gemwallet.android.ui.localization.stringRes
 import com.gemwallet.android.ui.theme.alpha60
 import com.gemwallet.android.ui.theme.paddingDefault
@@ -140,7 +141,8 @@ fun PeriodsPanel(period: ChartPeriod, onSelect: (ChartPeriod) -> Unit, periods: 
     Layout(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = paddingDefault, end = paddingDefault, bottom = paddingDefault)
+            .padding(horizontal = ListItemDefaults.horizontalPadding)
+            .padding(bottom = paddingDefault)
             .clipToBounds()
             .selectableGroup(),
         content = {
@@ -233,15 +235,7 @@ fun PeriodsPanel(period: ChartPeriod, onSelect: (ChartPeriod) -> Unit, periods: 
 }
 
 @Composable
-private fun PeriodButton(
-    title: String,
-    isSelected: Boolean,
-    hasSelection: Boolean,
-    enabled: Boolean,
-    weightProvider: () -> Float,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
+private fun PeriodButton(title: String, isSelected: Boolean, hasSelection: Boolean, enabled: Boolean, weightProvider: () -> Float, modifier: Modifier, onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScaleState = animateFloatAsState(

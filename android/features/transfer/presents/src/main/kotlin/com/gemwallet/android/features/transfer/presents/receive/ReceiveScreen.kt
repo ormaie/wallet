@@ -32,7 +32,6 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,10 +72,12 @@ import com.gemwallet.android.features.transfer.presents.receive.components.remem
 import com.gemwallet.android.features.transfer.viewmodels.receive.ReceiveViewModel
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.buttons.MainActionButton
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.buttons.mainActionButtonColors
 import com.gemwallet.android.ui.components.clipboard.rememberClipboard
 import com.gemwallet.android.ui.components.image.AssetIcon
 import com.gemwallet.android.ui.components.image.ListItemImageView
+import com.gemwallet.android.ui.components.list_item.ListItemDefaults
 import com.gemwallet.android.ui.components.list_item.ListItemImage
 import com.gemwallet.android.ui.components.parseMarkdownToAnnotatedString
 import com.gemwallet.android.ui.components.screen.LoadingScene
@@ -93,7 +94,6 @@ import com.gemwallet.android.ui.theme.paddingHalfSmall
 import com.gemwallet.android.ui.theme.paddingMiddle
 import com.gemwallet.android.ui.theme.paddingSmall
 import com.gemwallet.android.ui.theme.pendingColor
-import com.gemwallet.android.ui.theme.sceneContentPadding
 import com.gemwallet.android.ui.theme.smallIconSize
 import com.gemwallet.android.ui.theme.space10
 import com.gemwallet.android.ui.theme.space2
@@ -110,7 +110,6 @@ import uniffi.gemstone.chainRow
 
 private val qrSize = 280.dp
 private val qrSizeCompact = 208.dp
-private val qrCardCornerRadius = 18.dp
 private val qrCardBottomPadding = 22.dp
 private val qrCardItemSpacing = 18.dp
 private val qrInnerCornerRadius = 14.dp
@@ -180,17 +179,7 @@ fun ReceiveScreen(assetId: AssetId, closeIcon: Boolean = false, onCancel: () -> 
 }
 
 @Composable
-internal fun ReceiveScene(
-    closeIcon: Boolean,
-    assetInfo: AssetData,
-    header: GemAssetText,
-    warnings: List<String>,
-    shareText: String?,
-    copyText: GemCopy?,
-    chainRow: GemChainRow,
-    onSelectNetwork: (() -> Unit)?,
-    onCancel: () -> Unit,
-) {
+internal fun ReceiveScene(closeIcon: Boolean, assetInfo: AssetData, header: GemAssetText, warnings: List<String>, shareText: String?, copyText: GemCopy?, chainRow: GemChainRow, onSelectNetwork: (() -> Unit)?, onCancel: () -> Unit) {
     val context = LocalContext.current
     val clipboard = rememberClipboard()
     val shareTitle = stringResource(R.string.common_share)
@@ -222,9 +211,11 @@ internal fun ReceiveScene(
         onClose = onCancel,
         closeIcon = closeIcon,
         actions = {
-            IconButton(onShare) {
-                Icon(AppIcons.Share, shareTitle)
-            }
+            ToolbarIconButton(
+                icon = AppIcons.Share,
+                label = shareTitle,
+                onClick = onShare,
+            )
         },
         mainAction = {
             ReceiveCopyButton(
@@ -242,7 +233,7 @@ internal fun ReceiveScene(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(
-                    horizontal = sceneContentPadding(),
+                    horizontal = ListItemDefaults.horizontalPadding,
                     vertical = if (isCompactHeight) paddingSmall else paddingDefault,
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -312,24 +303,18 @@ private fun ReceiveCopyButton(isCopied: Boolean, onClick: () -> Unit) {
                 text = stringResource(
                     if (isCopied) R.string.wallet_copied else R.string.wallet_copy_address,
                 ),
+                fontWeight = FontWeight.SemiBold,
             )
         }
     }
 }
 
 @Composable
-private fun ReceiveCard(
-    header: GemAssetText,
-    chainRow: GemChainRow,
-    address: String,
-    isCompactHeight: Boolean,
-    onSelectNetwork: (() -> Unit)?,
-    onCopyClick: () -> Unit,
-) {
+private fun ReceiveCard(header: GemAssetText, chainRow: GemChainRow, address: String, isCompactHeight: Boolean, onSelectNetwork: (() -> Unit)?, onCopyClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(qrCardCornerRadius))
+            .clip(RoundedCornerShape(paddingDefault))
             .background(MaterialTheme.colorScheme.background)
             .padding(
                 start = paddingDefault,

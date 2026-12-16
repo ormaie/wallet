@@ -45,9 +45,8 @@ import androidx.compose.ui.unit.sp
 import com.gemwallet.android.ui.components.sensitiveData
 import com.gemwallet.android.ui.theme.WindowDimension
 import com.gemwallet.android.ui.theme.isCompactDimension
-import com.gemwallet.android.ui.theme.neutralFill
 import com.gemwallet.android.ui.theme.paddingHalfSmall
-import com.gemwallet.android.ui.theme.space10
+import com.gemwallet.android.ui.theme.paddingMiddle
 import kotlinx.coroutines.delay
 
 private const val ChipFadeDurationMs = 150
@@ -69,7 +68,7 @@ internal fun WordChip(word: String, isEnable: Boolean, modifier: Modifier = Modi
     var rejectTrigger by remember { mutableIntStateOf(0) }
     var isRejected by remember { mutableStateOf(false) }
     val chipHeight = if (isCompactDimension(WindowDimension.Height)) wordChipHeightCompact else wordChipHeightDefault
-    val shape = RoundedCornerShape(space10)
+    val shape = RoundedCornerShape(paddingMiddle)
     val textColor: Color by animateColorAsState(
         targetValue = if (isRejected) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
         animationSpec = tween(if (isRejected) RejectColorEnterMs else RejectColorExitMs),
@@ -123,7 +122,7 @@ internal fun WordChip(word: String, isEnable: Boolean, modifier: Modifier = Modi
                     }
                     .semantics { if (!isEnable) disabled() },
                 shape = shape,
-                color = MaterialTheme.colorScheme.neutralFill,
+                color = MaterialTheme.colorScheme.background,
             ) {
                 Box(
                     modifier = Modifier
@@ -135,7 +134,7 @@ internal fun WordChip(word: String, isEnable: Boolean, modifier: Modifier = Modi
                         text = word,
                         color = textColor,
                         style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         autoSize = TextAutoSize.StepBased(

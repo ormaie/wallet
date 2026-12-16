@@ -3,10 +3,11 @@ package com.gemwallet.android.ui.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
@@ -23,18 +24,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.fields.RequestFocusAfterNavTransition
 import com.gemwallet.android.ui.components.list_item.listItem
 import com.gemwallet.android.ui.icons.AppIcons
 import com.gemwallet.android.ui.models.ListPosition
-import com.gemwallet.android.ui.theme.paddingLarge
+import com.gemwallet.android.ui.theme.actionIconSize
 import com.gemwallet.android.ui.theme.space10
-
-private val searchBarHeight = 42.dp
-private val inputStartPadding = 42.dp
-private val inputEndPadding = 40.dp
 
 @Composable
 fun SearchBar(query: TextFieldState, modifier: Modifier = Modifier.listItem(ListPosition.Single), autoFocus: Boolean = false) {
@@ -45,40 +41,37 @@ fun SearchBar(query: TextFieldState, modifier: Modifier = Modifier.listItem(List
         enabled = autoFocus,
     )
 
-    Row(modifier = modifier.fillMaxWidth().height(searchBarHeight)) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            BasicTextField(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester)
-                    .padding(start = inputStartPadding, top = space10, end = inputEndPadding, bottom = space10),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                state = query,
-                lineLimits = TextFieldLineLimits.SingleLine,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-            )
-            if (query.text.isEmpty()) {
-                Text(
-                    modifier = Modifier.padding(start = inputStartPadding, top = space10, end = paddingLarge),
-                    maxLines = 1,
-                    text = stringResource(id = android.R.string.search_go),
-                    color = MaterialTheme.colorScheme.secondary,
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
-            IconButton(onClick = focusRequester::requestFocus) {
-                Icon(imageVector = AppIcons.Search, contentDescription = stringResource(android.R.string.search_go))
-            }
-            if (query.text.isNotEmpty()) {
-                IconButton(
-                    modifier = Modifier.align(Alignment.CenterEnd),
-                    onClick = {
-                        query.clearText()
-                    },
-                ) {
-                    Icon(imageVector = AppIcons.Close, contentDescription = stringResource(R.string.filter_clear))
+    val label = stringResource(android.R.string.search_go)
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = modifier.fillMaxWidth().heightIn(min = actionIconSize),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = focusRequester::requestFocus) {
+            Icon(AppIcons.Search, contentDescription = label, tint = colors.secondary)
+        }
+        BasicTextField(
+            modifier = Modifier
+                .weight(1f)
+                .focusRequester(focusRequester)
+                .padding(vertical = space10),
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
+            cursorBrush = SolidColor(colors.primary),
+            state = query,
+            lineLimits = TextFieldLineLimits.SingleLine,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            decorator = TextFieldDecorator { innerTextField ->
+                Box(contentAlignment = Alignment.CenterStart) {
+                    if (query.text.isEmpty()) {
+                        Text(label, maxLines = 1, color = colors.secondary, style = MaterialTheme.typography.bodyLarge)
+                    }
+                    innerTextField()
                 }
+            },
+        )
+        if (query.text.isNotEmpty()) {
+            IconButton(onClick = { query.clearText() }) {
+                Icon(AppIcons.Close, contentDescription = stringResource(R.string.filter_clear), tint = colors.secondary)
             }
         }
     }

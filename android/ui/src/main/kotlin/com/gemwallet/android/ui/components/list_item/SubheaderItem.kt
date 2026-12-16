@@ -21,6 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import com.gemwallet.android.ui.icons.AppIcons
 import com.gemwallet.android.ui.theme.compactIconSize
@@ -37,12 +40,17 @@ fun SubheaderItem(@StringRes title: Int) {
 
 @Composable
 fun SubheaderItem(title: String, modifier: Modifier = Modifier) {
+    SectionTitle(title, modifier.sectionHeaderItem())
+}
+
+@Composable
+internal fun SectionTitle(title: String, modifier: Modifier = Modifier) {
     Text(
-        modifier = modifier
-            .sectionHeaderItem(),
+        modifier = modifier.semantics { heading() },
         text = title,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.secondary,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurface,
     )
 }
 
@@ -78,11 +86,7 @@ fun SubheaderItem(title: String, onClick: (() -> Unit)?) {
                 .heightIn(min = ChevronIconDefaults.size),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.secondary,
-            )
+            SectionTitle(title, Modifier.weight(1f, fill = false))
             if (onClick != null) {
                 ChevronIcon()
             }

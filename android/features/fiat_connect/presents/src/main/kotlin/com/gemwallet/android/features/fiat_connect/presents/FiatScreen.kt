@@ -1,50 +1,32 @@
 package com.gemwallet.android.features.fiat_connect.presents
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gemwallet.android.ext.errorText
 import com.gemwallet.android.features.fiat_connect.viewmodels.FiatViewModel
-import com.gemwallet.android.model.text
 import com.gemwallet.android.ui.ObserveStartedState
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.InfoBottomSheet
 import com.gemwallet.android.ui.components.TabsBar
 import com.gemwallet.android.ui.components.infoSheet
 import com.gemwallet.android.ui.components.screen.LoadingScene
+import com.gemwallet.android.ui.components.screen.SceneTitle
 import com.gemwallet.android.ui.components.screen.showSnackbar
 import com.gemwallet.android.ui.localization.actionRes
 import com.gemwallet.android.ui.localization.text
 import com.gemwallet.android.ui.localization.titleRes
 import com.gemwallet.android.ui.models.actions.CancelAction
-import com.gemwallet.android.ui.theme.iconSize
-import com.gemwallet.android.ui.theme.paddingSmall
 import com.wallet.core.primitives.Asset
 import com.wallet.core.primitives.FiatQuoteType
 import kotlinx.coroutines.launch
-import uniffi.gemstone.GemFiatSuggestedAmount
 
 @Composable
 fun FiatScreen(cancelAction: CancelAction, onFiatTransactions: () -> Unit, viewModel: FiatViewModel = hiltViewModel()) {
@@ -113,42 +95,9 @@ fun FiatScreen(cancelAction: CancelAction, onFiatTransactions: () -> Unit, viewM
 private fun FiatTitle(asset: Asset, type: FiatQuoteType, showsTypePicker: Boolean, onTypeClick: (FiatQuoteType) -> Unit) {
     if (showsTypePicker) {
         TabsBar(FiatQuoteType.entries, type, onTypeClick) { item ->
-            Text(stringResource(item.actionRes()))
+            stringResource(item.actionRes())
         }
     } else {
-        Text(
-            text = stringResource(type.titleRes(), asset.name),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@Composable
-fun LotButton(fiatSuggestion: GemFiatSuggestedAmount, isSelected: Boolean = false, onLotClick: (GemFiatSuggestedAmount) -> Unit) {
-    val containerColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
-        label = "lot_container",
-    )
-    val contentColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-        label = "lot_content",
-    )
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(paddingSmall))
-            .background(containerColor)
-            .clickable { onLotClick(fiatSuggestion) }
-            .testTag("fiat_preset_${fiatSuggestion.amount}")
-            .heightIn(min = iconSize)
-            .padding(horizontal = paddingSmall),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = fiatSuggestion.value.text(),
-            color = contentColor,
-            maxLines = 1,
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.W500),
-        )
+        SceneTitle(stringResource(type.titleRes(), asset.name))
     }
 }

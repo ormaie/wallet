@@ -51,8 +51,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -97,6 +95,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.gemwallet.android.ui.R
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.image.AvatarPreset
 import com.gemwallet.android.ui.components.image.AvatarPresetView
 import com.gemwallet.android.ui.components.image.BoringAvatar
@@ -114,11 +113,9 @@ import com.gemwallet.android.ui.theme.WindowDimension
 import com.gemwallet.android.ui.theme.alpha60
 import com.gemwallet.android.ui.theme.hairlineThickness
 import com.gemwallet.android.ui.theme.isCompactDimension
-import com.gemwallet.android.ui.theme.neutralFill
 import com.gemwallet.android.ui.theme.paddingLarge
 import com.gemwallet.android.ui.theme.paddingMiddle
 import com.gemwallet.android.ui.theme.paddingSmall
-import com.gemwallet.android.ui.theme.plainContainer
 import com.gemwallet.android.ui.theme.space10
 import com.gemwallet.android.ui.theme.space2
 import com.gemwallet.android.ui.theme.space8
@@ -186,10 +183,7 @@ private enum class AvatarPickerTab {
     Nft,
 }
 
-private class TabSlot(
-    var left: Float = 0f,
-    var width: Float = 0f,
-) {
+private class TabSlot(var left: Float = 0f, var width: Float = 0f) {
     val center: Float
         get() = left + width / 2f
 }
@@ -229,7 +223,9 @@ fun AvatarPickerScene(
         )
 
         is ListItemImage.Preset -> StoredAvatarSelection.Preset(heroImage.preset)
+
         is ListItemImage.Stored -> storedAvatarInfo?.selection
+
         else -> null
     }
     val initialTab = when {
@@ -330,7 +326,7 @@ fun AvatarPickerScene(
         }
     }
 
-    val pageBackground = MaterialTheme.colorScheme.plainContainer
+    val pageBackground = MaterialTheme.colorScheme.surface
     val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = alpha60)
     val handleRemove = onRemove?.let { remove ->
         {
@@ -356,12 +352,12 @@ fun AvatarPickerScene(
                 title = { SceneTitle(stringResource(R.string.common_avatar)) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 navigationIcon = {
-                    IconButton(onClick = onClose) {
-                        Icon(
-                            imageVector = AppIcons.ArrowBack,
-                            contentDescription = stringResource(R.string.common_back),
-                        )
-                    }
+                    ToolbarIconButton(
+                        icon = AppIcons.ArrowBack,
+                        label = stringResource(R.string.common_back),
+                        onClick = onClose,
+                        modifier = Modifier.padding(start = paddingSmall),
+                    )
                 },
                 actions = {
                     AnimatedVisibility(
@@ -375,15 +371,12 @@ fun AvatarPickerScene(
                             animationSpec = tween(RESET_EXIT_DURATION_MS),
                         ),
                     ) {
-                        IconButton(
+                        ToolbarIconButton(
+                            icon = AppIcons.Reset,
+                            label = stringResource(R.string.common_delete),
                             onClick = { handleRemove?.invoke() },
-                            modifier = Modifier.testTag("avatar_reset_action"),
-                        ) {
-                            Icon(
-                                imageVector = AppIcons.Reset,
-                                contentDescription = stringResource(R.string.common_delete),
-                            )
-                        }
+                            modifier = Modifier.padding(end = paddingSmall).testTag("avatar_reset_action"),
+                        )
                     }
                 },
             )
@@ -482,13 +475,7 @@ fun AvatarPickerScene(
 }
 
 @Composable
-private fun AvatarMicroPillTabs(
-    tabs: List<AvatarPickerTab>,
-    selectedTab: AvatarPickerTab,
-    animateSelection: Boolean,
-    onSelect: (AvatarPickerTab) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun AvatarMicroPillTabs(tabs: List<AvatarPickerTab>, selectedTab: AvatarPickerTab, animateSelection: Boolean, onSelect: (AvatarPickerTab) -> Unit, modifier: Modifier = Modifier) {
     val selectedIndex = tabs.indexOf(selectedTab).coerceAtLeast(0)
     val slots = remember(tabs.size) { Array(tabs.size) { TabSlot() } }
     val progress = remember { Animatable(selectedIndex.toFloat()) }
@@ -506,7 +493,7 @@ private fun AvatarMicroPillTabs(
         }
     }
 
-    val pillColor = MaterialTheme.colorScheme.neutralFill
+    val pillColor = MaterialTheme.colorScheme.background
     val pillBaseHeight = with(LocalDensity.current) {
         MaterialTheme.typography.labelLarge.lineHeight.toDp() + tabPillVerticalPadding * 2
     }
@@ -584,13 +571,7 @@ private fun AvatarMicroPillTabs(
 }
 
 @Composable
-private fun MicroPillTabButton(
-    tab: AvatarPickerTab,
-    index: Int,
-    selected: Boolean,
-    progressProvider: () -> Float,
-    onSelect: () -> Unit,
-) {
+private fun MicroPillTabButton(tab: AvatarPickerTab, index: Int, selected: Boolean, progressProvider: () -> Float, onSelect: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScaleState = animateFloatAsState(
@@ -653,13 +634,7 @@ private fun MicroPillTabButton(
 }
 
 @Composable
-private fun AvatarPreviewBar(
-    heroImage: ListItemImage,
-    badgeImage: ListItemImage?,
-    title: String?,
-    subtitle: String?,
-    dividerColor: Color,
-) {
+private fun AvatarPreviewBar(heroImage: ListItemImage, badgeImage: ListItemImage?, title: String?, subtitle: String?, dividerColor: Color) {
     val resolvedTitle = title?.takeIf { it.isNotBlank() }
     val resolvedSubtitle = subtitle?.takeIf { it.isNotBlank() }
 
@@ -716,12 +691,7 @@ private fun AvatarPreviewBar(
 }
 
 @Composable
-private fun AvatarSectionHeader(
-    title: String,
-    isActive: Boolean,
-    dividerColor: Color,
-    modifier: Modifier = Modifier,
-) {
+private fun AvatarSectionHeader(title: String, isActive: Boolean, dividerColor: Color, modifier: Modifier = Modifier) {
     val labelColor by animateColorAsState(
         targetValue = if (isActive) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.secondary,
         animationSpec = colorAnimationSpec,
@@ -749,14 +719,7 @@ private fun AvatarSectionHeader(
 }
 
 @Composable
-private fun UniqueBoringTabContent(
-    seed: String,
-    selectedVariant: BoringAvatarVariant?,
-    selectedPalette: BoringAvatarPalette?,
-    dividerColor: Color,
-    bottomContentPadding: Dp,
-    onSelectBoring: (BoringAvatar) -> Unit,
-) {
+private fun UniqueBoringTabContent(seed: String, selectedVariant: BoringAvatarVariant?, selectedPalette: BoringAvatarPalette?, dividerColor: Color, bottomContentPadding: Dp, onSelectBoring: (BoringAvatar) -> Unit) {
     val isCompactWidth = isCompactDimension(WindowDimension.Width)
     val itemSize = if (isCompactWidth) uniqueAvatarCompactOuterSize else uniqueAvatarOuterSize
     val variants = BoringAvatarVariant.entries
@@ -783,14 +746,7 @@ private fun UniqueBoringTabContent(
 }
 
 @Composable
-private fun UniqueStyleRow(
-    seed: String,
-    variant: BoringAvatarVariant,
-    selectedPalette: BoringAvatarPalette?,
-    itemSize: Dp,
-    dividerColor: Color,
-    onSelectBoring: (BoringAvatar) -> Unit,
-) {
+private fun UniqueStyleRow(seed: String, variant: BoringAvatarVariant, selectedPalette: BoringAvatarPalette?, itemSize: Dp, dividerColor: Color, onSelectBoring: (BoringAvatar) -> Unit) {
     val palettes = BoringAvatarPalette.entries
     val avatars = remember(seed, variant) {
         palettes.map { palette ->
@@ -880,12 +836,7 @@ private fun UniqueStyleRow(
 }
 
 @Composable
-private fun BoringAvatarTile(
-    avatar: BoringAvatar,
-    size: Dp,
-    selected: Boolean,
-    onSelect: (BoringAvatar) -> Unit,
-) {
+private fun BoringAvatarTile(avatar: BoringAvatar, size: Dp, selected: Boolean, onSelect: (BoringAvatar) -> Unit) {
     val ringColor by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
         animationSpec = colorAnimationSpec,
@@ -910,12 +861,7 @@ private fun BoringAvatarTile(
 }
 
 @Composable
-private fun GeometricPresetsTabContent(
-    selectedPreset: AvatarPreset?,
-    dividerColor: Color,
-    bottomContentPadding: Dp,
-    onSelectPreset: (AvatarPreset) -> Unit,
-) {
+private fun GeometricPresetsTabContent(selectedPreset: AvatarPreset?, dividerColor: Color, bottomContentPadding: Dp, onSelectPreset: (AvatarPreset) -> Unit) {
     val geometricPresets = remember { AvatarPreset.entries.take(GEOMETRIC_PRESET_COUNT) }
     val landscapePresets = remember { AvatarPreset.entries.drop(GEOMETRIC_PRESET_COUNT) }
     val isGeometricActive = selectedPreset != null && selectedPreset.ordinal < GEOMETRIC_PRESET_COUNT
@@ -975,11 +921,7 @@ private fun GeometricPresetsTabContent(
 }
 
 @Composable
-private fun PresetGridItem(
-    preset: AvatarPreset,
-    selected: Boolean,
-    onSelect: (AvatarPreset) -> Unit,
-) {
+private fun PresetGridItem(preset: AvatarPreset, selected: Boolean, onSelect: (AvatarPreset) -> Unit) {
     val ringColor by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
         animationSpec = colorAnimationSpec,
@@ -1003,11 +945,7 @@ private fun PresetGridItem(
     }
 }
 
-private fun Modifier.horizontalEdgeFade(
-    fadeLeft: Boolean,
-    fadeRight: Boolean,
-    edgeWidth: Dp,
-): Modifier {
+private fun Modifier.horizontalEdgeFade(fadeLeft: Boolean, fadeRight: Boolean, edgeWidth: Dp): Modifier {
     if (!fadeLeft && !fadeRight) return this
     return graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
         .drawWithContent {

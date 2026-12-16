@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +41,7 @@ import com.gemwallet.android.ui.components.InfoBottomSheet
 import com.gemwallet.android.ui.components.RefreshOnTimer
 import com.gemwallet.android.ui.components.WebView
 import com.gemwallet.android.ui.components.buttons.MainActionButton
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.dialog.ErrorDialog
 import com.gemwallet.android.ui.components.infoSheet
 import com.gemwallet.android.ui.components.list_head.TransactionListHead
@@ -181,10 +180,10 @@ fun ConfirmTransferScreen(
                 },
             )
         },
-    ) { paddingValues ->
+    ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = paddingValues.calculateBottomPadding() + paddingDefault),
+            contentPadding = PaddingValues(bottom = paddingDefault),
         ) {
             sections.forEach { section ->
                 when (section) {
@@ -327,9 +326,11 @@ fun ConfirmTransferScreen(
             expansion = SheetExpansion.Full,
             title = stringResource(R.string.info_payment_verification_title),
             actions = {
-                IconButton(onClick = { isVerificationInfoVisible = true }) {
-                    Icon(AppIcons.InfoOutlined, contentDescription = stringResource(R.string.common_learn_more))
-                }
+                ToolbarIconButton(
+                    icon = AppIcons.InfoOutlined,
+                    label = stringResource(R.string.common_learn_more),
+                    onClick = { isVerificationInfoVisible = true },
+                )
             },
         ) {
             verification?.let {

@@ -31,8 +31,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import com.gemwallet.android.model.text
 import com.gemwallet.android.ui.components.NumericText
 import com.gemwallet.android.ui.components.fields.AmountInputTransformation
@@ -70,7 +70,7 @@ internal fun SwapToken(
     Box(
         modifier = Modifier
             .listItem(ListPosition.Single)
-            .padding(horizontal = paddingMiddle, vertical = paddingMiddle)
+            .padding(paddingMiddle)
             .fillMaxWidth(),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -99,6 +99,7 @@ internal fun SwapToken(
                 }
             }
             Column(
+                modifier = Modifier.weight(1f),
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(space2),
             ) {
@@ -134,8 +135,10 @@ private fun SwapItemLotInfo(title: String, icon: GemAssetIcon?, enabled: Boolean
     ) {
         icon?.let { AssetIcon(it) }
         Text(
+            modifier = Modifier.weight(1f, fill = false),
             text = title,
             style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
         )
         AssetPickerChevron()
     }
@@ -154,8 +157,7 @@ private fun SwapEquivalent(equivalent: String, animated: Boolean) {
     NumericText(
         modifier = Modifier.padding(vertical = paddingHalfSmall),
         text = equivalent,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        color = MaterialTheme.colorScheme.secondary,
         style = MaterialTheme.typography.bodySmall,
         animated = animated,
     )
@@ -173,8 +175,7 @@ private fun SwapBalance(balance: GemLocalizedText?, interaction: GemSwapSideInte
             .smallPadding(),
         text = balance?.string(LocalContext.current).orEmpty(),
         minLines = 1,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        color = MaterialTheme.colorScheme.secondary,
         textAlign = TextAlign.End,
         style = MaterialTheme.typography.bodySmall,
     )
@@ -183,7 +184,7 @@ private fun SwapBalance(balance: GemLocalizedText?, interaction: GemSwapSideInte
 @Composable
 private fun SwapItemInput(calculating: Boolean, quote: String?, isQuote: Boolean, interaction: GemSwapSideInteraction, assetSelected: Boolean, placeholder: String, state: TextFieldState = rememberTextFieldState()) {
     val focusRequester = remember { FocusRequester() }
-    val amountTextStyle = MaterialTheme.typography.headlineSmall
+    val amountTextStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold)
     val inputTextStyle = amountTextStyle.copy(
         color = MaterialTheme.colorScheme.onSurface,
     )
@@ -207,7 +208,6 @@ private fun SwapItemInput(calculating: Boolean, quote: String?, isQuote: Boolean
                         text = quote ?: placeholder,
                         style = amountTextStyle,
                         color = if (quote == null) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
                     )
                 }
             }

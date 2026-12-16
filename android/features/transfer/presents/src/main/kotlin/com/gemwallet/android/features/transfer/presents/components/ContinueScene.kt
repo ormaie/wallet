@@ -11,12 +11,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.buttons.MainActionButton
 import com.gemwallet.android.ui.components.isKeyboardVisible
 import com.gemwallet.android.ui.components.screen.Scene
 import com.gemwallet.android.ui.models.ButtonState
 import com.gemwallet.android.ui.theme.SceneSizing
+import com.gemwallet.android.ui.theme.actionText
 
 @Composable
 internal fun ContinueScene(title: String, buttonState: ButtonState, onClose: () -> Unit, onContinue: () -> Unit, content: @Composable ColumnScope.(PaddingValues) -> Unit) {
@@ -42,8 +44,10 @@ internal fun ContinueScene(title: String, buttonState: ButtonState, onClose: () 
             TextButton(
                 onClick = onContinue,
                 enabled = buttonState == ButtonState.Enabled,
-                colors = ButtonDefaults.textButtonColors().copy(contentColor = MaterialTheme.colorScheme.primary),
-            ) { Text(stringResource(R.string.common_continue).uppercase()) }
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.actionText),
+            ) {
+                Text(stringResource(R.string.common_continue), fontWeight = FontWeight.SemiBold)
+            }
         },
         content = content,
     )

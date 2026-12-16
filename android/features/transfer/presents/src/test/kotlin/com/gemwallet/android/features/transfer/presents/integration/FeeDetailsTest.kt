@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -44,6 +46,18 @@ class FeeDetailsTest {
     )
     private var screen by mutableStateOf(mockGemNetworkFeeScreen(rates = custom.rows, custom = custom))
     private val context = ApplicationProvider.getApplicationContext<Context>()
+
+    @Test
+    fun theFeeSelectionReflectsTheLatestRate() {
+        showFeeDetails()
+        val rate = composeRule.onNodeWithText(context.getString(R.string.fee_rate_custom))
+        rate.assertIsNotSelected()
+
+        val selected = custom.rows.rows.single().copy(isSelected = true)
+        screen = screen.copy(rates = custom.rows.copy(rows = listOf(selected)))
+
+        rate.assertIsSelected()
+    }
 
     @Test
     fun typedCustomFeeSurvivesRefresh() {

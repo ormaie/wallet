@@ -17,7 +17,11 @@ private const val TEXT_MESSAGE_BLOCK_LENGTH = 1024
 
 fun LazyListScope.textMessageContent(message: String) {
     item { SubheaderItem(R.string.sign_message_message) }
-    itemsPositioned(textMessageBlocks(message)) { position, block ->
+    textMessageBlocksContent(textMessageBlocks(message))
+}
+
+fun LazyListScope.textMessageBlocksContent(blocks: List<String>) {
+    itemsPositioned(blocks) { position, block ->
         Text(
             modifier = Modifier
                 .fillMaxWidth()

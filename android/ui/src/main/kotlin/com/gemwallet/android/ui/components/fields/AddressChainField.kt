@@ -4,11 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,10 +13,7 @@ import androidx.compose.ui.text.input.ImeAction
 import com.gemwallet.android.ui.components.GemTextField
 import com.gemwallet.android.ui.components.clipboard.rememberClipboard
 import com.gemwallet.android.ui.components.keyboardFollowsFocus
-import com.gemwallet.android.ui.theme.paddingDefault
-import com.gemwallet.android.ui.theme.paddingHalfSmall
 import com.gemwallet.android.ui.theme.paddingSmall
-import com.gemwallet.android.ui.theme.sceneContentPadding
 import uniffi.gemstone.GemNameIndicator
 
 @Composable
@@ -46,6 +40,7 @@ fun ColumnScope.AddressChainField(
         singleLine = true,
         readOnly = !editable,
         label = label,
+        error = error,
         floatingLabel = floatingLabel,
         onValueChange = onValueChange,
         keyboardOptions = if (onSubmit == null) KeyboardOptions.Default else KeyboardOptions(imeAction = ImeAction.Done),
@@ -65,14 +60,4 @@ fun ColumnScope.AddressChainField(
             }
         },
     )
-    if (error.isNotEmpty()) {
-        Text(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = sceneContentPadding() + paddingDefault, end = sceneContentPadding(), top = paddingHalfSmall),
-            text = error,
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodySmall,
-        )
-    }
 }

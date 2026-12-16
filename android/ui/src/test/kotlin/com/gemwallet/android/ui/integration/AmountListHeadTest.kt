@@ -2,6 +2,7 @@ package com.gemwallet.android.ui.integration
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -11,10 +12,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.list_head.AssetHeadActions
 import com.gemwallet.android.ui.theme.WalletTheme
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import uniffi.gemstone.GemHeaderActions
+import uniffi.gemstone.GemHeaderButton
+import uniffi.gemstone.GemHeaderButtonAction
+import uniffi.gemstone.GemHeaderButtonKind
 
 @RunWith(AndroidJUnit4::class)
 class AmountListHeadTest {
@@ -24,6 +29,27 @@ class AmountListHeadTest {
 
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
+
+    @Test
+    fun assetShortcutsRespectAvailabilityAndKeepTheSelectedAsset() {
+        val receive = GemHeaderButtonAction.Receive("bitcoin")
+        val actions = GemHeaderActions.Buttons(
+            listOf(
+                GemHeaderButton(GemHeaderButtonKind.SEND, GemHeaderButtonAction.Send("bitcoin"), isEnabled = false),
+                GemHeaderButton(GemHeaderButtonKind.RECEIVE, receive, isEnabled = true),
+            ),
+        )
+        val selected = mutableListOf<GemHeaderButtonAction>()
+        composeRule.setContent {
+            WalletTheme(darkTheme = true) {
+                AssetHeadActions(actions) { selected.add(it) }
+            }
+        }
+
+        composeRule.onNodeWithTag("send_button").assertIsNotEnabled()
+        composeRule.onNodeWithTag("receive_button").assertIsDisplayed().performClick()
+        assertEquals(listOf(receive), selected)
+    }
 
     @Test
     fun watchWalletBanner_clickingBanner_showsWatchWalletInfoSheet() {

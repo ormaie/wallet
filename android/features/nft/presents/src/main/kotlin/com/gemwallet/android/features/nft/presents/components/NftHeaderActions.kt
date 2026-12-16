@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.sp
 import com.gemwallet.android.ui.components.GemDropdownMenu
 import com.gemwallet.android.ui.components.GemDropdownMenuDivider
 import com.gemwallet.android.ui.components.GemDropdownMenuGroupDivider
@@ -31,7 +30,6 @@ import uniffi.gemstone.GemHeaderButtonAction
 
 @Composable
 fun NftHeaderActions(header: GemHeaderActions, actions: List<GemCollectibleMenuRow>, onSend: () -> Unit, onAction: (GemCollectibleAction) -> Unit) {
-    var actionFontSize by remember { mutableStateOf(16.sp) }
     var isMenuExpanded by remember { mutableStateOf(false) }
     val buttons = (header as? GemHeaderActions.Buttons)?.buttons.orEmpty()
 
@@ -41,21 +39,9 @@ fun NftHeaderActions(header: GemHeaderActions, actions: List<GemCollectibleMenuR
         verticalAlignment = Alignment.CenterVertically,
     ) {
         buttons.forEach { button ->
-            val title = stringResource(button.kind.stringRes())
             when (button.action) {
                 GemHeaderButtonAction.CollectibleMenu -> Box(modifier = Modifier.weight(1f)) {
-                    AmountHeadAction(
-                        modifier = Modifier.fillMaxWidth(),
-                        title = title,
-                        imageVector = AppIcons.MoreVert,
-                        contentDescription = title,
-                        enabled = button.isEnabled,
-                        fontSize = actionFontSize,
-                        onNextFontSize = {
-                            if (actionFontSize > it) actionFontSize = it
-                        },
-                        onClick = { isMenuExpanded = true },
-                    )
+                    AmountHeadAction(button, Modifier.fillMaxWidth()) { isMenuExpanded = true }
                     GemDropdownMenu(
                         expanded = isMenuExpanded,
                         onDismissRequest = { isMenuExpanded = false },
@@ -83,18 +69,7 @@ fun NftHeaderActions(header: GemHeaderActions, actions: List<GemCollectibleMenuR
 
                 is GemHeaderButtonAction.Send, is GemHeaderButtonAction.Receive, is GemHeaderButtonAction.Buy, is GemHeaderButtonAction.Swap,
                 GemHeaderButtonAction.SendCollectible,
-                -> AmountHeadAction(
-                    modifier = Modifier.weight(1f),
-                    title = title,
-                    imageVector = AppIcons.Send,
-                    contentDescription = title,
-                    enabled = button.isEnabled,
-                    fontSize = actionFontSize,
-                    onNextFontSize = {
-                        if (actionFontSize > it) actionFontSize = it
-                    },
-                    onClick = onSend,
-                )
+                -> AmountHeadAction(button, Modifier.weight(1f), onClick = onSend)
             }
         }
     }

@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,8 +17,10 @@ import com.gemwallet.android.ext.toChain
 import com.gemwallet.android.features.transactions.presents.transaction.components.TransactionSwapProgressItem
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.buttons.MainActionButton
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.list_head.TransactionListHead
 import com.gemwallet.android.ui.components.list_item.GemListRowView
+import com.gemwallet.android.ui.components.list_item.ListItemDefaults
 import com.gemwallet.android.ui.components.list_item.property.AddressPropertyItem
 import com.gemwallet.android.ui.components.list_item.property.DataBadgeChevron
 import com.gemwallet.android.ui.components.list_item.property.itemsPositioned
@@ -28,7 +28,6 @@ import com.gemwallet.android.ui.components.screen.Scene
 import com.gemwallet.android.ui.icons.AppIcons
 import com.gemwallet.android.ui.localization.string
 import com.gemwallet.android.ui.models.navigation.ContactAddressDraft
-import com.gemwallet.android.ui.theme.padding16
 import com.gemwallet.android.ui.theme.paddingSmall
 import com.wallet.core.primitives.AssetId
 import com.wallet.core.primitives.Chain
@@ -46,9 +45,11 @@ internal fun TransactionScene(title: String, sections: List<GemGroup>, headerAct
         title = title,
         actions = {
             if (!isLoading) {
-                IconButton(onClick = { onAction(TransactionAction.Share) }) {
-                    Icon(AppIcons.Share, stringResource(R.string.common_share))
-                }
+                ToolbarIconButton(
+                    icon = AppIcons.Share,
+                    label = stringResource(R.string.common_share),
+                    onClick = { onAction(TransactionAction.Share) },
+                )
             }
         },
         onClose = { onAction(TransactionAction.Close) },
@@ -94,7 +95,7 @@ internal fun TransactionScene(title: String, sections: List<GemGroup>, headerAct
 
                         is GemTransactionDetailRow.SwapAgain -> MainActionButton(
                             title = row.title.string(context),
-                            modifier = Modifier.padding(horizontal = padding16, vertical = paddingSmall),
+                            modifier = Modifier.padding(horizontal = ListItemDefaults.horizontalPadding, vertical = paddingSmall),
                             onClick = {
                                 onAction(
                                     TransactionAction.OpenSwap(

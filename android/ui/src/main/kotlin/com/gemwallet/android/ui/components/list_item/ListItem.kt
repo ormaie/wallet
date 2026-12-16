@@ -29,6 +29,9 @@ import com.gemwallet.android.ui.theme.paddingSmall
 import com.gemwallet.android.ui.theme.space2
 
 object ListItemDefaults {
+    val horizontalPadding: Dp
+        @Composable get() = adaptivePadding(default = paddingDefault, compact = paddingSmall)
+
     val plainMinHeight: Dp = 56.dp
     val defaultMinHeight: Dp = 72.dp
     val iconMinHeight: Dp = listItemIconSize + paddingMiddle * 2
@@ -49,7 +52,6 @@ fun ListItem(
     subtitle: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    val sidePadding = paddingHorizontal ?: adaptivePadding(default = paddingDefault, compact = paddingSmall)
     val contentSpacing = ListItemDefaults.contentSpacing
     val trailingEndPadding = trailingContentEndPadding ?: contentSpacing
     val resolvedMinHeight = minHeight.takeOrElse {
@@ -58,7 +60,7 @@ fun ListItem(
 
     Row(
         modifier = Modifier
-            .listItem(position = listPosition, paddingHorizontal = sidePadding)
+            .listItem(position = listPosition, paddingHorizontal = paddingHorizontal)
             .then(
                 modifier
                     .heightIn(min = resolvedMinHeight)

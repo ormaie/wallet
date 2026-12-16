@@ -2,12 +2,15 @@ package com.gemwallet.android.ui.integration
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -21,6 +24,7 @@ import com.gemwallet.android.ui.components.list_item.ListItemTextStyle
 import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.theme.WalletTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,6 +35,27 @@ class ListItemTitleStyleTest {
 
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Test
+    fun groupedRowsTouchAndSeparateGroupsHaveSpaceBetweenThem() {
+        val positions = listOf(ListPosition.First, ListPosition.Middle, ListPosition.Last, ListPosition.Single)
+        composeRule.setContent {
+            WalletTheme {
+                Column {
+                    positions.forEach { position ->
+                        ListItem(modifier = Modifier.testTag(position.name), listPosition = position)
+                    }
+                }
+            }
+        }
+
+        val (first, middle, last, single) = positions.map {
+            composeRule.onNodeWithTag(it.name).fetchSemanticsNode().boundsInRoot
+        }
+        assertEquals(first.bottom, middle.top, 0.01f)
+        assertEquals(middle.bottom, last.top, 0.01f)
+        assertTrue(last.bottom < single.top)
+    }
 
     @Test
     fun aModelRowTitleKeepsTheRegularWeightWithAndWithoutAnImage() {

@@ -1,14 +1,12 @@
 package com.gemwallet.android.features.assets.presents.asset
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -35,6 +33,7 @@ import com.gemwallet.android.ui.components.list_item.rememberDateSections
 import com.gemwallet.android.ui.components.list_item.transaction.transactionsList
 import com.gemwallet.android.ui.components.screen.PullToRefreshBox
 import com.gemwallet.android.ui.components.screen.Scene
+import com.gemwallet.android.ui.components.screen.SceneTitle
 import com.gemwallet.android.ui.localization.titleRes
 import com.gemwallet.android.ui.models.ListPosition
 import com.wallet.core.primitives.Asset
@@ -59,16 +58,7 @@ internal fun AssetScene(
     val title = details?.title ?: asset?.name ?: stringResource(R.string.common_loading)
 
     Scene(
-        titleContent = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = title,
-                    maxLines = 1,
-                    overflow = TextOverflow.MiddleEllipsis,
-                )
-            }
-        },
-        progress = null,
+        titleContent = { SceneTitle(title, overflow = TextOverflow.MiddleEllipsis) },
         actions = {
             details?.let { currentDetails ->
                 AssetDetailsMenu(
@@ -147,7 +137,7 @@ internal fun AssetScene(
 
                     GemListPhase.Rows, null -> Unit
                 }
-                transactionsList(transactionSections, onTransactionClick)
+                transactionsList(sections = transactionSections, onTransactionClick = onTransactionClick)
             }
         }
     }

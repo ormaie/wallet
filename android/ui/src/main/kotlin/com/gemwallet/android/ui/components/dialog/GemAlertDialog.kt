@@ -24,7 +24,6 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -35,6 +34,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.gemwallet.android.ui.theme.actionText
+import com.gemwallet.android.ui.theme.destructiveText
 import com.gemwallet.android.ui.theme.hairlineThickness
 import com.gemwallet.android.ui.theme.isLightSurface
 import com.gemwallet.android.ui.theme.mainActionHeight
@@ -50,14 +51,7 @@ private val dialogCorner = 20.dp
 class GemAlertAction(val label: String, val destructive: Boolean = false, val onClick: () -> Unit)
 
 @Composable
-fun GemAlertDialog(
-    message: String,
-    confirm: GemAlertAction,
-    onDismissRequest: (() -> Unit)?,
-    title: String? = null,
-    secondary: GemAlertAction? = null,
-    link: GemAlertAction? = null,
-) {
+fun GemAlertDialog(message: String, confirm: GemAlertAction, onDismissRequest: (() -> Unit)?, title: String? = null, secondary: GemAlertAction? = null, link: GemAlertAction? = null) {
     val dismissible = onDismissRequest != null
     Dialog(
         onDismissRequest = { onDismissRequest?.invoke() },
@@ -146,12 +140,7 @@ private fun DialogActions(confirm: GemAlertAction, secondary: GemAlertAction?) {
 @Composable
 private fun ActionButton(action: GemAlertAction, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
-    val color = when {
-        action.destructive && colors.isLightSurface -> Color(0xFFD92D20)
-        action.destructive -> Color(0xFFFF7773)
-        colors.isLightSurface -> colors.primary
-        else -> Color(0xFF78A5FF)
-    }
+    val color = if (action.destructive) colors.destructiveText else colors.actionText
     Box(
         modifier = modifier
             .heightIn(min = mainActionHeight)

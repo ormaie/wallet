@@ -2,11 +2,9 @@ package com.gemwallet.android.ui.components.list_item
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,15 +28,9 @@ fun AssetSectionHeaderItem(kind: GemAssetSectionKind) {
         Icon(
             modifier = Modifier.size(paddingDefault),
             imageVector = icon,
-            tint = MaterialTheme.colorScheme.secondary,
+            tint = MaterialTheme.colorScheme.onSurface,
             contentDescription = null,
         )
-        Text(
-            modifier = Modifier
-                .fillMaxWidth(),
-            text = stringResource(title),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.secondary,
-        )
+        SectionTitle(stringResource(title))
     }
 }

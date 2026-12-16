@@ -23,7 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.gemwallet.android.ui.R
-import com.gemwallet.android.ui.components.RootIconButton
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.image.ListItemImageView
 import com.gemwallet.android.ui.icons.AppIcons
 import com.gemwallet.android.ui.style.listItemImage
@@ -67,7 +67,7 @@ internal fun WalletTopBar(walletRow: GemWalletRow?, onShowWallets: () -> Unit, o
             )
             Icon(AppIcons.ExpandMore, null, Modifier.size(tinyIconSize), tint = MaterialTheme.colorScheme.secondary)
         }
-        RootIconButton(AppIcons.Search, stringResource(android.R.string.search_go), onSearch, Modifier.testTag(SearchActionTag))
-        RootIconButton(AppIcons.QrCodeScanner, stringResource(R.string.wallet_scan_qr_code), onScan, Modifier.testTag(ScanActionTag))
+        ToolbarIconButton(AppIcons.Search, stringResource(android.R.string.search_go), onSearch, Modifier.testTag(SearchActionTag))
+        ToolbarIconButton(AppIcons.QrCodeScanner, stringResource(R.string.wallet_scan_qr_code), onScan, Modifier.testTag(ScanActionTag))
     }
 }

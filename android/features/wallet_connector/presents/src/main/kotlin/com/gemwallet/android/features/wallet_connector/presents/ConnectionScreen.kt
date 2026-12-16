@@ -1,20 +1,17 @@
 package com.gemwallet.android.features.wallet_connector.presents
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gemwallet.android.features.wallet_connector.viewmodels.ConnectionViewModel
 import com.gemwallet.android.ui.R
+import com.gemwallet.android.ui.components.buttons.MainActionButton
+import com.gemwallet.android.ui.components.buttons.mainActionButtonColors
 import com.gemwallet.android.ui.components.list_item.GemListRowView
 import com.gemwallet.android.ui.components.list_item.ListItem
 import com.gemwallet.android.ui.components.list_item.listItem
@@ -22,6 +19,7 @@ import com.gemwallet.android.ui.components.list_item.property.itemsPositioned
 import com.gemwallet.android.ui.components.screen.Scene
 import com.gemwallet.android.ui.components.screen.rememberSnackbarState
 import com.gemwallet.android.ui.models.ListPosition
+import com.gemwallet.android.ui.theme.destructiveText
 
 @Composable
 fun ConnectionScreen(onCancel: () -> Unit, viewModel: ConnectionViewModel = hiltViewModel()) {
@@ -42,13 +40,14 @@ fun ConnectionScreen(onCancel: () -> Unit, viewModel: ConnectionViewModel = hilt
         title = stringResource(id = R.string.wallet_connect_title),
         snackbar = snackbar,
         mainAction = {
-            TextButton(
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            MainActionButton(
+                title = stringResource(R.string.wallet_connect_disconnect),
+                colors = mainActionButtonColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    contentColor = MaterialTheme.colorScheme.destructiveText,
+                ),
                 onClick = viewModel::disconnect,
-            ) {
-                Text(text = stringResource(id = R.string.wallet_connect_disconnect).uppercase())
-            }
+            )
         },
         onClose = onCancel,
     ) {

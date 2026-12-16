@@ -2,10 +2,10 @@ package com.gemwallet.android.ui.components.swap
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,7 +18,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.gemwallet.android.model.text
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.SuffixTextField
@@ -26,6 +25,7 @@ import com.gemwallet.android.ui.components.SuggestionsBar
 import com.gemwallet.android.ui.components.fields.decimalKeyboardOptions
 import com.gemwallet.android.ui.components.fields.requestFocusIfAttached
 import com.gemwallet.android.ui.components.infoSheet
+import com.gemwallet.android.ui.components.list_item.ListItemDefaults
 import com.gemwallet.android.ui.components.list_item.SwitchProperty
 import com.gemwallet.android.ui.components.list_item.listItem
 import com.gemwallet.android.ui.components.list_item.property.PropertyTitleText
@@ -33,7 +33,6 @@ import com.gemwallet.android.ui.components.screen.ModalBottomSheet
 import com.gemwallet.android.ui.components.screen.SheetExpansion
 import com.gemwallet.android.ui.localization.text
 import com.gemwallet.android.ui.models.ListPosition
-import com.gemwallet.android.ui.theme.adaptivePadding
 import com.gemwallet.android.ui.theme.paddingDefault
 import com.gemwallet.android.ui.theme.paddingMiddle
 import com.gemwallet.android.ui.theme.paddingSmall
@@ -56,7 +55,7 @@ fun SwapSlippageBottomSheet(state: GemSlippageViewState?, onAuto: (Boolean) -> U
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(SlippageSheetHeight),
+                .verticalScroll(rememberScrollState()),
         ) {
             SwitchProperty(
                 text = stringResource(R.string.swap_slippage_auto),
@@ -93,10 +92,9 @@ fun SwapSlippageBottomSheet(state: GemSlippageViewState?, onAuto: (Boolean) -> U
                     )
                 }
                 state.footer?.let { FooterText(text = it.text(context), color = MaterialTheme.colorScheme.error) }
-                Spacer(modifier = Modifier.weight(1f))
                 SuggestionsBar(
                     labels = state.suggestions.map { it.percent.text() },
-                    modifier = Modifier.padding(horizontal = paddingDefault, vertical = paddingSmall),
+                    modifier = Modifier.padding(horizontal = ListItemDefaults.horizontalPadding, vertical = paddingSmall),
                     onSelected = { index -> onInput(state.suggestions[index].input) },
                 )
             }
@@ -110,15 +108,13 @@ fun SwapSlippageBottomSheet(state: GemSlippageViewState?, onAuto: (Boolean) -> U
     }
 }
 
-private val SlippageSheetHeight = 296.dp
-
 @Composable
 private fun FooterText(text: String, color: Color) {
     Text(
         modifier = Modifier
             .fillMaxWidth()
             .padding(
-                horizontal = adaptivePadding(default = paddingDefault, compact = paddingSmall) + paddingMiddle,
+                horizontal = ListItemDefaults.horizontalPadding + paddingMiddle,
                 vertical = paddingSmall,
             ),
         text = text,

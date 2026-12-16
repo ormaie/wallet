@@ -7,11 +7,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,11 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import com.gemwallet.android.ui.R
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
+import com.gemwallet.android.ui.components.screen.SceneTitle
 import com.gemwallet.android.ui.components.screen.SheetDragHandle
 import com.gemwallet.android.ui.icons.AppIcons
-import com.gemwallet.android.ui.theme.alpha10
 import com.gemwallet.android.ui.theme.paddingSmall
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -32,14 +27,7 @@ fun DialogBar(onDismissRequest: () -> Unit, title: String? = null, onBack: (() -
     Box {
         CenterAlignedTopAppBar(
             title = {
-                if (title != null) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                if (title != null) SceneTitle(title)
             },
             navigationIcon = {
                 when (onBack) {
@@ -62,14 +50,11 @@ fun DialogBar(onDismissRequest: () -> Unit, title: String? = null, onBack: (() -
 
 @Composable
 private fun DialogBarButton(icon: ImageVector, @StringRes description: Int, onClick: () -> Unit, enabled: Boolean = true) {
-    IconButton(
+    ToolbarIconButton(
+        icon = icon,
+        label = stringResource(description),
         modifier = Modifier.padding(horizontal = paddingSmall),
         onClick = onClick,
         enabled = enabled,
-        colors = IconButtonDefaults.iconButtonColors(
-            containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = alpha10),
-        ),
-    ) {
-        Icon(imageVector = icon, contentDescription = stringResource(description))
-    }
+    )
 }

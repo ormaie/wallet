@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -27,6 +29,21 @@ class GemTextFieldTest {
 
     private var value by mutableStateOf("")
     private val changes = mutableListOf<String>()
+
+    @Test
+    fun fieldExposesOnlyTheCurrentValidationError() {
+        var error by mutableStateOf("地址无效")
+        composeRule.setContent {
+            WalletTheme {
+                GemTextField(value = "", onValueChange = {}, error = error)
+            }
+        }
+        field().assert(SemanticsMatcher.expectValue(SemanticsProperties.Error, "地址无效"))
+        composeRule.onNodeWithText("地址无效").assertIsDisplayed()
+        composeRule.runOnIdle { error = "" }
+        field().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Error))
+        composeRule.onNodeWithText("地址无效").assertDoesNotExist()
+    }
 
     @Test
     fun forwardsTypedText() {
@@ -63,7 +80,10 @@ class GemTextFieldTest {
         value = "1"
         composeRule.setContent {
             WalletTheme {
-                SuffixTextField(value = value, onValueChange = { changes += it; value = it.take(2) }, suffix = "%")
+                SuffixTextField(value = value, onValueChange = {
+                    changes += it
+                    value = it.take(2)
+                }, suffix = "%")
             }
         }
 
@@ -107,7 +127,10 @@ class GemTextFieldTest {
         value = initial
         composeRule.setContent {
             WalletTheme {
-                GemTextField(value = value, onValueChange = { changes += it; value = keep(it) }, label = "Name")
+                GemTextField(value = value, onValueChange = {
+                    changes += it
+                    value = keep(it)
+                }, label = "Name")
             }
         }
     }

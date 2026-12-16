@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -31,12 +31,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.icons.AppIcons
 import com.gemwallet.android.ui.theme.alpha50
 import com.gemwallet.android.ui.theme.mainActionHeight
-import com.gemwallet.android.ui.theme.neutralFill
 import com.gemwallet.android.ui.theme.paddingDefault
 import com.gemwallet.android.ui.theme.space6
 import kotlinx.coroutines.delay
@@ -60,7 +60,7 @@ fun CopyButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Bool
         }
     }
 
-    val neutralFill = MaterialTheme.colorScheme.neutralFill
+    val neutralFill = MaterialTheme.colorScheme.background
     val containerColor by animateColorAsState(
         targetValue = if (isCopied) {
             MaterialTheme.colorScheme.tertiary.copy(alpha = CopySuccessBackgroundAlpha)
@@ -87,7 +87,7 @@ fun CopyButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Bool
             copyTrigger++
         },
         enabled = enabled,
-        shape = CircleShape,
+        shape = RoundedCornerShape(paddingDefault),
         elevation = null,
         contentPadding = PaddingValues(horizontal = paddingDefault),
         colors = ButtonDefaults.buttonColors(
@@ -121,9 +121,8 @@ fun CopyButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Bool
             Text(
                 text = stringResource(if (isCopied) R.string.wallet_copied else R.string.common_copy),
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                softWrap = false,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
             )
         }
     }

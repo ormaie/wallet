@@ -1,7 +1,6 @@
 package com.gemwallet.android.features.transfer.presents.amount
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -28,7 +27,7 @@ fun ProviderExtras(extras: GemAmountExtras, onPickValidator: () -> Unit, onSelec
                 selected = extras.selected.toPrimitives(),
                 onSelect = onSelectResource,
             ) { item ->
-                Text(stringResource(item.stringRes()))
+                stringResource(item.stringRes())
             }
 
             is GemAmountExtras.Validator -> {

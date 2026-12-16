@@ -3,8 +3,6 @@ package com.gemwallet.android.features.wallet.presents
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -19,6 +17,7 @@ import com.gemwallet.android.domains.asset.aggregates.AssetInfoDataAggregate
 import com.gemwallet.android.features.assets.presents.select.assetRows
 import com.gemwallet.android.features.wallet.viewmodels.NetworkAssetsViewModel
 import com.gemwallet.android.ui.R
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.empty.EmptyContentView
 import com.gemwallet.android.ui.components.list_item.AssetContextActions
 import com.gemwallet.android.ui.components.list_item.AssetSectionHeaderItem
@@ -55,9 +54,11 @@ fun NetworkAssetsScreen(onSelectAsset: (AssetId) -> Unit, onManageAssets: () -> 
         snackbar = snackbar,
         onClose = onCancel,
         actions = {
-            IconButton(onClick = onManageAssets) {
-                Icon(imageVector = AppIcons.Tune, contentDescription = stringResource(R.string.wallet_manage_token_list))
-            }
+            ToolbarIconButton(
+                icon = AppIcons.Tune,
+                label = stringResource(R.string.wallet_manage_token_list),
+                onClick = onManageAssets,
+            )
         },
     ) {
         LazyColumn(modifier = Modifier.fillMaxSize()) {

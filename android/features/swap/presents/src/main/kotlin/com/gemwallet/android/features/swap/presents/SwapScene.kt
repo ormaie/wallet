@@ -12,8 +12,10 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -21,7 +23,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,7 +40,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.gemwallet.android.domains.swap.SwapItemType
 import com.gemwallet.android.features.swap.presents.components.SwapButton
@@ -51,23 +51,23 @@ import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.PercentSuggestionsBar
 import com.gemwallet.android.ui.components.buttons.IndicatorButton
 import com.gemwallet.android.ui.components.isKeyboardVisible
-import com.gemwallet.android.ui.components.list_item.sectionHeaderItem
+import com.gemwallet.android.ui.components.list_item.ListItemDefaults
+import com.gemwallet.android.ui.components.list_item.SubheaderItem
 import com.gemwallet.android.ui.components.screen.MainActionWidth
 import com.gemwallet.android.ui.components.screen.Scene
 import com.gemwallet.android.ui.components.swap.SwapDetailsSummaryItem
 import com.gemwallet.android.ui.icons.AppIcons
+import com.gemwallet.android.ui.theme.actionIconSize
 import com.gemwallet.android.ui.theme.alpha10
 import com.gemwallet.android.ui.theme.alpha40
 import com.gemwallet.android.ui.theme.paddingDefault
 import com.gemwallet.android.ui.theme.paddingSmall
 import com.gemwallet.android.ui.theme.sceneContentPadding
-import com.gemwallet.android.ui.theme.space0
 import com.wallet.core.primitives.AssetData
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import uniffi.gemstone.GemSwapViewState
 
-private val switchButtonSize = 44.dp
 private val switchHaloSize = 36.dp
 private const val SWITCH_PRESSED_SCALE = 0.82f
 private const val SWITCH_HALO_REST_SCALE = 0.76f
@@ -161,7 +161,7 @@ internal fun SwapScene(viewState: GemSwapViewState, pay: AssetData?, receive: As
         }
         LazyColumn {
             item {
-                SwapSectionHeader(R.string.swap_you_pay)
+                SubheaderItem(R.string.swap_you_pay)
             }
             item {
                 SwapToken(
@@ -196,7 +196,6 @@ internal fun SwapScene(viewState: GemSwapViewState, pay: AssetData?, receive: As
                         clearAmountFocus()
                         onAction(SwapAction.SelectAsset(SwapItemType.Receive))
                     },
-
                 )
             }
             item {
@@ -214,15 +213,11 @@ internal fun SwapScene(viewState: GemSwapViewState, pay: AssetData?, receive: As
 
 @Composable
 private fun SwapReceiveHeader(enabled: Boolean, onSwitch: () -> Unit) {
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center,
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(end = ListItemDefaults.horizontalPadding),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        SwapSectionHeader(
-            resId = R.string.swap_you_receive,
-            modifier = Modifier.fillMaxWidth(),
-            topPadding = space0,
-        )
+        SubheaderItem(stringResource(R.string.swap_you_receive), modifier = Modifier.weight(1f))
         SwitchButton(enabled = enabled, onClick = onSwitch)
     }
 }
@@ -277,8 +272,9 @@ private fun SwitchButton(enabled: Boolean, onClick: () -> Unit) {
 
     Box(
         modifier = Modifier
-            .size(switchButtonSize)
+            .size(actionIconSize)
             .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.background)
             .testTag("swap_switch")
             .clickable(
                 enabled = enabled,
@@ -317,15 +313,4 @@ private fun SwitchButton(enabled: Boolean, onClick: () -> Unit) {
             tint = LocalContentColor.current.copy(alpha = if (enabled) 1f else alpha40),
         )
     }
-}
-
-@Composable
-private fun SwapSectionHeader(resId: Int, modifier: Modifier = Modifier, topPadding: Dp? = null) {
-    Text(
-        modifier = modifier
-            .sectionHeaderItem(paddingVertical = topPadding),
-        text = stringResource(resId),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.secondary,
-    )
 }

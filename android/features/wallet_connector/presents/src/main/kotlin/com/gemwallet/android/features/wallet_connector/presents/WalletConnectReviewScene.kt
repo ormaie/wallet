@@ -54,10 +54,10 @@ internal fun WalletConnectReviewScene(model: WalletConnectReviewModel, buttonSta
             }
         },
         onClose = { onAction(WalletConnectReviewAction.Reject) },
-    ) { paddingValues ->
+    ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = paddingValues.calculateBottomPadding() + paddingDefault),
+            contentPadding = PaddingValues(bottom = paddingDefault),
         ) {
             val header = model.header
             if (header == null) {

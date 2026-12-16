@@ -2,7 +2,7 @@ package com.gemwallet.android.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -40,7 +40,7 @@ fun DisplayText(text: String, modifier: Modifier = Modifier, hideToggle: HideTog
     } else {
         MaterialTheme.typography.displaySmall.copy(
             fontSize = 42.sp,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.Bold,
             lineHeight = balanceTextLineHeight,
         )
     }
@@ -56,7 +56,7 @@ fun DisplayText(text: String, modifier: Modifier = Modifier, hideToggle: HideTog
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(balanceTextHeight),
+            .heightIn(min = balanceTextHeight),
         contentAlignment = Alignment.Center,
     ) {
         val content: @Composable (Modifier) -> Unit = { innerModifier ->

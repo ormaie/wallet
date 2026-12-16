@@ -42,7 +42,10 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PlatformImeOptions
@@ -86,7 +89,7 @@ fun ColumnScope.AmountField(
     maximumFractionDigits: Int? = null,
     error: String,
     errorInfo: (() -> Unit)? = null,
-    textStyle: TextStyle = MaterialTheme.typography.displaySmall,
+    textStyle: TextStyle = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold),
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val internalFocusRequester = remember { FocusRequester() }
@@ -142,6 +145,7 @@ fun ColumnScope.AmountField(
                 BasicTextField(
                     modifier = modifier
                         .focusRequester(internalFocusRequester)
+                        .semantics { if (error.isNotEmpty()) this.error(error) }
                         .weight(1f, fill = false)
                         .width(IntrinsicSize.Min),
                     state = state,
@@ -180,7 +184,8 @@ fun ColumnScope.AmountField(
             horizontalArrangement = Arrangement.spacedBy(paddingSmall),
         ) {
             Text(
-                modifier = Modifier.testTag("amount_equivalent"),
+                modifier = Modifier.weight(1f, fill = false).testTag("amount_equivalent"),
+                textAlign = TextAlign.Center,
                 text = equivalent,
                 color = MaterialTheme.colorScheme.secondary,
             )

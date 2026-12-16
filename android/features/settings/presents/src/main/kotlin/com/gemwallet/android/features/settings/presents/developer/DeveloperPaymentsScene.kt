@@ -1,9 +1,9 @@
 package com.gemwallet.android.features.settings.presents.developer
 
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import com.gemwallet.android.ui.components.list_item.LinkItem
+import com.gemwallet.android.ui.components.list_item.property.itemsPositioned
 import com.gemwallet.android.ui.components.screen.Scene
 
 private val paymentOptions = listOf(
@@ -23,9 +23,10 @@ fun DeveloperPaymentsScene(onSelect: (String) -> Unit, onCancel: () -> Unit) {
         onClose = onCancel,
     ) {
         LazyColumn {
-            items(paymentOptions) { (title, payload) ->
+            itemsPositioned(paymentOptions) { position, (title, payload) ->
                 LinkItem(
                     title = title,
+                    listPosition = position,
                     onClick = { onSelect(payload) },
                 )
             }

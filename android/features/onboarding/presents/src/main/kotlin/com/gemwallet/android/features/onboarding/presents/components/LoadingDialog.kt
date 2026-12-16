@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.gemwallet.android.ui.theme.paddingSmall
+import com.gemwallet.android.ui.theme.paddingDefault
 
 private val loadingDialogSize = 100.dp
 
@@ -28,7 +28,7 @@ internal fun LoadingDialog() {
                 .size(loadingDialogSize)
                 .background(
                     MaterialTheme.colorScheme.background,
-                    shape = RoundedCornerShape(paddingSmall),
+                    shape = RoundedCornerShape(paddingDefault),
                 ),
         ) {
             CircularProgressIndicator()

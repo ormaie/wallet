@@ -1,17 +1,12 @@
 package com.gemwallet.android.ui.components.list_item
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.gemwallet.android.ui.components.image.IconWithBadge
 import com.gemwallet.android.ui.components.image.iconResource
@@ -33,21 +28,9 @@ fun ValidatorItem(data: GemValidatorRow, listPosition: ListPosition, isSelected:
         leading = {
             ValidatorIcon(data = data, isSelected = isSelected)
         },
-        title = {
-            Text(
-                text = data.name,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        },
+        title = { ListItemTitleText(text = data.name) },
         listPosition = listPosition,
-        trailing = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ListItemSupportText(data.apr.string(LocalContext.current))
-            }
-        },
+        trailing = { ListItemSupportText(data.apr.string(LocalContext.current)) },
     )
 }
 

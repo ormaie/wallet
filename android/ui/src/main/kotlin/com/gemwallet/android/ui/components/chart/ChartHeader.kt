@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontWeight
 import com.gemwallet.android.ui.components.NumericText
 import com.gemwallet.android.ui.style.color
 import com.gemwallet.android.ui.theme.paddingDefault
@@ -37,7 +38,7 @@ internal fun ChartHeader(formatted: FormattedChartHeader, date: String?, modifie
         secondaryValue?.let { headerValue ->
             NumericText(
                 text = headerValue,
-                style = MaterialTheme.typography.headlineLarge,
+                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
@@ -64,7 +65,7 @@ internal fun ChartHeader(formatted: FormattedChartHeader, date: String?, modifie
             }
         }
         Box(
-            modifier = Modifier.height(paddingDefault),
+            modifier = Modifier.heightIn(min = paddingDefault),
             contentAlignment = Alignment.Center,
         ) {
             Text(

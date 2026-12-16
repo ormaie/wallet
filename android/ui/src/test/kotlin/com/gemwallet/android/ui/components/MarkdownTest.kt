@@ -1,11 +1,24 @@
 package com.gemwallet.android.ui.components
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.font.FontWeight
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class MarkdownTest {
+    @Test
+    fun inlineAndBlockCodeUseTheProvidedColors() {
+        val text = parseMarkdownToAnnotatedString("`BTC` and ```ETH```", codeColor = Color.White, codeBackground = Color.DarkGray)
+
+        assertEquals("BTC and ETH", text.text)
+        assertEquals(2, text.spanStyles.size)
+        text.spanStyles.forEach {
+            assertEquals(Color.White, it.item.color)
+            assertEquals(Color.DarkGray, it.item.background)
+        }
+    }
+
     @Test
     fun bareLinksAreAnnotatedWithoutTrailingPunctuation() {
         val text = parseMarkdownToAnnotatedString("Open https://google.com.")

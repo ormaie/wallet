@@ -6,7 +6,7 @@ import com.gemwallet.android.ui.components.list_item.dateSectionedList
 import com.wallet.core.primitives.TransactionId
 import uniffi.gemstone.GemTransactionRow
 
-fun LazyListScope.transactionsList(sections: List<DateSection<GemTransactionRow>>, onTransactionClick: (TransactionId) -> Unit) {
+fun LazyListScope.transactionsList(sections: List<DateSection<GemTransactionRow>>, showChevron: Boolean = true, onTransactionClick: (TransactionId) -> Unit) {
     dateSectionedList(
         sections = sections,
         key = { _, item -> item.id },
@@ -14,6 +14,7 @@ fun LazyListScope.transactionsList(sections: List<DateSection<GemTransactionRow>
         TransactionItem(
             data = item,
             listPosition = position,
+            showChevron = showChevron,
             onClick = { onTransactionClick(TransactionId(item.id)) },
         )
     }

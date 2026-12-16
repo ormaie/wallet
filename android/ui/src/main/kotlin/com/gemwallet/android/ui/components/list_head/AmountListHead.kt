@@ -1,30 +1,26 @@
 package com.gemwallet.android.ui.components.list_head
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,21 +30,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gemwallet.android.ui.R
@@ -65,17 +58,14 @@ import com.gemwallet.android.ui.components.list_item.ListItemTextStyle
 import com.gemwallet.android.ui.components.list_item.color
 import com.gemwallet.android.ui.components.mask
 import com.gemwallet.android.ui.icons.AppIcons
-import com.gemwallet.android.ui.icons.cachedVectorResource
 import com.gemwallet.android.ui.localization.stringRes
-import com.gemwallet.android.ui.style.color
 import com.gemwallet.android.ui.style.icon
-import com.gemwallet.android.ui.style.iconRes
+import com.gemwallet.android.ui.style.iconRotation
+import com.gemwallet.android.ui.theme.SceneSizing
 import com.gemwallet.android.ui.theme.Spacer16
 import com.gemwallet.android.ui.theme.Spacer8
 import com.gemwallet.android.ui.theme.WalletTheme
-import com.gemwallet.android.ui.theme.actionIconGlyphSize
-import com.gemwallet.android.ui.theme.actionIconSize
-import com.gemwallet.android.ui.theme.alpha50
+import com.gemwallet.android.ui.theme.alpha40
 import com.gemwallet.android.ui.theme.headerIconSize
 import com.gemwallet.android.ui.theme.paddingDefault
 import com.gemwallet.android.ui.theme.paddingHalfSmall
@@ -92,9 +82,9 @@ import uniffi.gemstone.GemHeaderButtonAction
 import uniffi.gemstone.GemHeaderButtonKind
 import uniffi.gemstone.GemInfoTopic
 import uniffi.gemstone.GemValueHeaderIcon
-import kotlin.math.floor
 
 private val headerChangeTextHeight = 24.dp
+private val headerButtonSize = 56.dp
 
 @Composable
 fun AmountListHead(
@@ -177,7 +167,7 @@ fun AmountListHead(
                                     Modifier
                                 },
                             )
-                            .height(headerChangeTextHeight),
+                            .heightIn(min = headerChangeTextHeight),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(space2),
                     ) {
@@ -217,7 +207,6 @@ fun HeaderIcon(icon: GemAssetIcon, iconSize: Dp = headerIconSize) {
 
 @Composable
 fun AssetHeadActions(actions: GemHeaderActions, onAction: (GemHeaderButtonAction) -> Unit) {
-    var actionFontSize by remember { mutableStateOf(16.sp) }
     val buttons = when (actions) {
         GemHeaderActions.WatchOnly -> {
             AssetWatchOnly()
@@ -227,26 +216,10 @@ fun AssetHeadActions(actions: GemHeaderActions, onAction: (GemHeaderButtonAction
         is GemHeaderActions.Buttons -> actions.buttons
     }
     Row(
-        modifier = Modifier.width(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(paddingDefault),
-        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.widthIn(max = SceneSizing.contentMaxWidth).fillMaxWidth(),
     ) {
         buttons.forEach { button ->
-            val title = stringResource(id = button.kind.stringRes())
-            AmountHeadAction(
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("${button.kind.name.lowercase()}_button"),
-                title = title,
-                imageVector = cachedVectorResource(button.kind.iconRes()),
-                enabled = button.isEnabled,
-                contentDescription = title,
-                fontSize = actionFontSize,
-                onNextFontSize = {
-                    if (actionFontSize > it) actionFontSize = it
-                },
-                onClick = { onAction(button.action) },
-            )
+            AmountHeadAction(button, Modifier.weight(1f)) { onAction(button.action) }
         }
     }
 }
@@ -305,146 +278,35 @@ private fun AssetWatchOnly() {
 }
 
 @Composable
-fun AmountHeadAction(title: String, fontSize: TextUnit, imageVector: ImageVector, contentDescription: String, modifier: Modifier = Modifier, enabled: Boolean = true, onNextFontSize: (TextUnit) -> Unit, onClick: () -> Unit) {
+fun AmountHeadAction(button: GemHeaderButton, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(paddingDefault))
-            .clickable(onClick = onClick, enabled = enabled)
-            .padding(paddingSmall),
+            .clickable(enabled = button.isEnabled, role = Role.Button, onClick = onClick)
+            .testTag("${button.kind.name.lowercase()}_button")
+            .alpha(if (button.isEnabled) 1f else alpha40)
+            .padding(vertical = space2),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(paddingSmall / (fontSize.value * 0.5f)),
+        verticalArrangement = Arrangement.spacedBy(paddingSmall),
     ) {
-        Box(
-            modifier = Modifier
-                .requiredSize(actionIconSize)
-                .background(
-                    color = MaterialTheme.colorScheme.primary.copy(
-                        alpha = if (enabled) 1f else alpha50,
-                    ),
-                    shape = CircleShape,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                modifier = Modifier.size(actionIconGlyphSize),
-                imageVector = imageVector,
-                tint = MaterialTheme.colorScheme.onPrimary.copy(
-                    alpha = if (enabled) 1f else alpha50,
-                ),
-                contentDescription = contentDescription,
-            )
+        Surface(color = MaterialTheme.colorScheme.background, shape = CircleShape, shadowElevation = space2) {
+            Box(Modifier.size(headerButtonSize), contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = button.kind.icon(),
+                    contentDescription = null,
+                    modifier = Modifier.size(smallIconSize).rotate(button.kind.iconRotation),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
         }
         Text(
-            text = title,
-            color = MaterialTheme.colorScheme.secondary,
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontWeight = FontWeight.Medium,
-            ),
-            autoSize = ActionTextAutoSize(
-                minFontSize = 8.sp,
-                maxFontSize = 16.sp,
-                layoutSize = fontSize,
-                stepSize = 0.25.sp,
-                onNewLayoutSize = onNextFontSize,
-            ),
-            fontSize = fontSize,
-            maxLines = 1,
+            text = stringResource(button.kind.stringRes()),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            textAlign = TextAlign.Center,
+            overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-private class ActionTextAutoSize(private var minFontSize: TextUnit, private val maxFontSize: TextUnit, private val layoutSize: TextUnit, private val stepSize: TextUnit, private val onNewLayoutSize: (TextUnit) -> Unit) : TextAutoSize {
-
-    override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
-        val stepSize = stepSize.toPx()
-        val smallest = minFontSize.toPx()
-        val largest = maxFontSize.toPx()
-        var min = smallest
-        var max = largest
-
-        if (layoutSize.toPx() > 0) {
-            val layoutResult = performLayout(constraints, text, layoutSize)
-            if (!layoutResult.didOverflow()) {
-                return layoutSize
-            }
-        }
-        var current = ((min + max) / 2)
-
-        while ((max - min) >= stepSize) {
-            val layoutResult = performLayout(constraints, text, current.toSp())
-            if (layoutResult.didOverflow()) {
-                max = current
-            } else {
-                min = current
-            }
-            current = (min + max) / 2
-        }
-        current = (floor((min - smallest) / stepSize) * stepSize + smallest)
-
-        if ((current + stepSize) <= largest) {
-            val layoutResult = performLayout(constraints, text, (current + stepSize).toSp())
-            if (!layoutResult.didOverflow()) {
-                current += stepSize
-            }
-        }
-        onNewLayoutSize(current.toSp())
-        return current.toSp()
-    }
-
-    private fun TextLayoutResult.didOverflow() = when (layoutInput.overflow) {
-        TextOverflow.Clip,
-        TextOverflow.Visible,
-        -> didOverflowBounds()
-
-        TextOverflow.StartEllipsis,
-        TextOverflow.MiddleEllipsis,
-        TextOverflow.Ellipsis,
-        -> didOverflowByEllipsize()
-
-        else ->
-            throw IllegalArgumentException(
-                "TextOverflow type ${layoutInput.overflow} is not supported.",
-            )
-    }
-
-    private fun TextLayoutResult.didOverflowBounds() = didOverflowWidth || didOverflowHeight
-
-    private fun TextLayoutResult.didOverflowByEllipsize(): Boolean = when (lineCount) {
-        0 -> false
-
-        1 -> isLineEllipsized(0)
-
-        else ->
-            when (layoutInput.overflow) {
-                TextOverflow.StartEllipsis,
-                TextOverflow.MiddleEllipsis,
-                -> didOverflowBounds()
-
-                TextOverflow.Ellipsis -> isLineEllipsized(lineCount - 1)
-
-                else -> false
-            }
-    }
-
-    override fun equals(other: Any?): Boolean {
-        if (other === this) return true
-        if (other == null) return false
-        if (other !is ActionTextAutoSize) return false
-
-        if (other.minFontSize != minFontSize) return false
-        if (other.maxFontSize != maxFontSize) return false
-        if (other.stepSize != stepSize) return false
-        if (other.layoutSize != layoutSize) return false
-
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = minFontSize.hashCode()
-        result = 31 * result + maxFontSize.hashCode()
-        result = 31 * result + stepSize.hashCode()
-        result = 31 * result + layoutSize.hashCode()
-        return result
     }
 }
 

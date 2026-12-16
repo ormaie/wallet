@@ -7,15 +7,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gemwallet.android.features.wallet.presents.WalletAction
+import com.gemwallet.android.features.wallet.presents.components.AssetItem
 import com.gemwallet.android.features.wallet.presents.components.WalletActionsSheet
 import com.gemwallet.android.features.wallet.presents.components.WalletAssetsHeading
 import com.gemwallet.android.features.wallet.presents.components.WalletButtons
-import com.gemwallet.android.ui.components.RootTabTheme
+import com.gemwallet.android.testkit.mockAsset
+import com.gemwallet.android.testkit.mockAssetInfoDataAggregate
+import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.theme.WalletTheme
+import com.wallet.core.primitives.AssetId
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -38,15 +45,34 @@ class WalletShortcutsTest {
     )
 
     @Test
+    fun longPressOnAnAssetSelectsItWithoutOpeningDetails() {
+        val asset = mockAssetInfoDataAggregate(mockAsset(name = "Bitcoin", symbol = "BTC", decimals = 8u))
+        var opened: AssetId? = null
+        var selected: AssetId? = null
+        composeRule.setContent {
+            WalletTheme {
+                AssetItem(
+                    listPosition = ListPosition.Last,
+                    item = asset,
+                    isBalanceHidden = false,
+                    onAssetClick = { opened = it },
+                    onAssetLongClick = { selected = it },
+                )
+            }
+        }
+        composeRule.onNodeWithText(asset.asset.name).performTouchInput { longClick() }
+        assertEquals(asset.id, selected)
+        assertEquals(null, opened)
+    }
+
+    @Test
     fun menuOpensShortcutsAndDismissesAfterSelection() {
         var destination: WalletAction.Navigation? = null
         composeRule.setContent {
             WalletTheme {
-                RootTabTheme {
-                    var visible by remember { mutableStateOf(false) }
-                    WalletAssetsHeading(count = 2, showMenu = true) { visible = true }
-                    WalletActionsSheet(visible, actions, onDismiss = { visible = false }) { destination = it }
-                }
+                var visible by remember { mutableStateOf(false) }
+                WalletAssetsHeading(count = 2, showMenu = true) { visible = true }
+                WalletActionsSheet(visible, actions, onDismiss = { visible = false }) { destination = it }
             }
         }
         composeRule.onNodeWithTag("send_button").assertDoesNotExist()
@@ -63,11 +89,9 @@ class WalletShortcutsTest {
         var opened = false
         composeRule.setContent {
             WalletTheme {
-                RootTabTheme {
-                    Column {
-                        WalletButtons(actions) {}
-                        WalletAssetsHeading(count = 2, showMenu = false) { opened = true }
-                    }
+                Column {
+                    WalletButtons(actions) {}
+                    WalletAssetsHeading(count = 2, showMenu = false) { opened = true }
                 }
             }
         }

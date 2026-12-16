@@ -1,8 +1,7 @@
 package com.gemwallet.android.features.assets.presents.asset.components
 
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,14 +16,17 @@ import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.GemDropdownMenu
 import com.gemwallet.android.ui.components.GemDropdownMenuDivider
 import com.gemwallet.android.ui.components.GemDropdownMenuItem
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.image.vector
 import com.gemwallet.android.ui.icons.AppIcons
 import com.gemwallet.android.ui.localization.text
 import com.gemwallet.android.ui.open
 import com.gemwallet.android.ui.shareText
 import com.gemwallet.android.ui.style.symbol
+import com.gemwallet.android.ui.theme.paddingSmall
 import uniffi.gemstone.GemAssetDetails
 import uniffi.gemstone.GemAssetOption
+import uniffi.gemstone.GemPriceAlertToggle
 
 @Composable
 fun RowScope.AssetDetailsMenu(details: GemAssetDetails, onPriceAlert: () -> Unit) {
@@ -39,16 +41,19 @@ fun RowScope.AssetDetailsMenu(details: GemAssetDetails, onPriceAlert: () -> Unit
     }
 
     details.state.priceAlert?.let { priceAlert ->
-        IconButton(onClick = onPriceAlert, modifier = Modifier.testTag("price_alert_button")) {
-            Icon(priceAlert.symbol().vector(), stringResource(R.string.settings_price_alerts_title))
-        }
-    }
-    IconButton(onClick = { menuExpanded = !menuExpanded }) {
-        Icon(
-            imageVector = AppIcons.MoreVert,
-            contentDescription = stringResource(R.string.wallet_more),
+        ToolbarIconButton(
+            icon = priceAlert.symbol().vector(),
+            label = stringResource(R.string.settings_price_alerts_title),
+            selected = priceAlert == GemPriceAlertToggle.ENABLED,
+            onClick = onPriceAlert,
+            modifier = Modifier.padding(end = paddingSmall).testTag("price_alert_button"),
         )
     }
+    ToolbarIconButton(
+        icon = AppIcons.MoreVert,
+        label = stringResource(R.string.wallet_more),
+        onClick = { menuExpanded = !menuExpanded },
+    )
     GemDropdownMenu(
         expanded = menuExpanded,
         onDismissRequest = { menuExpanded = false },

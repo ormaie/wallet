@@ -3,7 +3,10 @@ package com.gemwallet.android.features.assets.presents.add
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -69,25 +72,25 @@ internal fun AddAssetScene(
         },
         onClose = { onAction(AddAssetAction.Cancel) },
     ) {
-        SubheaderItem(R.string.transfer_network)
-        if (network != null) {
-            ChainItem(
-                modifier = Modifier.height(networkItemHeight),
-                row = chainRow(network.chain.string),
-                onClick = if (canSelectChain) {
-                    { onAction(AddAssetAction.SelectChain) }
-                } else {
-                    null
-                },
-                listPosition = ListPosition.Single,
-                trailing = if (canSelectChain) {
-                    { DataBadgeChevron() }
-                } else {
-                    null
-                },
-            )
-        }
-        Column {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+            SubheaderItem(R.string.transfer_network)
+            if (network != null) {
+                ChainItem(
+                    modifier = Modifier.heightIn(min = networkItemHeight),
+                    row = chainRow(network.chain.string),
+                    onClick = if (canSelectChain) {
+                        { onAction(AddAssetAction.SelectChain) }
+                    } else {
+                        null
+                    },
+                    listPosition = ListPosition.Single,
+                    trailing = if (canSelectChain) {
+                        { DataBadgeChevron() }
+                    } else {
+                        null
+                    },
+                )
+            }
             AddressChainField(
                 label = stringResource(R.string.wallet_import_contract_address_field),
                 value = addressState.value,
@@ -97,23 +100,24 @@ internal fun AddAssetScene(
                 onQrScanner = { onAction(AddAssetAction.Scan) },
                 modifier = Modifier.testTag("contractInputField"),
             )
-        }
-        if (isSearching) {
-            Box {
-                CircularProgressIndicator16(modifier = Modifier.align(Alignment.Center))
+            if (isSearching) {
+                Box(Modifier.fillMaxWidth()) {
+                    CircularProgressIndicator16(modifier = Modifier.align(Alignment.Center))
+                }
             }
-        }
-        sections.forEach { section ->
-            section.rows.forEachIndexed { index, row ->
-                GemListRowView(row = row, listPosition = ListPosition.getPosition(index, section.rows.size))
+            sections.forEach { section ->
+                val rows = section.rows
+                rows.forEachIndexed { index, row ->
+                    GemListRowView(row = row, listPosition = ListPosition.getPosition(index, rows.size))
+                }
             }
-        }
-        if (verificationWarningRow != null) {
-            ListItem(
-                model = verificationWarningRow,
-                listPosition = ListPosition.Single,
-                modifier = Modifier.clickable { uriHandler.open(context, AppUrl.tokenVerification) },
-            )
+            if (verificationWarningRow != null) {
+                ListItem(
+                    model = verificationWarningRow,
+                    listPosition = ListPosition.Single,
+                    modifier = Modifier.clickable { uriHandler.open(context, AppUrl.tokenVerification) },
+                )
+            }
         }
     }
 }

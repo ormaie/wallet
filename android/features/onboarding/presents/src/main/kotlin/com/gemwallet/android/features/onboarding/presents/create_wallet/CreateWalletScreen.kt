@@ -44,7 +44,6 @@ import com.gemwallet.android.ui.components.screen.Scene
 import com.gemwallet.android.ui.requestAuth
 import com.gemwallet.android.ui.theme.SceneSizing
 import com.gemwallet.android.ui.theme.WalletTheme
-import com.gemwallet.android.ui.theme.plainContainer
 import com.gemwallet.android.ui.theme.sceneContentPaddingValues
 import com.gemwallet.android.ui.theme.space10
 import uniffi.gemstone.GemButtonState
@@ -116,7 +115,6 @@ fun CreateWalletScreen(onCancel: () -> Unit, onCreated: () -> Unit) {
 internal fun CreateWalletScene(words: List<String>, dataError: String?, onAction: (CreateWalletAction) -> Unit) {
     Scene(
         title = stringResource(id = R.string.wallet_new_title),
-        containerColor = MaterialTheme.colorScheme.plainContainer,
         onClose = { onAction(CreateWalletAction.Cancel) },
         padding = sceneContentPaddingValues(),
         mainAction = {
@@ -127,7 +125,7 @@ internal fun CreateWalletScene(words: List<String>, dataError: String?, onAction
             ) {
                 CopyButton(
                     enabled = words.isNotEmpty() && dataError == null,
-                    modifier = Modifier.testTag("copy_phrase"),
+                    modifier = Modifier.weight(1f).testTag("copy_phrase"),
                     onClick = { onAction(CreateWalletAction.Copy) },
                 )
                 MainActionButton(
@@ -145,7 +143,7 @@ internal fun CreateWalletScene(words: List<String>, dataError: String?, onAction
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (dataError != null) {
-                Text(text = dataError)
+                Text(text = dataError, color = MaterialTheme.colorScheme.error)
             } else {
                 CenteredDescriptionText(
                     text = stringResource(id = R.string.secret_phrase_save_phrase_safely),

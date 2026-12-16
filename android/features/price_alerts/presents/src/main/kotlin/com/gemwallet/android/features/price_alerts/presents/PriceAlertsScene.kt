@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -28,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import com.gemwallet.android.ext.toIdentifier
 import com.gemwallet.android.ext.toPrimitives
 import com.gemwallet.android.ui.R
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.empty.EmptyContentView
 import com.gemwallet.android.ui.components.list_item.ActionIcon
 import com.gemwallet.android.ui.components.list_item.GemListRowView
@@ -73,9 +72,12 @@ internal fun PriceAlertsScene(
     Scene(
         title = stringResource(R.string.settings_price_alerts_title),
         actions = @Composable {
-            IconButton(onClick = { onAction(PriceAlertsAction.Add) }, modifier = Modifier.testTag("add_price_alert")) {
-                Icon(imageVector = AppIcons.Add, contentDescription = stringResource(R.string.common_add))
-            }
+            ToolbarIconButton(
+                icon = AppIcons.Add,
+                label = stringResource(R.string.common_add),
+                onClick = { onAction(PriceAlertsAction.Add) },
+                modifier = Modifier.testTag("add_price_alert"),
+            )
         },
         snackbar = snackbar,
         onClose = { onAction(PriceAlertsAction.Close) },

@@ -3,8 +3,6 @@ package com.gemwallet.android.features.contacts.presents
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,6 +16,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gemwallet.android.features.contacts.viewmodels.ContactsViewModel
 import com.gemwallet.android.ui.R
+import com.gemwallet.android.ui.components.buttons.ToolbarIconButton
 import com.gemwallet.android.ui.components.empty.EmptyContentView
 import com.gemwallet.android.ui.components.list_item.ActionIcon
 import com.gemwallet.android.ui.components.list_item.ListItem
@@ -51,9 +50,12 @@ fun ContactsScreen(onAction: (ContactsAction) -> Unit, viewModel: ContactsViewMo
         onClose = { onAction(ContactsAction.Cancel) },
         snackbar = snackbar,
         actions = {
-            IconButton(onClick = { onAction(ContactsAction.AddContact(viewModel.draft)) }, modifier = Modifier.testTag("add_contact")) {
-                Icon(imageVector = AppIcons.Add, contentDescription = stringResource(R.string.contacts_create_new_contact))
-            }
+            ToolbarIconButton(
+                icon = AppIcons.Add,
+                label = stringResource(R.string.contacts_create_new_contact),
+                onClick = { onAction(ContactsAction.AddContact(viewModel.draft)) },
+                modifier = Modifier.testTag("add_contact"),
+            )
         },
     ) {
         when (val current = phase) {

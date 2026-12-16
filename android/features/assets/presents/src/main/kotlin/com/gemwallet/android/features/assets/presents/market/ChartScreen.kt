@@ -3,7 +3,6 @@ package com.gemwallet.android.features.assets.presents.market
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -53,7 +52,6 @@ fun ChartScreen(
             onRefresh = {
                 viewModel.refresh()
             },
-            containerColor = PullToRefreshDefaults.indicatorContainerColor,
         ) {
             val onSelectAddress: (String) -> Unit = { onOpenAddress(ChainAddress(viewModel.assetId.chain, it)) }
             val onSelectRow: (GemRowAction) -> Unit = { action ->

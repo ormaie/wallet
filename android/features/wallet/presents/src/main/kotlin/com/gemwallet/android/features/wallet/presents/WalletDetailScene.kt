@@ -8,11 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,8 +24,11 @@ import com.gemwallet.android.features.wallet.presents.components.WalletAddress
 import com.gemwallet.android.features.wallet.presents.dialogs.ConfirmWalletDeleteDialog
 import com.gemwallet.android.ui.R
 import com.gemwallet.android.ui.components.GemTextField
+import com.gemwallet.android.ui.components.buttons.MainActionButton
+import com.gemwallet.android.ui.components.buttons.mainActionButtonColors
 import com.gemwallet.android.ui.components.image.WalletAvatar
 import com.gemwallet.android.ui.components.list_item.ListItem
+import com.gemwallet.android.ui.components.list_item.ListItemDefaults
 import com.gemwallet.android.ui.components.list_item.ListItemImage
 import com.gemwallet.android.ui.components.list_item.ListItemImageStyle
 import com.gemwallet.android.ui.components.list_item.ListItemModel
@@ -39,7 +39,6 @@ import com.gemwallet.android.ui.localization.string
 import com.gemwallet.android.ui.models.ListPosition
 import com.gemwallet.android.ui.style.listItemImage
 import com.gemwallet.android.ui.theme.Spacer16
-import com.gemwallet.android.ui.theme.defaultPadding
 import com.gemwallet.android.ui.theme.extraLargeIconSize
 import com.gemwallet.android.ui.theme.paddingDefault
 import uniffi.gemstone.GemSecretRow
@@ -79,17 +78,14 @@ internal fun WalletDetailScene(wallet: GemWalletDetails?, snackbar: SnackbarHost
 
             Spacer16()
 
-            Button(
+            MainActionButton(
+                title = stringResource(R.string.common_delete),
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .defaultPadding()
+                    .padding(horizontal = ListItemDefaults.horizontalPadding, vertical = paddingDefault)
                     .testTag("delete"),
-                colors = ButtonDefaults.buttonColors()
-                    .copy(containerColor = MaterialTheme.colorScheme.error),
+                colors = mainActionButtonColors(containerColor = MaterialTheme.colorScheme.error),
                 onClick = { showDeleteDialog = true },
-            ) {
-                Text(text = stringResource(id = R.string.common_delete))
-            }
+            )
         }
     }
 
